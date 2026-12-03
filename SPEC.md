@@ -69,6 +69,8 @@
 ```text
 public/models/
 ├── terrain/
+│   ├── sky_dome.glb                 # 半径96m大气渐变天空穹顶与低多边形流云（含 Sky_Dome 顶点色天幕与 Sky_Clouds 流云层，放置于 (0,0,0)）
+│   ├── village_backdrop.glb         # 116m×116m 江南田园全景背景底座（含远山、连通溪流、低洼尾水湖、村道、三户农舍、水车渡槽、古井、林木，放置于 (0,0,0)）
 │   ├── farmland_base.glb            # 24m×24m 农田公共外框基座（含外围水渠/排水沟/木桥/十字步道与 4 个 8.8m×8.8m 插槽）
 │   └── plots/                       # 4 种可自由替换的 8.8m×8.8m 独立农田板块（原点均为 (0,0,0)）
 │       ├── plot_paddy.glb           # 水田板块（含 Paddy_Soil 与 Paddy_Water）
@@ -87,8 +89,11 @@ public/models/
 │   ├── rapeseed/                    # 油菜（rapeseed_stage_0..4.glb, rapeseed_withered.glb）
 │   └── maize/                       # 玉米（maize_stage_0..4.glb, maize_withered.glb，成熟株高约 1.82m）
 └── props/
+    ├── sun.glb                      # 风格化光芒太阳模型（用于挂载在天球轨道实现日升日落）
+    ├── moon.glb                     # 风格化立体弯月伴星模型（与太阳对跖挂载于天球轨道实现日月更迭）
     ├── weather_station.glb          # 中心台小型自动气象站（安放于 (0, 0.22, 0)）
-    └── wooden_sign.glb              # 小区木质科普标牌（实例化或克隆 4 份安放于四块田内角）
+    ├── wooden_sign.glb              # 小区木质科普标牌（实例化或克隆 4 份安放于四块田内角）
+    └── stone_well.glb               # 八角青石辘轳古井独立摆件（已预置一份于 village_backdrop 西南村口）
 ```
 
 ---
@@ -135,10 +140,11 @@ export interface PlotState {
 }
 
 export interface SimulationState {
-  // 1. 全局时间与二十四节气
+  // 1. 全局时间、昼夜与二十四节气
   solarTermIndex: number;        // 0 ~ 23（对应立春到大寒）
   solarTermName: string;         // 如 "芒种"、"秋分"
   dayOfYear: number;             // 1 ~ 365
+  timeOfDay: number;             // 0.0 ~ 24.0（小时，驱动 sun.glb / moon.glb 日月更迭天球旋转与昼夜光影）
 
   // 2. 全局气象环境参数（全场共享，用户可调节）
   temperature: number;           // 当前气温 (°C)，范围 -10 ~ 45
