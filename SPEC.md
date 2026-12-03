@@ -31,11 +31,18 @@
 | `plot_2` | 西南 3 号田 (SW) | `(-5.2, 0,  5.2)` | `[-9.2, -1.2]` | `[ 1.2,  9.2]` | `(-1.15, 0.18,  1.15)` | 南排向阳：适合水稻示范/矮秆作物 |
 | `plot_3` | 东南 4 号田 (SE) | `( 5.2, 0,  5.2)` | `[ 1.2,  9.2]` | `[ 1.2,  9.2]` | `( 1.15, 0.18,  1.15)` | 南排向阳：适合水稻对照/小麦/油菜 |
 
-### 2.2 农田内部可编程子网格命名（水旱无缝切换）
-`farmland_base.glb` 内部包含以下固定命名的子网格（Mesh Object），供 Three.js 按各小区作物类型与水分状态动态控制：
-- `Farmland_Terrain`：农田主体地形（含底土、四块 `Y=0` 种植泥面、十字草埂、石砌中心台、灌排渠水体、水闸与南侧入口木桥）。
-- `PlotWater_0` ~ `PlotWater_3`：对应 4 个小区的**独立浅水层平面**（默认高度 `Y = +0.045m`）。当该小区种植 `rice` 且水分充足时显示（`visible = true`），干旱或晒田期可下移/隐藏；种植旱作（`wheat` / `rapeseed` / `maize`）时隐藏（除非极端暴雨内涝触发渍害视觉提示）。
-- `PlotFurrows_0` ~ `PlotFurrows_3`：对应 4 个小区的**南北向旱作高畦垄沟**（高度 `Y = 0 ~ +0.035m`）。种植旱作时显示（`visible = true`），种植水稻水田时隐藏（`visible = false`）。
+### 2.2 模块化可替换农田板块机制（外框插槽 + 4 种独立农田板块）
+农田采用**“公共外框基座 + 4 个 `8.8m × 8.8m` 标准可插拔农田板块”**架构，支持用户在网页端随时将任意小区切换为不同农业耕作/设施形态（未来也可零改动继续新增板块 `.glb`）：
+
+1. **公共外框基座（`public/models/terrain/farmland_base.glb`）**：
+   - 保留全部外围灌排渠系、水闸、排水口、南侧入园砂石路与跨沟小木桥、中央 `1.6m` 十字巡检道、中心石砌气象台 `(0, 0.22, 0)` 及 4 个内角标牌石墩。
+   - 内部留出 **4 个 `8.8m × 8.8m` 标准凹槽插位**（底托深度 `Y = -0.30m`），对应四个小区中心坐标：`(-5.2, 0, -5.2)`、`(5.2, 0, -5.2)`、`(-5.2, 0, 5.2)`、`(5.2, 0, 5.2)`。
+2. **四种可自由替换的 `8.8m × 8.8m` 独立农田板块（`public/models/terrain/plots/`）**：
+   每个板块自身原点均为 `(0, 0, 0)`，种植基准面严格对齐 `Y = 0`，直接放置在任一槽位中心坐标即可严丝合缝嵌入：
+   - `plot_paddy.glb`（`paddy` **水田板块**）：青黑水稻泥底座 + 可独立控制显隐/水位的半透明浅水层子网格 `Paddy_Water`（`Y = +0.045m`），适配水稻及水生作物。
+   - `plot_dryland.glb`（`dryland` **旱地高畦板块**）：黄棕壤底土 + 12 道南北向标准排水高畦垄沟（对齐 `12 × 12` 种植矩阵列距），适配冬小麦、油菜、玉米、大豆等露地旱作。
+   - `plot_mulch.glb`（`mulch` **地膜滴灌菜畦板块**）：腐殖黑土 + 6 道“一畦双行”银黑双色塑料地膜宽畦 + 北端黑色 PE 主水管与滴灌带/蓝色稳流阀（农学知识点：增温保墒抑草、水肥一体化节水滴灌）。
+   - `plot_greenhouse.glb`（`greenhouse` **半透明小拱棚设施板块**）：室内 12 垄苗床 + 镀锌钢管拱架（棚顶净高 `2.15m`，兼容 `1.82m` 成熟玉米不穿模）+ 两侧卷膜通风口 + 可独立调节透明度的透光棚膜子网格 `Greenhouse_Film`（农学知识点：反季节保温积温补偿、棚内高湿通风控病）。
 
 ---
 
@@ -62,18 +69,23 @@
 ```text
 public/models/
 ├── terrain/
-│   └── farmland_base.glb            # 24m×24m 高标准四分区农田（含 Farmland_Terrain, PlotWater_0..3, PlotFurrows_0..3）
+│   ├── farmland_base.glb            # 24m×24m 农田公共外框基座（含外围水渠/排水沟/木桥/十字步道与 4 个 8.8m×8.8m 插槽）
+│   └── plots/                       # 4 种可自由替换的 8.8m×8.8m 独立农田板块（原点均为 (0,0,0)）
+│       ├── plot_paddy.glb           # 水田板块（含 Paddy_Soil 与 Paddy_Water）
+│       ├── plot_dryland.glb         # 旱地高畦板块（12 道南北向排水垄沟）
+│       ├── plot_mulch.glb           # 地膜滴灌菜畦板块（6 道银黑地膜宽畦 + PE 滴灌管网）
+│       └── plot_greenhouse.glb      # 半透明小拱棚设施板块（含镀锌拱架 Greenhouse_Base 与透光膜 Greenhouse_Film）
 ├── crops/
-│   ├── rice/                        # 水稻（阶段一首发完整资产）
+│   ├── rice/                        # 水稻（rice_stage_0..4.glb, rice_withered.glb）
 │   │   ├── rice_stage_0.glb         # 阶段0：育秧/刚播种（约 0.09m）
 │   │   ├── rice_stage_1.glb         # 阶段1：出苗/返青期（约 0.31m）
 │   │   ├── rice_stage_2.glb         # 阶段2：分蘖期（约 0.55m）
 │   │   ├── rice_stage_3.glb         # 阶段3：抽穗扬花期（约 0.71m，抽出青穗）
 │   │   ├── rice_stage_4.glb         # 阶段4：成熟期（约 0.78m，金黄低垂稻穗）
 │   │   └── rice_withered.glb        # 异常状态：受灾/枯萎/倒伏状态
-│   ├── wheat/                       # 冬小麦（按相同命名规律扩展：wheat_stage_0..4.glb, wheat_withered.glb）
+│   ├── wheat/                       # 冬小麦（wheat_stage_0..4.glb, wheat_withered.glb）
 │   ├── rapeseed/                    # 油菜（rapeseed_stage_0..4.glb, rapeseed_withered.glb）
-│   └── maize/                       # 玉米（maize_stage_0..4.glb, maize_withered.glb，成熟株高约 1.8m）
+│   └── maize/                       # 玉米（maize_stage_0..4.glb, maize_withered.glb，成熟株高约 1.82m）
 └── props/
     ├── weather_station.glb          # 中心台小型自动气象站（安放于 (0, 0.22, 0)）
     └── wooden_sign.glb              # 小区木质科普标牌（实例化或克隆 4 份安放于四块田内角）
@@ -83,12 +95,14 @@ public/models/
 
 ## 4. 前后端/渲染层数据契约（接口规范）
 
-模拟引擎（同学B）负责计算并输出全局气象 + 4 个小区的独立演算状态；3D 渲染层（同学A）监听该状态并驱动模型切换、水旱地貌、着色器与环境变化。
+模拟引擎（同学B）负责计算并输出全局气象 + 4 个小区的独立演算状态；3D 渲染层（同学A）监听该状态并驱动农田板块切换、作物模型切换、着色器与环境变化。
 
 ```typescript
 // src/types/simulation.ts
 
 export type CropType = 'rice' | 'wheat' | 'rapeseed' | 'maize';
+
+export type PlotTerrainType = 'paddy' | 'dryland' | 'mulch' | 'greenhouse';
 
 export type WeatherType = 'sunny' | 'cloudy' | 'rainy' | 'snowy' | 'drought';
 
@@ -102,18 +116,19 @@ export interface PlotState {
   plotId: PlotId;
   plotName: string;              // 如 "西北1号田"
 
-  // 小区独立管理参数（用户可按地块单独调节，用于做对照试验）
+  // 小区独立板块与管理参数（用户可随时更换农田板块与作物，做农艺对照试验）
+  terrainType: PlotTerrainType;  // 当前装备的农田板块：水田 | 旱垄 | 地膜滴灌 | 设施拱棚
   cropType: CropType;            // 当前种植作物
-  irrigated: boolean;            // 独立进水水闸开关（水田蓄水 / 旱地灌溉）
+  irrigated: boolean;            // 独立进水水闸/滴灌开关
   soilMoisture: number;          // 土壤含水率/田间持水量 (0 ~ 100%)
   fertilizer: number;            // 施肥水平 (0 ~ 100%)
 
-  // 小区作物演算输出（驱动该地块的 InstancedMesh 与水旱子网格）
+  // 小区作物演算输出（驱动该地块的 InstancedMesh 与板块状态）
   growthStage: GrowthStage;      // 当前生长阶段 0 ~ 4
   stageProgress: number;         // 阶段内进度 (0.0 ~ 1.0)，用于平滑插值植株高度缩放
-  accumulatedTemp: number;       // 累计有效积温 (°C·d)
-  shadingPenalty: boolean;       // 是否受南侧高秆作物（如南排种玉米遮挡北排）采光折损提示
-  waterloggedRisk: boolean;      // 旱作渍害标记（如小麦/玉米/油菜在强降雨未排水或误开水闸时触发）
+  accumulatedTemp: number;       // 累计有效积温 (°C·d；greenhouse/mulch 板块具有增温保墒补偿加成)
+  shadingPenalty: boolean;       // 是否受南侧高秆作物或大棚遮挡采光折损提示
+  terrainMismatchWarning: boolean; // 立地不匹配警示（如把水稻种在无水旱垄，或把小麦种在蓄水水田触发渍害）
   healthScore: number;           // 健康度 (0 ~ 100)，低于 30 时按比例混入 withered 模型或材质泛黄
   pestRisk: number;              // 病虫害风险 (0 ~ 100%)
   estimatedYield: number;        // 预估折合亩产 (kg/亩)
@@ -140,9 +155,10 @@ export interface SimulationState {
 
 ## 5. 3D 渲染与交互响应规则
 
-1. **四区水旱切换与作物实例化渲染**：
-   - 每个小区在各自的 `8.0m × 8.0m` 种植域内使用 `InstancedMesh` 生成 `12 × 12 = 144` 株作物（叠加 `±0.12m` 随机偏移与随机绕 Y 轴旋转；若为旱作，行距自动对齐南北向高畦垄面）。
-   - 根据 `plot.cropType` 与 `plot.soilMoisture` 控制 `PlotWater_{id}` 与 `PlotFurrows_{id}` 显隐（水稻田默认开启浅水层；旱作默认开启高畦垄沟，仅在 `waterloggedRisk === true` 时浮现积水警示）。
+1. **四槽位模块化农田板块切换与作物实例化渲染**：
+   - 场景常驻加载 `farmland_base.glb` 公共外框；四个槽位分别根据 `plot.terrainType` 动态挂载并定位对应的 `plot_{terrainType}.glb`（坐标依次为 `(-5.2, 0, -5.2)`、`(5.2, 0, -5.2)`、`(-5.2, 0, 5.2)`、`(5.2, 0, 5.2)`）。
+   - 每个小区在各自的 `8.0m × 8.0m` 种植域内使用 `InstancedMesh` 生成 `12 × 12 = 144` 株作物（叠加微量随机偏移与随机绕 Y 轴旋转）。
+   - 当 `terrainType === 'paddy'` 时，可根据 `plot.soilMoisture` 微调 `Paddy_Water` 子网格高度或显隐（表现晒田/干旱）；当 `terrainType === 'greenhouse'` 时，近景特写机位可适当降低 `Greenhouse_Film` 不透明度以便清晰观察棚内植株。
    - 当 `healthScore < 30` 时，按受损比例将部分实例切换为 `{crop}_withered.glb` 或通过 `setColorAt` 叠加枯黄滤镜。
 2. **动态环境效果**：
    - **风吹稻浪/麦浪**：在作物材质的顶点着色器（`onBeforeCompile`）中，根据局部 `Y` 轴高度（根部 `Y=0` 锁死不动、顶部随正弦波摆动）施加微风动画，高秆玉米与低矮秧苗按各自株高自适应摆幅。
