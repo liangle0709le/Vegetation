@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { useGLTF } from '@react-three/drei';
 import { assetUrl } from './dracoConfig';
 import { createWindSwayMaterial } from './windShader';
+import { createWaterMaterial } from './waterMaterial';
 import { CameraPreset, PlotId, PlotState } from '../types/simulation';
 
 // SPEC.md Section 2.1 Socket Center Coordinates (X, Y, Z in Three.js)
@@ -119,7 +120,9 @@ export const ModularPlot: React.FC<PlotProps> = ({ plot, cameraPreset, onSelectP
         m.castShadow = !isFilmOrWater;
         m.receiveShadow = !m.name.includes('Film');
         if (isFilmOrWater && m.material) {
-          m.material = (m.material as THREE.Material).clone();
+          m.material = m.name.includes('Water')
+            ? createWaterMaterial(m.material as THREE.Material, '#3e5d52', 0.78)
+            : (m.material as THREE.Material).clone();
         }
       }
     });

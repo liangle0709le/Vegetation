@@ -17,8 +17,8 @@ const CAMERA_PRESETS: Record<
   { pos: [number, number, number]; target: [number, number, number] }
 > = {
   overview: {
-    pos: [-8.5, 12.8, 29.5],
-    target: [1.5, 1.8, -4.5],
+    pos: [-14, 22, 58],
+    target: [2, 6, -14],
   },
   plot_0: {
     pos: [-11.2, 4.2, 2.2],
@@ -78,8 +78,8 @@ export const CameraRig: React.FC<Props> = ({ preset, autoRotate }) => {
       autoRotate={autoRotate && !isTransitioning.current}
       autoRotateSpeed={0.45}
       minDistance={3.2}
-      maxDistance={68}
-      maxPolarAngle={Math.PI * 0.485}
+      maxDistance={100}
+      maxPolarAngle={Math.PI * 0.46}
       onStart={() => {
         // Immediately yield control to user drag/zoom!
         isTransitioning.current = false;
