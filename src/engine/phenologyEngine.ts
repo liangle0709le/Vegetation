@@ -1,0 +1,358 @@
+import {
+  CropType,
+  GrowthStage,
+  PlotId,
+  PlotState,
+  PlotTerrainType,
+  SimulationState,
+  WeatherType,
+} from '../types/simulation';
+
+export interface SolarTermInfo {
+  index: number;
+  name: string;
+  season: '春' | '夏' | '秋' | '冬';
+  dayOfYear: number;
+  defaultTemp: number;
+  defaultRainfall: number;
+  defaultSunlight: number;
+  defaultWeather: WeatherType;
+  proverb: string;
+  agronomyPrinciple: string;
+}
+
+export const SOLAR_TERMS: SolarTermInfo[] = [
+  { index: 0, name: '立春', season: '春', dayOfYear: 35, defaultTemp: 6, defaultRainfall: 12, defaultSunlight: 55, defaultWeather: 'cloudy', proverb: '立春一年端，种地早盘算', agronomyPrinciple: '地温开始回升，冬小麦与冬油菜处于越冬末期，需关注“倒春寒”冻害并备耕追施返青肥。' },
+  { index: 1, name: '雨水', season: '春', dayOfYear: 50, defaultTemp: 9, defaultRainfall: 24, defaultSunlight: 50, defaultWeather: 'rainy', proverb: '春雨贵如油，麦苗返青头', agronomyPrinciple: '降水增多、土壤解冻回墒，冬小麦结束半匍匐休眠进入返青期，油菜开启早春抽薹，需清沟沥水防渍害。' },
+  { index: 2, name: '惊蛰', season: '春', dayOfYear: 65, defaultTemp: 12, defaultRainfall: 20, defaultSunlight: 62, defaultWeather: 'sunny', proverb: '惊蛰春雷响，农夫闲转忙', agronomyPrinciple: '日均温稳定通过 10°C 生物学下限，冬小麦进入起身拔节期；越冬害虫复苏，植保上需开展早春病虫基数防控。' },
+  { index: 3, name: '春分', season: '春', dayOfYear: 80, defaultTemp: 15, defaultRainfall: 26, defaultSunlight: 70, defaultWeather: 'sunny', proverb: '春分麦起身，一刻值千金', agronomyPrinciple: '昼夜平分，光温同步上升。江南油菜进入灿烂盛花期（需防菌核病），冬小麦拔节孕穗需水肥高峰到来。' },
+  { index: 4, name: '清明', season: '春', dayOfYear: 95, defaultTemp: 18, defaultRainfall: 32, defaultSunlight: 65, defaultWeather: 'rainy', proverb: '清明前后，种瓜点豆', agronomyPrinciple: '5~10cm 地温稳定在 12~15°C 以上，达到春玉米、大豆等喜温旱粮发芽三基点下限，早稻开始薄膜育秧。' },
+  { index: 5, name: '谷雨', season: '春', dayOfYear: 110, defaultTemp: 21, defaultRainfall: 38, defaultSunlight: 68, defaultWeather: 'rainy', proverb: '雨生百谷，秧奔小满谷奔秋', agronomyPrinciple: '充沛春雨保障水稻秧田水分与冬小麦抽穗扬花；若遇连阴雨高温，需重点预防小麦赤霉病侵染花器。' },
+  { index: 6, name: '立夏', season: '夏', dayOfYear: 126, defaultTemp: 24, defaultRainfall: 30, defaultSunlight: 78, defaultWeather: 'sunny', proverb: '立夏麦咧嘴，油菜结角籽', agronomyPrinciple: '生殖生长关键期：冬小麦进入灌浆初期，油菜盛花谢幕转为长角果发育期，春玉米进入拔节展叶期。' },
+  { index: 7, name: '小满', season: '夏', dayOfYear: 141, defaultTemp: 27, defaultRainfall: 28, defaultSunlight: 82, defaultWeather: 'sunny', proverb: '小满小满，麦粒渐满', agronomyPrinciple: '籽粒乳熟灌浆期光合产物向穗部高速转运；北方及江淮需防“干热风”高温低湿逼熟导致千粒重下降。' },
+  { index: 8, name: '芒种', season: '夏', dayOfYear: 157, defaultTemp: 29, defaultRainfall: 45, defaultSunlight: 75, defaultWeather: 'rainy', proverb: '芒种忙忙栽，夏收连夏种', agronomyPrinciple: '长江中下游最典型“稻麦两熟”农忙节点：有芒冬麦成熟抢收，水稻趁梅雨浅水插秧返青，夏玉米抢墒播种。' },
+  { index: 9, name: '夏至', season: '夏', dayOfYear: 172, defaultTemp: 31, defaultRainfall: 52, defaultSunlight: 92, defaultWeather: 'sunny', proverb: '夏至日最长，稻田分蘖旺', agronomyPrinciple: '北半球白昼最长、太阳高度角最大。水稻处于有效分蘖盛期，C4 高光效作物玉米进入大喇叭口高速生长期。' },
+  { index: 10, name: '小暑', season: '夏', dayOfYear: 188, defaultTemp: 34, defaultRainfall: 35, defaultSunlight: 90, defaultWeather: 'sunny', proverb: '小暑大暑，上蒸下煮；浅水勤灌够苗晒田', agronomyPrinciple: '高温高湿促进积温快速累积。水稻够苗后需及时排水“搁田/晒田”，控制无效分蘖、促进根系下扎防倒伏。' },
+  { index: 11, name: '大暑', season: '夏', dayOfYear: 203, defaultTemp: 36, defaultRainfall: 20, defaultSunlight: 95, defaultWeather: 'drought', proverb: '大暑不暑，五谷不鼓；伏旱高温防热害', agronomyPrinciple: '全年有效积温峰值期，喜温水稻拔节孕穗；但若超过 35~38°C 生物学上限且缺水，玉米花粉败育、水稻易受热害。' },
+  { index: 12, name: '立秋', season: '秋', dayOfYear: 219, defaultTemp: 32, defaultRainfall: 28, defaultSunlight: 85, defaultWeather: 'sunny', proverb: '立秋三场雨，秕稻变成米', agronomyPrinciple: '单季中稻进入抽穗扬花期，夏玉米处于吐丝灌浆关键期（“卡脖旱”极易导致果穗秃尖缺粒，需保证水肥）。' },
+  { index: 13, name: '处暑', season: '秋', dayOfYear: 234, defaultTemp: 28, defaultRainfall: 22, defaultSunlight: 82, defaultWeather: 'sunny', proverb: '处暑满地黄，家家修廪仓', agronomyPrinciple: '昼夜温差拉大！白昼强光高光合、夜间低温低呼吸消耗，极利于水稻与玉米淀粉干物质积累，提高产量与品质。' },
+  { index: 14, name: '白露', season: '秋', dayOfYear: 250, defaultTemp: 24, defaultRainfall: 18, defaultSunlight: 78, defaultWeather: 'sunny', proverb: '白露白迷迷，秋分稻秀齐', agronomyPrinciple: '晚稻抽穗扬花需防“寒露风”低温冷害（日均温低于 20°C 会导致颖花不育空壳），大棚或浅水护胎可保温御寒。' },
+  { index: 15, name: '秋分', season: '秋', dayOfYear: 265, defaultTemp: 21, defaultRainfall: 16, defaultSunlight: 75, defaultWeather: 'sunny', proverb: '秋分秋收忙，稻金玉米黄', agronomyPrinciple: '水稻穗重低垂进入蜡熟至完熟期（需断水干田便于机械收获），玉米苞叶干枯松开露出金黄果穗，秋收丰稔。' },
+  { index: 16, name: '寒露', season: '秋', dayOfYear: 281, defaultTemp: 17, defaultRainfall: 15, defaultSunlight: 68, defaultWeather: 'cloudy', proverb: '寒露种麦最当时，油菜移栽莫迟疑', agronomyPrinciple: '长江中下游秋播窗口开启：冬油菜育苗移栽，早茬冬小麦适期播种，利用冬前积温培育壮苗安全越冬。' },
+  { index: 17, name: '霜降', season: '秋', dayOfYear: 296, defaultTemp: 13, defaultRainfall: 12, defaultSunlight: 64, defaultWeather: 'cloudy', proverb: '霜降见霜，米谷满仓；晚麦抓紧播下秧', agronomyPrinciple: '初霜出现，露地喜温作物（水稻、玉米）生育终结；冬小麦处于三叶出苗至冬前分蘖期，地膜覆盖可显著保墒增温。' },
+  { index: 18, name: '立冬', season: '冬', dayOfYear: 311, defaultTemp: 9, defaultRainfall: 14, defaultSunlight: 55, defaultWeather: 'cloudy', proverb: '立冬补冬，麦菜扎根过寒冬', agronomyPrinciple: '冬小麦开始经历低温“春化作用（Vernalization，0~7°C 持续低温诱导成花）”，油菜展开宽大蜡质莲座叶盘抗寒。' },
+  { index: 19, name: '小雪', season: '冬', dayOfYear: 326, defaultTemp: 5, defaultRainfall: 15, defaultSunlight: 48, defaultWeather: 'snowy', proverb: '小雪雪满天，来年必丰年', agronomyPrinciple: '地上部生长趋缓，养分向根茎回流积累可溶性糖提高抗冻性；现代设施小拱棚可维持棚内正积温开展反季节栽培。' },
+  { index: 20, name: '大雪', season: '冬', dayOfYear: 341, defaultTemp: 2, defaultRainfall: 18, defaultSunlight: 42, defaultWeather: 'snowy', proverb: '冬天麦盖三层被，来年枕着馒头睡', agronomyPrinciple: '积雪导热率极低，如同保温层阻隔寒潮冻伤麦苗分蘖节；融雪化水补充冬春土壤墒情，并冻死部分越冬虫蛹。' },
+  { index: 21, name: '冬至', season: '冬', dayOfYear: 356, defaultTemp: 0, defaultRainfall: 10, defaultSunlight: 45, defaultWeather: 'sunny', proverb: '冬至一阳生，腊肥施得勤', agronomyPrinciple: '北半球太阳高度角最低、斜影最长。冬麦油菜处于越冬休眠期，施用有机腊肥与壅土护根可防冻保苗。' },
+  { index: 22, name: '小寒', season: '冬', dayOfYear: 6, defaultTemp: -2, defaultRainfall: 10, defaultSunlight: 46, defaultWeather: 'snowy', proverb: '小寒大寒，冻成一团；大棚防风紧压膜', agronomyPrinciple: '全年极端低温期，露地水稻/玉米无法存活，唯有耐寒冬小麦与甘蓝型油菜安全越冬；设施大棚需密闭保温。' },
+  { index: 23, name: '大寒', season: '冬', dayOfYear: 20, defaultTemp: 1, defaultRainfall: 12, defaultSunlight: 50, defaultWeather: 'cloudy', proverb: '大寒到顶点，日后天渐暖', agronomyPrinciple: '冬小麦完成春化阶段生理转化，静待立春回暖拔节；农田水利开展冬修清淤，备战新一轮二十四节气农事循环。' },
+];
+
+export const CROP_METADATA: Record<
+  CropType,
+  {
+    label: string;
+    baseTemp: number;     // 生物学下限温度 (°C)
+    optTemp: number;      // 最适生长温度 (°C)
+    maxTemp: number;      // 高温热害阈值 (°C)
+    frostLimit: number;   // 冻害受灾阈值 (°C)
+    preferPaddy: boolean;
+    baseYield: number;    // 标准亩产基准 (kg/亩)
+    summary: string;
+  }
+> = {
+  rice: {
+    label: '水稻 (Rice)',
+    baseTemp: 10,
+    optTemp: 28,
+    maxTemp: 38,
+    frostLimit: 8,
+    preferPaddy: true,
+    baseYield: 650,
+    summary: '喜温喜湿短日照水田主粮，分蘖期需浅水层蓄水，蜡熟期晒田，忌干旱与低温寒露风。',
+  },
+  wheat: {
+    label: '冬小麦 (Winter Wheat)',
+    baseTemp: 0,
+    optTemp: 18,
+    maxTemp: 32,
+    frostLimit: -12,
+    preferPaddy: false,
+    baseYield: 520,
+    summary: '耐寒越冬长日照旱粮，冬前形成半匍匐分蘖抗寒并完成低温春化，根系忌积水渍害。',
+  },
+  rapeseed: {
+    label: '甘蓝型油菜 (Rapeseed)',
+    baseTemp: 4,
+    optTemp: 17,
+    maxTemp: 30,
+    frostLimit: -6,
+    preferPaddy: false,
+    baseYield: 210,
+    summary: '江南标志性十字花科油料作物，冬前宽叶莲座开盘，春分灿烂盛花，忌水涝诱发菌核病。',
+  },
+  maize: {
+    label: '夏玉米 (Maize)',
+    baseTemp: 10,
+    optTemp: 27,
+    maxTemp: 37,
+    frostLimit: 6,
+    preferPaddy: false,
+    baseYield: 620,
+    summary: '高秆 C4 高光效旱粮（株高 1.8m+），需光肥量大，若种在南排会遮挡北排矮秆作物采光。',
+  },
+};
+
+export const TERRAIN_METADATA: Record<
+  PlotTerrainType,
+  {
+    label: string;
+    tempBonus: number;
+    moistureBonus: number;
+    desc: string;
+  }
+> = {
+  paddy: {
+    label: '水田板块 (浅水蓄水)',
+    tempBonus: 0,
+    moistureBonus: 35,
+    desc: '青黑水稻土配独立浅水层，专为水稻等水生作物打造；若误种旱粮会导致烂根渍害。',
+  },
+  dryland: {
+    label: '旱地高畦板块 (排水垄沟)',
+    tempBonus: 0,
+    moistureBonus: 0,
+    desc: '12 道南北向高畦厢沟，沥水透气防渍害，适配小麦、油菜、玉米等大田旱作。',
+  },
+  mulch: {
+    label: '地膜滴灌板块 (增温保墒)',
+    tempBonus: 2.2,
+    moistureBonus: 18,
+    desc: '银黑双色塑料地膜宽畦 + PE 水肥一体化滴灌管，地温提升约 2°C、减少蒸发并抑草。',
+  },
+  greenhouse: {
+    label: '小拱棚设施板块 (越冬保温)',
+    tempBonus: 6.5,
+    moistureBonus: 12,
+    desc: '2.15m 净高镀锌拱架与透光 PO 膜，有效抵御寒潮霜冻，但高温季需防棚内高湿病害。',
+  },
+};
+
+// Natural phenological stage curve across the 24 solar terms (index 0..23) when grown in season
+function seasonalDefaultStage(crop: CropType, solarIdx: number, effTemp: number): { stage: GrowthStage; progress: number; gdd: number } {
+  if (crop === 'rice') {
+    // 芒种(8)插秧 -> 夏至/小暑(9-10)分蘖 -> 大暑/立秋(11-12)拔节抽穗 -> 白露/秋分(14-15)成熟
+    if (solarIdx >= 4 && solarIdx <= 7) return { stage: 0, progress: (solarIdx - 4) / 4, gdd: 180 + (solarIdx - 4) * 90 };
+    if (solarIdx === 8 || solarIdx === 9) return { stage: 1, progress: solarIdx === 8 ? 0.45 : 0.85, gdd: 650 + (solarIdx - 8) * 280 };
+    if (solarIdx === 10 || solarIdx === 11) return { stage: 2, progress: solarIdx === 10 ? 0.5 : 0.9, gdd: 1350 + (solarIdx - 10) * 350 };
+    if (solarIdx === 12 || solarIdx === 13) return { stage: 3, progress: solarIdx === 12 ? 0.5 : 0.9, gdd: 2150 + (solarIdx - 12) * 320 };
+    if (solarIdx >= 14 && solarIdx <= 16) return { stage: 4, progress: Math.min(1, 0.4 + (solarIdx - 14) * 0.3), gdd: 2950 };
+    return effTemp >= 18 ? { stage: 1, progress: 0.5, gdd: 450 } : { stage: 0, progress: 0.2, gdd: 80 };
+  }
+  if (crop === 'wheat') {
+    // 寒露/霜降(16-17)播种出苗 -> 立冬~大寒(18-23)越冬分蘖 -> 立春~惊蛰(0-2)返青拔节 -> 春分~谷雨(3-5)拔节抽穗 -> 立夏~芒种(6-8)灌浆金黄成熟
+    if (solarIdx === 16 || solarIdx === 17) return { stage: 0, progress: solarIdx === 16 ? 0.4 : 0.85, gdd: 150 };
+    if (solarIdx >= 18 || solarIdx === 0) return { stage: 1, progress: 0.7, gdd: 480 };
+    if (solarIdx >= 1 && solarIdx <= 3) return { stage: 2, progress: (solarIdx) / 3.5, gdd: 860 + solarIdx * 160 };
+    if (solarIdx === 4 || solarIdx === 5) return { stage: 3, progress: solarIdx === 4 ? 0.55 : 0.9, gdd: 1480 };
+    if (solarIdx >= 6 && solarIdx <= 8) return { stage: 4, progress: Math.min(1, 0.45 + (solarIdx - 6) * 0.28), gdd: 2050 };
+    return { stage: 2, progress: 0.4, gdd: 900 };
+  }
+  if (crop === 'rapeseed') {
+    // 寒露(16)苗期 -> 立冬~小寒(18-22)冬前莲座叶盘 -> 立春/雨水(0-2)抽薹 -> 春分/清明(3-4)盛花金黄花海 -> 谷雨~小满(5-7)结长角果成熟
+    if (solarIdx === 16 || solarIdx === 17) return { stage: 0, progress: 0.6, gdd: 180 };
+    if (solarIdx >= 18 || solarIdx === 0) return { stage: 1, progress: 0.75, gdd: 560 };
+    if (solarIdx === 1 || solarIdx === 2) return { stage: 2, progress: solarIdx === 1 ? 0.45 : 0.85, gdd: 1020 };
+    if (solarIdx === 3 || solarIdx === 4) return { stage: 3, progress: solarIdx === 3 ? 0.75 : 0.95, gdd: 1520 };
+    if (solarIdx >= 5 && solarIdx <= 7) return { stage: 4, progress: Math.min(1, 0.4 + (solarIdx - 5) * 0.3), gdd: 2100 };
+    return { stage: 3, progress: 0.6, gdd: 1450 };
+  }
+  // maize: 清明/谷雨(4-5)出苗 -> 立夏/小满(6-7)拔节 -> 芒种~小暑(8-10)大喇叭口 -> 大暑/立秋(11-12)抽雄吐丝 -> 处暑~秋分(13-15)金黄果穗成熟
+  if (solarIdx === 4 || solarIdx === 5) return { stage: 0, progress: 0.6, gdd: 190 };
+  if (solarIdx === 6 || solarIdx === 7) return { stage: 1, progress: 0.7, gdd: 620 };
+  if (solarIdx >= 8 && solarIdx <= 10) return { stage: 2, progress: (solarIdx - 7) / 3.2, gdd: 1280 };
+  if (solarIdx === 11 || solarIdx === 12) return { stage: 3, progress: 0.8, gdd: 1960 };
+  if (solarIdx >= 13 && solarIdx <= 16) return { stage: 4, progress: 0.9, gdd: 2650 };
+  return effTemp >= 16 ? { stage: 2, progress: 0.5, gdd: 1100 } : { stage: 0, progress: 0.25, gdd: 100 };
+}
+
+export function evaluateSimulation(
+  base: Omit<SimulationState, 'plots'>,
+  rawPlots: [PlotState, PlotState, PlotState, PlotState],
+  autoStageBySolarTerm: boolean
+): SimulationState {
+  // Check North-South shading rule: Plot 2 (SW) shades Plot 0 (NW); Plot 3 (SE) shades Plot 1 (NE) if South plot has tall Maize (stage >= 2)!
+  const southTall0 = rawPlots[2].cropType === 'maize' && rawPlots[2].growthStage >= 2;
+  const southTall1 = rawPlots[3].cropType === 'maize' && rawPlots[3].growthStage >= 2;
+
+  const evaluatedPlots = rawPlots.map((plot, idx) => {
+    const meta = CROP_METADATA[plot.cropType];
+    const terrain = TERRAIN_METADATA[plot.terrainType];
+    const effTemp = base.temperature + terrain.tempBonus;
+
+    // Soil moisture from rainfall + irrigation + terrain retention
+    const rainFactor = base.weather === 'drought' ? base.rainfall * 0.3 : base.rainfall;
+    const rawMoisture = Math.min(
+      100,
+      Math.max(
+        8,
+        Math.round(
+          22 +
+            rainFactor * 0.75 +
+            (plot.irrigated ? 32 : 0) +
+            terrain.moistureBonus -
+            (base.weather === 'sunny' ? 10 : 0)
+        )
+      )
+    );
+
+    // Agronomic terrain mismatch check (水旱错配 / 渍害或旱害)
+    const isFloodedPaddy = plot.terrainType === 'paddy' && (plot.irrigated || rawMoisture > 65);
+    const dryCropInWater = !meta.preferPaddy && (isFloodedPaddy || (base.rainfall > 75 && plot.terrainType !== 'dryland'));
+    const riceTooDry = meta.preferPaddy && plot.terrainType !== 'paddy' && rawMoisture < 62;
+    const terrainMismatchWarning = dryCropInWater || riceTooDry;
+
+    const shadingPenalty =
+      (idx === 0 && southTall0 && plot.cropType !== 'maize') ||
+      (idx === 1 && southTall1 && plot.cropType !== 'maize');
+
+    // Health score calculation (temperature stress + water stress + fertilizer balance + mismatch)
+    let health = 96;
+    if (effTemp < meta.frostLimit) {
+      health -= Math.min(78, (meta.frostLimit - effTemp) * 9.5);
+    } else if (effTemp > meta.maxTemp) {
+      health -= Math.min(65, (effTemp - meta.maxTemp) * 7.5);
+    }
+    if (terrainMismatchWarning) health -= 42;
+    if (base.weather === 'drought' && !plot.irrigated && plot.terrainType !== 'mulch') health -= 34;
+    if (shadingPenalty) health -= 14;
+    if (plot.fertilizer < 20) health -= 15;
+    if (plot.fertilizer > 88) health -= 12; // 氮肥过量徒长倒伏风险
+
+    health = Math.max(5, Math.min(100, Math.round(health)));
+
+    // Pest & disease risk (高温高湿 + 过量施氮 + 大棚密闭易诱发病虫害)
+    let pest = 12;
+    if (effTemp > 22 && rawMoisture > 72) pest += 28;
+    if (plot.terrainType === 'greenhouse' && effTemp > 26) pest += 24;
+    if (plot.fertilizer > 80) pest += 22;
+    if (dryCropInWater) pest += 25;
+    pest = Math.max(5, Math.min(98, Math.round(pest)));
+
+    const stageInfo = autoStageBySolarTerm
+      ? seasonalDefaultStage(plot.cropType, base.solarTermIndex, effTemp)
+      : { stage: plot.growthStage, progress: plot.stageProgress, gdd: plot.accumulatedTemp };
+
+    // Yield estimation
+    const stageFactor = [0.15, 0.35, 0.65, 0.88, 1.0][stageInfo.stage];
+    const fertFactor = 0.72 + 0.36 * Math.sin((Math.min(95, plot.fertilizer) / 95) * (Math.PI * 0.65));
+    const sunFactor = shadingPenalty ? 0.82 : 0.75 + (base.sunlight / 100) * 0.3;
+    const yieldEst = Math.round(meta.baseYield * (health / 100) * fertFactor * sunFactor * (0.55 + 0.45 * stageFactor));
+
+    return {
+      ...plot,
+      soilMoisture: rawMoisture,
+      growthStage: stageInfo.stage,
+      stageProgress: stageInfo.progress,
+      accumulatedTemp: Math.round(stageInfo.gdd + Math.max(0, effTemp - meta.baseTemp) * 6),
+      shadingPenalty,
+      terrainMismatchWarning,
+      healthScore: health,
+      pestRisk: pest,
+      estimatedYield: yieldEst,
+    };
+  }) as [PlotState, PlotState, PlotState, PlotState];
+
+  return {
+    ...base,
+    plots: evaluatedPlots,
+  };
+}
+
+export function createInitialSimulationState(): SimulationState {
+  // Default showcase at 秋分 (index 15) or 芒种/处暑 with lush multi-crop display!
+  const term = SOLAR_TERMS[15]; // 秋分 (Autumn Equinox — golden harvest showcase!)
+  const base = {
+    solarTermIndex: term.index,
+    solarTermName: term.name,
+    dayOfYear: term.dayOfYear,
+    timeOfDay: 10.5, // Sunny morning (Sun hanging brightly in the sky!)
+    temperature: term.defaultTemp,
+    rainfall: term.defaultRainfall,
+    sunlight: term.defaultSunlight,
+    weather: term.defaultWeather,
+  };
+
+  const initialPlots: [PlotState, PlotState, PlotState, PlotState] = [
+    {
+      plotId: 0 as PlotId,
+      plotName: '西北 1 号田 (NW)',
+      terrainType: 'dryland',
+      cropType: 'maize',
+      irrigated: false,
+      soilMoisture: 55,
+      fertilizer: 68,
+      growthStage: 4,
+      stageProgress: 0.9,
+      accumulatedTemp: 2650,
+      shadingPenalty: false,
+      terrainMismatchWarning: false,
+      healthScore: 95,
+      pestRisk: 18,
+      estimatedYield: 610,
+    },
+    {
+      plotId: 1 as PlotId,
+      plotName: '东北 2 号田 (NE)',
+      terrainType: 'greenhouse',
+      cropType: 'rapeseed',
+      irrigated: true,
+      soilMoisture: 64,
+      fertilizer: 62,
+      growthStage: 3, // Golden rapeseed blossom inside translucent greenhouse!
+      stageProgress: 0.85,
+      accumulatedTemp: 1580,
+      shadingPenalty: false,
+      terrainMismatchWarning: false,
+      healthScore: 94,
+      pestRisk: 22,
+      estimatedYield: 205,
+    },
+    {
+      plotId: 2 as PlotId,
+      plotName: '西南 3 号田 (SW)',
+      terrainType: 'paddy',
+      cropType: 'rice',
+      irrigated: true,
+      soilMoisture: 86,
+      fertilizer: 70,
+      growthStage: 4, // Golden drooping rice paddy!
+      stageProgress: 0.92,
+      accumulatedTemp: 2980,
+      shadingPenalty: false,
+      terrainMismatchWarning: false,
+      healthScore: 96,
+      pestRisk: 16,
+      estimatedYield: 645,
+    },
+    {
+      plotId: 3 as PlotId,
+      plotName: '东南 4 号田 (SE)',
+      terrainType: 'mulch',
+      cropType: 'wheat',
+      irrigated: false,
+      soilMoisture: 58,
+      fertilizer: 65,
+      growthStage: 4, // Upright golden awned winter wheat on silver-black mulched beds!
+      stageProgress: 0.88,
+      accumulatedTemp: 2120,
+      shadingPenalty: false,
+      terrainMismatchWarning: false,
+      healthScore: 95,
+      pestRisk: 14,
+      estimatedYield: 515,
+    },
+  ];
+
+  return evaluateSimulation(base, initialPlots, false);
+}
