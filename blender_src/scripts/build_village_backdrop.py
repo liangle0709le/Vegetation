@@ -23,6 +23,8 @@ from mathutils.bvhtree import BVHTree  # noqa: E402
 from mathutils.kdtree import KDTree  # noqa: E402
 
 import df_lib as L  # noqa: E402
+import foliage_detail  # noqa: E402
+from window_detail import window_joinery  # noqa: E402
 from df_lib import hexc, mix, fbm, ridged, smoothstep  # noqa: E402
 
 SAVE = "--save" in sys.argv
@@ -339,6 +341,9 @@ def window(mb, mtx, x, y, z, w, h, facing, lit):
         ff = [[0, 1, 2, 3]] if sgn < 0 else [[3, 2, 1, 0]]
     mb.add(L.xform(v, mtx), f, GLASS, mat=2 if lit else 5)
     mb.add(L.xform(fr, mtx), ff, CONCRETE, mat=4)
+    outward = (0, sgn, 0) if facing in ("-y", "+y") else (sgn, 0, 0)
+    frame, profiles, colours = window_joinery(v, outward)
+    mb.add(L.xform(frame, mtx), profiles, colours, mat=3)
 
 
 def build_house(mb, h):
@@ -898,6 +903,7 @@ props_obj = props.build("Village_Props", [L.material("VP_Metal", rough=0.5, meta
 
 # ------------------------------------------------------------------ tree library
 mat_fol = L.material("VF_Foliage", rough=0.88)
+mat_near_fol = foliage_detail.make_material(mat_fol)
 LIB = L.collection("_Tree_Library", LEG)
 TRUNK = hexc("#5a4632")
 
@@ -916,7 +922,10 @@ def lib_mesh(name, build):
         bpy.data.meshes.remove(me)
     mbt = L.MeshBuilder()
     build(mbt)
-    obj = mbt.build(name, [mat_fol], LIB)
+    if name.startswith(("Tree_", "Shrub_")):
+        obj = foliage_detail.build_near_template(mbt, name, mat_near_fol, LIB)
+    else:
+        obj = mbt.build(name, [mat_fol], LIB)
     obj.data.name = name
     tmp = obj.data
     bpy.data.objects.remove(obj)
@@ -1003,12 +1012,8 @@ def t_shrub(dark, light, seed):
 
 def t_forest(dark, light, seed, subdiv=2):
     def b(m):
-        r = random.Random(seed)
-        m.blob((0, 0, 0.2), 1.0, canopy_color(dark, light, -0.05), subdiv=subdiv, squash=(1, 1, 0.85), seed=seed,
-               jitter=0.28)
-        a = r.uniform(0, math.tau)
-        m.blob((math.cos(a) * 0.75, math.sin(a) * 0.75, 0.05), 0.72, canopy_color(dark, light, -0.1), subdiv=1,
-               squash=(1, 1, 0.85), seed=seed + 7, jitter=0.22)
+        vertices, colours, triangles = foliage_detail.forest_crowns(dark, light, seed, subdiv == 1)
+        m.add(vertices, triangles, colours, smooth=True)
     return b
 
 
@@ -1031,7 +1036,7 @@ FOREST = {
     "Forest_Mid": lib_mesh("Forest_Mid", t_forest(hexc("#244520"), hexc("#4e7834"), 22)),
     "Forest_Light": lib_mesh("Forest_Light", t_forest(hexc("#33592a"), hexc("#719845"), 23)),
 }
-# lighter LOD for the second range (145-220 m): two icosahedron lobes, 40 tris
+# Lighter canopy clusters for the second range (145–220 m, 65 triangles).
 FOREST.update({
     "Forest_Dark_Lo": lib_mesh("Forest_Dark_Lo", t_forest(hexc("#1f3f1b"), hexc("#3f6b2c"), 21, subdiv=1)),
     "Forest_Mid_Lo": lib_mesh("Forest_Mid_Lo", t_forest(hexc("#244520"), hexc("#4e7834"), 22, subdiv=1)),

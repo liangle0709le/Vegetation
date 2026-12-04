@@ -14,6 +14,8 @@ import {
   Layers,
   Leaf,
   Moon,
+  PanelBottomClose,
+  PanelBottomOpen,
   Pause,
   Play,
   Sparkles,
@@ -86,6 +88,7 @@ export const App: React.FC = () => {
   const [showScienceModal, setShowScienceModal] = useState<boolean>(false);
   const [showScenarioDrawer, setShowScenarioDrawer] = useState<boolean>(false);
   const [mobilePanel, setMobilePanel] = useState<'none' | 'tools' | 'weather' | 'plot' | 'calendar'>('none');
+  const [consoleFolded, setConsoleFolded] = useState(false);
   const [showComparison, setShowComparison] = useState(false);
   const timelineRef = useRef<HTMLDivElement>(null);
   const [highlightZone, setHighlightZone] = useState<HighlightZone>('none');
@@ -372,7 +375,7 @@ export const App: React.FC = () => {
   );
 
   return (
-    <div className="farmland-layout relative w-full overflow-hidden bg-slate-950" data-lab-open={showLab}>
+    <div className="farmland-layout relative w-full overflow-hidden bg-slate-950" data-lab-open={showLab} data-console-folded={consoleFolded}>
       {/* Fullscreen Web 3D Canvas */}
       <div className="absolute inset-0">
         <FarmlandCanvas
@@ -381,12 +384,17 @@ export const App: React.FC = () => {
           cameraPreset={cameraPreset}
           autoRotateCamera={autoRotateCamera}
           onSelectPlot={handleSelectPlotFrom3D}
-          onClickWeatherStation={() => { if (!showLab) setMobilePanel('weather'); }}
+          onClickWeatherStation={() => {
+            if (!showLab) {
+              setConsoleFolded(false);
+              setMobilePanel('weather');
+            }
+          }}
         />
       </div>
 
       {/* Mouse Gesture Hint Pill */}
-      <div className="absolute top-16 left-1/2 -translate-x-1/2 z-10 pointer-events-none hidden xl:flex items-center gap-3 px-3.5 py-1 rounded-full bg-slate-900/60 backdrop-blur-sm border border-slate-700/50 text-[11px] text-slate-300">
+      <div className="scene-gesture-hint absolute top-16 left-1/2 -translate-x-1/2 z-10 pointer-events-none hidden xl:flex items-center gap-3 px-3.5 py-1 rounded-full bg-slate-900/60 backdrop-blur-sm border border-slate-700/50 text-[11px] text-slate-300">
         <span>🖱️ 左键拖动：旋转沙盘</span>
         <span>·</span>
         <span>🔍 滚轮：推近看穗子</span>
@@ -396,6 +404,7 @@ export const App: React.FC = () => {
 
       {/* TOP BAR */}
       <header
+        id="console-header"
         data-open={toolsOpen}
         className={`farmland-header relative z-30 flex flex-wrap items-center justify-between gap-2 pointer-events-none rounded-2xl transition ${
           highlightZone === 'top' ? ringClass : ''
@@ -1068,6 +1077,13 @@ export const App: React.FC = () => {
           highlightZone === 'bottom' ? ringClass : ''
         }`}
       >
+        <button type="button" className="console-toggle"
+          aria-expanded={!consoleFolded} aria-controls="console-header weather-panel plot-panel calendar-panel"
+          aria-label={consoleFolded ? '展开控制台' : '收起控制台'}
+          onClick={() => setConsoleFolded(folded => !folded)}>
+          {consoleFolded ? <PanelBottomOpen size={16} /> : <PanelBottomClose size={16} />}
+          {consoleFolded ? '展开控制台' : <span>收起<span className="console-long-label">控制台</span></span>}
+        </button>
         <div className="mobile-panel-tabs" role="group" aria-label="农田面板">
           <button type="button" aria-controls="weather-panel" aria-expanded={weatherPanelOpen}
             onClick={() => setMobilePanel(weatherPanelOpen ? 'none' : 'weather')}><CloudRain size={16} />气象</button>
