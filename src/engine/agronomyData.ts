@@ -135,7 +135,7 @@ export function refId(key: string): number {
 // ============================================================================
 
 export interface CropAgroProfile {
-  crop: 'rice' | 'wheat' | 'rapeseed' | 'maize';
+  crop: 'rice' | 'wheat' | 'rapeseed' | 'maize' | 'cotton' | 'soybean' | 'eggplant' | 'pear' | 'apple' | 'peach';
   label: string;
   // 三基点温度 [1][2]
   baseTemp: number;
@@ -222,6 +222,91 @@ export const AGRO_PROFILES: Record<string, CropAgroProfile> = {
     baseYield: 620,
     citeKeys: ['cardinal-temps', 'maize-climate'],
   },
+  cotton: {
+    crop: 'cotton', label: '棉花',
+    baseTemp: 12,   // 发芽下限10-12℃（科普中国三基点表[1]扩展：棉花喜温作物）
+    optTemp: 28,    // 最适25-30℃
+    maxTemp: 38,
+    frostLimit: 1,  // 初霜即停长，"霜前花/霜后花"品质分界
+    gddTotal: 2300, // 中熟陆地棉全生育期长，≥10℃有效积温约2200-2500℃·d
+    stageGddFraction: [0.1, 0.32, 0.6, 0.84, 1.0],
+    waterNeedPct: [55, 60, 68, 70, 50], // 苗期蹲苗耐旱、花铃期需水高峰、吐絮期宜干
+    kc: [0.4, 1.15, 0.65],
+    preferPaddy: false,
+    baseYield: 280, // kg/亩 籽棉
+    citeKeys: ['cardinal-temps', 'crop-cultivation'],
+  },
+  soybean: {
+    crop: 'soybean', label: '大豆',
+    baseTemp: 8,
+    optTemp: 24,    // 最适20-25℃
+    maxTemp: 35,
+    frostLimit: 0,
+    gddTotal: 1500,
+    stageGddFraction: [0.1, 0.32, 0.58, 0.82, 1.0],
+    waterNeedPct: [55, 60, 68, 72, 45], // 开花结荚期需水临界期
+    kc: [0.45, 1.1, 0.55],
+    preferPaddy: false,
+    baseYield: 180,
+    citeKeys: ['cardinal-temps', 'crop-cultivation'],
+  },
+  eggplant: {
+    crop: 'eggplant', label: '茄子',
+    baseTemp: 12,   // 茄果类喜温蔬菜发芽下限
+    optTemp: 26,
+    maxTemp: 35,
+    frostLimit: 4,  // 蔬菜基本不耐霜
+    gddTotal: 1350,
+    stageGddFraction: [0.14, 0.4, 0.66, 0.85, 1.0],
+    waterNeedPct: [60, 65, 72, 75, 65],
+    kc: [0.55, 1.1, 0.9],
+    preferPaddy: false,
+    baseYield: 3200, // kg/亩 鲜菜果
+    citeKeys: ['cardinal-temps'],
+  },
+  pear: {
+    crop: 'pear', label: '梨树',
+    baseTemp: 7,    // 落叶果树萌芽生物学下限6-8℃
+    optTemp: 22,
+    maxTemp: 33,
+    frostLimit: -2, // 花期！-2℃即伤花，幼果-1℃受害
+    gddTotal: 1900, // 萌芽→采收一季有效积温
+    stageGddFraction: [0.06, 0.2, 0.42, 0.75, 1.0],
+    waterNeedPct: [55, 60, 65, 68, 50], // 果实膨大期需水多、成熟前控水增糖
+    kc: [0.5, 1.0, 0.7],
+    preferPaddy: false,
+    baseYield: 2200, // kg/亩 鲜果
+    citeKeys: ['cardinal-temps'],
+  },
+  apple: {
+    crop: 'apple', label: '苹果树',
+    baseTemp: 8,
+    optTemp: 21,    // 温带果树喜冷凉
+    maxTemp: 32,
+    frostLimit: -2, // 花期霜冻是苹果生产头号气象灾害之一
+    gddTotal: 1800,
+    stageGddFraction: [0.06, 0.2, 0.42, 0.76, 1.0],
+    waterNeedPct: [55, 60, 65, 66, 48],
+    kc: [0.5, 1.05, 0.7],
+    preferPaddy: false,
+    baseYield: 2500,
+    citeKeys: ['cardinal-temps'],
+  },
+  peach: {
+    crop: 'peach', label: '桃树',
+    baseTemp: 8,
+    optTemp: 23,
+    maxTemp: 34,
+    frostLimit: -1, // 桃花期最早，最怕倒春寒
+    gddTotal: 1500,
+    stageGddFraction: [0.08, 0.24, 0.46, 0.78, 1.0],
+    waterNeedPct: [52, 58, 62, 65, 45], // 硬核期控水防裂核
+    kc: [0.5, 1.0, 0.65],
+    preferPaddy: false,
+    baseYield: 2000,
+    citeKeys: ['cardinal-temps'],
+  },
+
 };
 
 // 地形/设施改良参数（标注依据）
