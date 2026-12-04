@@ -138,42 +138,61 @@ export const TERRAIN_METADATA: Record<
   },
 };
 
-// Natural phenological stage curve across the 24 solar terms (index 0..23) when grown in season
-function seasonalDefaultStage(crop: CropType, solarIdx: number, effTemp: number): { stage: GrowthStage; progress: number; gdd: number } {
+// Teaching-model heat sums at the start of each stage, followed by the end of maturity.
+const STAGE_HEAT: Record<CropType, readonly [number, number, number, number, number, number]> = {
+  rice: [0, 450, 1000, 1900, 2650, 3000],
+  wheat: [0, 300, 800, 1400, 1850, 2150],
+  rapeseed: [0, 320, 850, 1400, 1850, 2150],
+  maize: [0, 400, 950, 1700, 2350, 2700],
+};
+
+const TERMS_BY_DATE = [...SOLAR_TERMS].sort((a, b) => b.dayOfYear - a.dayOfYear);
+
+export function setGrowthStage(crop: CropType, stage: GrowthStage, progress = 0) {
+  const heat = STAGE_HEAT[crop];
+  return {
+    growthStage: stage,
+    stageProgress: progress,
+    accumulatedTemp: Math.round((heat[stage] + (heat[stage + 1] - heat[stage]) * progress) * 10) / 10,
+  };
+}
+
+// Seasonal presets select a representative stage and progress for each crop.
+function seasonalDefaultStage(crop: CropType, solarIdx: number, effTemp: number): { stage: GrowthStage; progress: number } {
   if (crop === 'rice') {
     // 芒种(8)插秧 -> 夏至/小暑(9-10)分蘖 -> 大暑/立秋(11-12)拔节抽穗 -> 白露/秋分(14-15)成熟
-    if (solarIdx >= 4 && solarIdx <= 7) return { stage: 0, progress: (solarIdx - 4) / 4, gdd: 180 + (solarIdx - 4) * 90 };
-    if (solarIdx === 8 || solarIdx === 9) return { stage: 1, progress: solarIdx === 8 ? 0.45 : 0.85, gdd: 650 + (solarIdx - 8) * 280 };
-    if (solarIdx === 10 || solarIdx === 11) return { stage: 2, progress: solarIdx === 10 ? 0.5 : 0.9, gdd: 1350 + (solarIdx - 10) * 350 };
-    if (solarIdx === 12 || solarIdx === 13) return { stage: 3, progress: solarIdx === 12 ? 0.5 : 0.9, gdd: 2150 + (solarIdx - 12) * 320 };
-    if (solarIdx >= 14 && solarIdx <= 16) return { stage: 4, progress: Math.min(1, 0.4 + (solarIdx - 14) * 0.3), gdd: 2950 };
-    return effTemp >= 18 ? { stage: 1, progress: 0.5, gdd: 450 } : { stage: 0, progress: 0.2, gdd: 80 };
+    if (solarIdx >= 4 && solarIdx <= 7) return { stage: 0, progress: (solarIdx - 4) / 4 };
+    if (solarIdx === 8 || solarIdx === 9) return { stage: 1, progress: solarIdx === 8 ? 0.45 : 0.85 };
+    if (solarIdx === 10 || solarIdx === 11) return { stage: 2, progress: solarIdx === 10 ? 0.5 : 0.9 };
+    if (solarIdx === 12 || solarIdx === 13) return { stage: 3, progress: solarIdx === 12 ? 0.5 : 0.9 };
+    if (solarIdx >= 14 && solarIdx <= 16) return { stage: 4, progress: Math.min(1, 0.4 + (solarIdx - 14) * 0.3) };
+    return effTemp >= 18 ? { stage: 1, progress: 0.5 } : { stage: 0, progress: 0.2 };
   }
   if (crop === 'wheat') {
     // 寒露/霜降(16-17)播种出苗 -> 立冬~大寒(18-23)越冬分蘖 -> 立春~惊蛰(0-2)返青拔节 -> 春分~谷雨(3-5)拔节抽穗 -> 立夏~芒种(6-8)灌浆金黄成熟
-    if (solarIdx === 16 || solarIdx === 17) return { stage: 0, progress: solarIdx === 16 ? 0.4 : 0.85, gdd: 150 };
-    if (solarIdx >= 18 || solarIdx === 0) return { stage: 1, progress: 0.7, gdd: 480 };
-    if (solarIdx >= 1 && solarIdx <= 3) return { stage: 2, progress: (solarIdx) / 3.5, gdd: 860 + solarIdx * 160 };
-    if (solarIdx === 4 || solarIdx === 5) return { stage: 3, progress: solarIdx === 4 ? 0.55 : 0.9, gdd: 1480 };
-    if (solarIdx >= 6 && solarIdx <= 8) return { stage: 4, progress: Math.min(1, 0.45 + (solarIdx - 6) * 0.28), gdd: 2050 };
-    return { stage: 2, progress: 0.4, gdd: 900 };
+    if (solarIdx === 16 || solarIdx === 17) return { stage: 0, progress: solarIdx === 16 ? 0.4 : 0.85 };
+    if (solarIdx >= 18 || solarIdx === 0) return { stage: 1, progress: 0.7 };
+    if (solarIdx >= 1 && solarIdx <= 3) return { stage: 2, progress: (solarIdx) / 3.5 };
+    if (solarIdx === 4 || solarIdx === 5) return { stage: 3, progress: solarIdx === 4 ? 0.55 : 0.9 };
+    if (solarIdx >= 6 && solarIdx <= 8) return { stage: 4, progress: Math.min(1, 0.45 + (solarIdx - 6) * 0.28) };
+    return { stage: 2, progress: 0.4 };
   }
   if (crop === 'rapeseed') {
     // 寒露(16)苗期 -> 立冬~小寒(18-22)冬前莲座叶盘 -> 立春/雨水(0-2)抽薹 -> 春分/清明(3-4)盛花金黄花海 -> 谷雨~小满(5-7)结长角果成熟
-    if (solarIdx === 16 || solarIdx === 17) return { stage: 0, progress: 0.6, gdd: 180 };
-    if (solarIdx >= 18 || solarIdx === 0) return { stage: 1, progress: 0.75, gdd: 560 };
-    if (solarIdx === 1 || solarIdx === 2) return { stage: 2, progress: solarIdx === 1 ? 0.45 : 0.85, gdd: 1020 };
-    if (solarIdx === 3 || solarIdx === 4) return { stage: 3, progress: solarIdx === 3 ? 0.75 : 0.95, gdd: 1520 };
-    if (solarIdx >= 5 && solarIdx <= 7) return { stage: 4, progress: Math.min(1, 0.4 + (solarIdx - 5) * 0.3), gdd: 2100 };
-    return { stage: 3, progress: 0.6, gdd: 1450 };
+    if (solarIdx === 16 || solarIdx === 17) return { stage: 0, progress: 0.6 };
+    if (solarIdx >= 18 || solarIdx === 0) return { stage: 1, progress: 0.75 };
+    if (solarIdx === 1 || solarIdx === 2) return { stage: 2, progress: solarIdx === 1 ? 0.45 : 0.85 };
+    if (solarIdx === 3 || solarIdx === 4) return { stage: 3, progress: solarIdx === 3 ? 0.75 : 0.95 };
+    if (solarIdx >= 5 && solarIdx <= 7) return { stage: 4, progress: Math.min(1, 0.4 + (solarIdx - 5) * 0.3) };
+    return { stage: 3, progress: 0.6 };
   }
   // maize: 清明/谷雨(4-5)出苗 -> 立夏/小满(6-7)拔节 -> 芒种~小暑(8-10)大喇叭口 -> 大暑/立秋(11-12)抽雄吐丝 -> 处暑~秋分(13-15)金黄果穗成熟
-  if (solarIdx === 4 || solarIdx === 5) return { stage: 0, progress: 0.6, gdd: 190 };
-  if (solarIdx === 6 || solarIdx === 7) return { stage: 1, progress: 0.7, gdd: 620 };
-  if (solarIdx >= 8 && solarIdx <= 10) return { stage: 2, progress: (solarIdx - 7) / 3.2, gdd: 1280 };
-  if (solarIdx === 11 || solarIdx === 12) return { stage: 3, progress: 0.8, gdd: 1960 };
-  if (solarIdx >= 13 && solarIdx <= 16) return { stage: 4, progress: 0.9, gdd: 2650 };
-  return effTemp >= 16 ? { stage: 2, progress: 0.5, gdd: 1100 } : { stage: 0, progress: 0.25, gdd: 100 };
+  if (solarIdx === 4 || solarIdx === 5) return { stage: 0, progress: 0.6 };
+  if (solarIdx === 6 || solarIdx === 7) return { stage: 1, progress: 0.7 };
+  if (solarIdx >= 8 && solarIdx <= 10) return { stage: 2, progress: (solarIdx - 7) / 3.2 };
+  if (solarIdx === 11 || solarIdx === 12) return { stage: 3, progress: 0.8 };
+  if (solarIdx >= 13 && solarIdx <= 16) return { stage: 4, progress: 0.9 };
+  return effTemp >= 16 ? { stage: 2, progress: 0.5 } : { stage: 0, progress: 0.25 };
 }
 
 export function evaluateSimulation(
@@ -181,11 +200,15 @@ export function evaluateSimulation(
   rawPlots: [PlotState, PlotState, PlotState, PlotState],
   autoStageBySolarTerm: boolean
 ): SimulationState {
-  // Check North-South shading rule: Plot 2 (SW) shades Plot 0 (NW); Plot 3 (SE) shades Plot 1 (NE) if South plot has tall Maize (stage >= 2)!
-  const southTall0 = rawPlots[2].cropType === 'maize' && rawPlots[2].growthStage >= 2;
-  const southTall1 = rawPlots[3].cropType === 'maize' && rawPlots[3].growthStage >= 2;
+  const plots = rawPlots.map((plot) => {
+    if (!autoStageBySolarTerm) return plot;
+    const effectiveTemp = base.temperature + TERRAIN_METADATA[plot.terrainType].tempBonus;
+    const { stage, progress } = seasonalDefaultStage(plot.cropType, base.solarTermIndex, effectiveTemp);
+    return { ...plot, ...setGrowthStage(plot.cropType, stage, progress) };
+  });
 
-  const evaluatedPlots = rawPlots.map((plot, idx) => {
+  // Use the freshly evaluated stage so shading updates in the same interaction.
+  const evaluatedPlots = plots.map((plot, idx) => {
     const meta = CROP_METADATA[plot.cropType];
     const terrain = TERRAIN_METADATA[plot.terrainType];
     const effTemp = base.temperature + terrain.tempBonus;
@@ -212,9 +235,12 @@ export function evaluateSimulation(
     const riceTooDry = meta.preferPaddy && plot.terrainType !== 'paddy' && rawMoisture < 62;
     const terrainMismatchWarning = dryCropInWater || riceTooDry;
 
-    const shadingPenalty =
-      (idx === 0 && southTall0 && plot.cropType !== 'maize') ||
-      (idx === 1 && southTall1 && plot.cropType !== 'maize');
+    const southernPlot = plots[idx + 2];
+    const tallMaize = plot.cropType === 'maize' && plot.growthStage >= 2;
+    const shadingPenalty = Boolean(southernPlot && (
+      southernPlot.terrainType === 'greenhouse' ||
+      (!tallMaize && southernPlot.cropType === 'maize' && southernPlot.growthStage >= 2)
+    ));
 
     // Health score calculation (temperature stress + water stress + fertilizer balance + mismatch)
     let health = 96;
@@ -239,12 +265,8 @@ export function evaluateSimulation(
     if (dryCropInWater) pest += 25;
     pest = Math.max(5, Math.min(98, Math.round(pest)));
 
-    const stageInfo = autoStageBySolarTerm
-      ? seasonalDefaultStage(plot.cropType, base.solarTermIndex, effTemp)
-      : { stage: plot.growthStage, progress: plot.stageProgress, gdd: plot.accumulatedTemp };
-
     // Yield estimation
-    const stageFactor = [0.15, 0.35, 0.65, 0.88, 1.0][stageInfo.stage];
+    const stageFactor = [0.15, 0.35, 0.65, 0.88, 1.0][plot.growthStage];
     const fertFactor = 0.72 + 0.36 * Math.sin((Math.min(95, plot.fertilizer) / 95) * (Math.PI * 0.65));
     const sunFactor = shadingPenalty ? 0.82 : 0.75 + (base.sunlight / 100) * 0.3;
     const yieldEst = Math.round(meta.baseYield * (health / 100) * fertFactor * sunFactor * (0.55 + 0.45 * stageFactor));
@@ -252,9 +274,6 @@ export function evaluateSimulation(
     return {
       ...plot,
       soilMoisture: rawMoisture,
-      growthStage: stageInfo.stage,
-      stageProgress: stageInfo.progress,
-      accumulatedTemp: Math.round(stageInfo.gdd + Math.max(0, effTemp - meta.baseTemp) * 6),
       shadingPenalty,
       terrainMismatchWarning,
       healthScore: health,
@@ -267,6 +286,35 @@ export function evaluateSimulation(
     ...base,
     plots: evaluatedPlots,
   };
+}
+
+export function advanceSimulation(state: SimulationState, days: number): SimulationState {
+  const { plots, ...environment } = state;
+  const dayOfYear = ((state.dayOfYear - 1 + days) % 365) + 1;
+  const term = TERMS_BY_DATE.find((entry) => entry.dayOfYear <= dayOfYear) ?? TERMS_BY_DATE[0];
+
+  const advancedPlots = plots.map((plot) => {
+    const crop = CROP_METADATA[plot.cropType];
+    const temperature = state.temperature + TERRAIN_METADATA[plot.terrainType].tempBonus;
+    // Growth slows again above the optimum and stops at the upper threshold.
+    const dailyHeat = Math.max(0, Math.min(
+      temperature - crop.baseTemp,
+      (crop.optTemp - crop.baseTemp) * (crop.maxTemp - temperature) / (crop.maxTemp - crop.optTemp)
+    ));
+    const thresholds = STAGE_HEAT[plot.cropType];
+    const accumulatedTemp = Math.min(thresholds[5], Math.round((plot.accumulatedTemp + days * dailyHeat) * 10) / 10);
+    const stage = (thresholds.slice(1, 5).filter((threshold) => accumulatedTemp >= threshold).length) as GrowthStage;
+    const stageProgress = (accumulatedTemp - thresholds[stage]) / (thresholds[stage + 1] - thresholds[stage]);
+
+    return { ...plot, accumulatedTemp, growthStage: stage, stageProgress };
+  }) as SimulationState['plots'];
+
+  return evaluateSimulation({
+    ...environment,
+    dayOfYear,
+    solarTermIndex: term.index,
+    solarTermName: term.name,
+  }, advancedPlots, false);
 }
 
 export function createInitialSimulationState(): SimulationState {
@@ -292,9 +340,7 @@ export function createInitialSimulationState(): SimulationState {
       irrigated: false,
       soilMoisture: 55,
       fertilizer: 68,
-      growthStage: 4,
-      stageProgress: 0.9,
-      accumulatedTemp: 2650,
+      ...setGrowthStage('maize', 4, 0.9),
       shadingPenalty: false,
       terrainMismatchWarning: false,
       healthScore: 95,
@@ -309,9 +355,7 @@ export function createInitialSimulationState(): SimulationState {
       irrigated: true,
       soilMoisture: 64,
       fertilizer: 62,
-      growthStage: 3, // Golden rapeseed blossom inside translucent greenhouse!
-      stageProgress: 0.85,
-      accumulatedTemp: 1580,
+      ...setGrowthStage('rapeseed', 3, 0.85),
       shadingPenalty: false,
       terrainMismatchWarning: false,
       healthScore: 94,
@@ -326,9 +370,7 @@ export function createInitialSimulationState(): SimulationState {
       irrigated: true,
       soilMoisture: 86,
       fertilizer: 70,
-      growthStage: 4, // Golden drooping rice paddy!
-      stageProgress: 0.92,
-      accumulatedTemp: 2980,
+      ...setGrowthStage('rice', 4, 0.92),
       shadingPenalty: false,
       terrainMismatchWarning: false,
       healthScore: 96,
@@ -343,9 +385,7 @@ export function createInitialSimulationState(): SimulationState {
       irrigated: false,
       soilMoisture: 58,
       fertilizer: 65,
-      growthStage: 4, // Upright golden awned winter wheat on silver-black mulched beds!
-      stageProgress: 0.88,
-      accumulatedTemp: 2120,
+      ...setGrowthStage('wheat', 4, 0.88),
       shadingPenalty: false,
       terrainMismatchWarning: false,
       healthScore: 95,
