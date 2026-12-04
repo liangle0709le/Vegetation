@@ -31,6 +31,7 @@ import {
 import { AdvancedTutorial, GranularSpotlight } from './components/AdvancedTutorial';
 import { PlotComparison } from './components/PlotComparison';
 import { ExperimentLab, PlotSync } from './components/lab/ExperimentLab';
+import { BioEncyclopedia } from './components/bio/BioEncyclopedia';
 import { ReferencesPanel } from './components/lab/ReferencesPanel';
 import {
   advanceSimulation,
@@ -91,6 +92,7 @@ export const App: React.FC = () => {
   const [showAdvancedTutorial, setShowAdvancedTutorial] = useState<boolean>(false);
   const [showDataLegendTip, setShowDataLegendTip] = useState<string | null>(null);
   const [showLab, setShowLab] = useState<boolean>(false);
+  const [showBio, setShowBio] = useState<boolean>(false);
   const [showReferences, setShowReferences] = useState<boolean>(false);
   const preLabSnapshot = useRef<SimulationState | null>(null);
 
@@ -443,6 +445,14 @@ export const App: React.FC = () => {
               title="对照实验 · 探究任务卡 · 文献溯源（课堂教学模式）"
             >
               🔬 探究实验室
+            </button>
+
+            <button
+              onClick={() => setShowBio(true)}
+              className="px-2.5 py-1.5 rounded-xl bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-400/50 text-emerald-100 text-xs font-semibold flex items-center gap-1 transition"
+              title="232种昆虫/螨 + 122种病害图鉴 · 发生条件与文献溯源"
+            >
+              📖 生物百科
             </button>
 
             <div className="relative">
@@ -1152,6 +1162,7 @@ export const App: React.FC = () => {
         onOpenReferences={() => setShowReferences(true)}
       />
       <ReferencesPanel open={showReferences} onClose={() => setShowReferences(false)} />
+      <BioEncyclopedia open={showBio} onClose={() => setShowBio(false)} />
 
       {/* Agronomic Proverb & Science Modal */}
       {showScienceModal && (

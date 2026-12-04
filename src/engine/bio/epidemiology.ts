@@ -136,7 +136,7 @@ export function stepInsect(st: InsectState, sp: InsectSpec, w: DayWeather, hostP
   // 危害：仅幼虫/若虫/成虫取食期 + 宿主存在 + 宿主生育期合适
   const feeding = st.stage === 'larva' || st.stage === 'nymph' || st.stage === 'adult';
   let damage = 0;
-  if (feeding && hostPresent && hostStageOk && st.stage !== 'dormant') {
+  if (feeding && hostPresent && hostStageOk && (st.stage as string) !== 'dormant') {
     // 湿度匹配修正：喜湿种(h)在高湿日增殖、喜干种(d)在干旱日增殖
     const humidMatch = sp.humidity === 'h' ? (w.rhPct - 60) / 40 : sp.humidity === 'd' ? (80 - w.rhPct) / 40 : 0.5;
     const suit = Math.max(0, Math.min(1, 0.3 + humidMatch * 0.7)) * thermalScore(w.tMean, [sp.baseTemp + 4, sp.baseTemp + 14, sp.baseTemp + 26] as [number, number, number]);
