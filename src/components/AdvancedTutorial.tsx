@@ -49,7 +49,7 @@ const METRIC_GUIDES: Record<
 > = {
   health: {
     title: '💚 庄稼健康分（0 ~ 100 分）',
-    goodRange: '健康区间：80 ~ 100 分（低于 55 分 3D 农田会出现发黄倒伏植株！）',
+    goodRange: '健康区间：80 ~ 100 分（低于 30 分 3D 农田会逐渐出现枯萎倒伏植株！）',
     meaning:
       '反映庄稼有没有“生病或受苦”。温度太冷（冻害）、太热（热害）、旱作泡水烂根、或水稻干涸缺水都会大幅扣分。',
     howToFix:
@@ -65,7 +65,7 @@ const METRIC_GUIDES: Record<
   },
   gdd: {
     title: '🌡️ 温暖积分 / 有效积温（°C·d）',
-    goodRange: '成熟所需积分：冬麦/油菜约 2000+ °C·d，水稻/玉米约 2600~3000 °C·d',
+    goodRange: '积温达到下一阶段要求时，作物进入该阶段',
     meaning:
       '庄稼不是看日历长大的，而是靠每天攒“温暖积分”升级的！只有当天温度高于作物的“发芽底线温度”（如水稻/玉米需 >10°C，冬麦 >0°C）才能攒下积分。',
     howToFix:
@@ -131,7 +131,7 @@ export const AdvancedTutorial: React.FC<AdvancedTutorialProps> = ({
     !plot4.terrainMismatchWarning;
 
   return (
-    <div className="fixed bottom-20 left-4 md:left-80 z-40 w-[calc(100vw-2rem)] max-w-md pointer-events-auto">
+    <div className="farmland-advanced relative z-20 pointer-events-auto rounded-3xl">
       <div className="rounded-3xl bg-slate-900/95 border-2 border-amber-400/80 p-5 shadow-[0_0_45px_rgba(251,191,36,0.28)] backdrop-blur-md space-y-3.5">
         {/* Header & Lesson Progress */}
         <div className="flex items-center justify-between">
@@ -177,7 +177,7 @@ export const AdvancedTutorial: React.FC<AdvancedTutorialProps> = ({
               实操第 1 课：选定一块试验田并拉近镜头
             </h3>
             <p className="text-xs text-slate-200 leading-relaxed">
-              整座数字农田分为 <strong>1~4 号四个独立试验小区</strong>（互不串水串肥，方便做对比实验）。请先在右侧面板顶部（发光框处）点击选择 <strong>「4号田」</strong>，把它当作你的专属试验田！
+              整座数字农田分为 <strong>1~4 号四个独立试验小区</strong>（互不串水串肥，方便做对比实验）。请先在地块面板面板顶部（发光框处）点击选择 <strong>「4号田」</strong>，把它当作你的专属试验田！
             </p>
 
             <div
@@ -196,7 +196,7 @@ export const AdvancedTutorial: React.FC<AdvancedTutorialProps> = ({
                 ) : (
                   <>
                     <CircleDot className="w-4 h-4 text-amber-400 animate-pulse shrink-0" />
-                    待完成：请点击右侧顶部的「4号田」按钮
+                    待完成：请点击地块面板顶部的「4号田」按钮
                   </>
                 )}
               </span>
@@ -220,7 +220,7 @@ export const AdvancedTutorial: React.FC<AdvancedTutorialProps> = ({
               实操第 2 课：亲手更换“农田样式”（因地制宜）
             </h3>
             <p className="text-xs text-slate-200 leading-relaxed">
-              不同庄稼脾气不同，必须配对合适的农田底座！看右侧发亮的 <strong>「① 换农田类型」</strong> 下拉菜单：
+              不同庄稼脾气不同，必须配对合适的农田底座！看地块面板发亮的 <strong>「① 换农田类型」</strong> 下拉菜单：
             </p>
             <div className="grid grid-cols-2 gap-1.5 text-[11px] text-slate-300">
               <div className="p-2 rounded-xl bg-slate-800/80 border border-slate-700">
@@ -255,7 +255,7 @@ export const AdvancedTutorial: React.FC<AdvancedTutorialProps> = ({
                 <>
                   <CircleDot className="w-4 h-4 text-amber-400 animate-pulse shrink-0" />
                   <span>
-                    <strong>动手任务：</strong>请在右侧发亮的下拉框中，把当前农田换成 <strong>「水田板块 (浅水蓄水)」</strong> 试试！
+                    <strong>动手任务：</strong>请在地块面板发亮的下拉框中，把当前农田换成 <strong>「水田板块 (浅水蓄水)」</strong> 试试！
                   </span>
                 </>
               )}
@@ -271,7 +271,7 @@ export const AdvancedTutorial: React.FC<AdvancedTutorialProps> = ({
               实操第 3 课：换种子、开水闸、拉动生长阶段
             </h3>
             <p className="text-xs text-slate-200 leading-relaxed">
-              良田配良种！刚才换好了水田，如果种着小麦或玉米就会烂根报警。现在请去右侧发亮的 <strong>「② 换种植庄稼」</strong> 区域完成三件事：
+              良田配良种！刚才换好了水田，如果种着小麦或玉米就会烂根报警。现在请去地块面板发亮的 <strong>「② 换种植庄稼」</strong> 区域完成三件事：
             </p>
             <ol className="text-xs text-slate-200 space-y-1 list-decimal pl-4">
               <li>
@@ -301,7 +301,7 @@ export const AdvancedTutorial: React.FC<AdvancedTutorialProps> = ({
                 <>
                   <CircleDot className="w-4 h-4 text-amber-400 animate-pulse shrink-0" />
                   <span>
-                    待完成：在右侧选中<strong>「水稻」</strong> + 开启<strong>「放水中」</strong> + 调至<strong>阶段 3/4</strong>
+                    待完成：在地块面板选中<strong>「水稻」</strong> + 开启<strong>「放水中」</strong> + 调至<strong>阶段 3/4</strong>
                   </span>
                 </>
               )}
@@ -317,7 +317,7 @@ export const AdvancedTutorial: React.FC<AdvancedTutorialProps> = ({
               实操第 4 课：手把手教你读懂“农田 4 大体检指标”
             </h3>
             <p className="text-xs text-slate-300">
-              右侧底部发亮的 4 个数据格就是农田的<strong>“实时体检表”</strong>。点击下方 4 个按钮逐项看懂它们的门道：
+              地块面板下方发亮的 4 个数据格就是农田的<strong>“实时体检表”</strong>。点击下方 4 个按钮逐项看懂它们的门道：
             </p>
 
             {/* 4 Metric Tabs */}
@@ -396,7 +396,7 @@ export const AdvancedTutorial: React.FC<AdvancedTutorialProps> = ({
             ) : (
               <div className="space-y-2 text-xs">
                 <div className="p-2.5 rounded-xl bg-rose-950/70 border border-rose-500/50 text-rose-200 space-y-1">
-                  <div className="font-bold">🚨 观察右侧 4 号田的异常体检表：</div>
+                  <div className="font-bold">🚨 观察地块面板 4 号田的异常体检表：</div>
                   <div>
                     · 当前状态：健康仅 <strong>{plot4.healthScore} 分</strong>，招虫率高达{' '}
                     <strong>{plot4.pestRisk}%</strong>！
