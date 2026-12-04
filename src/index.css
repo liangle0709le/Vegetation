@@ -25,3 +25,132 @@ body,
   background: rgba(148, 163, 184, 0.4);
   border-radius: 9999px;
 }
+
+.farmland-layout {
+  display: grid;
+  grid-template-columns: 18rem minmax(0, 1fr) 20rem;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  column-gap: 0.75rem;
+  row-gap: 0.5rem;
+  height: 100vh;
+  height: 100dvh;
+  padding: 0.75rem;
+}
+
+.farmland-header,
+.farmland-footer {
+  grid-column: 1 / -1;
+}
+
+.farmland-header {
+  grid-row: 1;
+}
+
+.farmland-panel {
+  grid-row: 2;
+  align-self: start;
+  min-height: 0;
+  max-height: 100%;
+  overscroll-behavior: contain;
+}
+
+.farmland-weather {
+  grid-column: 1;
+}
+
+.farmland-plot {
+  grid-column: 3;
+}
+
+.farmland-advanced {
+  grid-area: 2 / 2;
+  align-self: end;
+  width: 100%;
+  max-width: 28rem;
+  min-height: 0;
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.farmland-footer {
+  grid-row: 3;
+}
+
+.farmland-mobile-toggle {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  .farmland-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    padding: 0.5rem;
+    padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+  }
+
+  .farmland-panel {
+    grid-column: 1;
+    width: min(100%, 23rem);
+    display: none;
+  }
+
+  .farmland-panel[data-open='true'] {
+    display: block;
+  }
+
+  .farmland-plot {
+    justify-self: end;
+  }
+
+  .farmland-advanced {
+    grid-area: 3 / 1;
+    justify-self: center;
+    max-height: 31dvh;
+  }
+
+  .farmland-footer {
+    grid-row: 4;
+  }
+
+  .farmland-mobile-toggle {
+    display: inline-block;
+  }
+}
+
+@media (max-width: 540px) {
+  .farmland-title,
+  .farmland-view-controls {
+    width: 100%;
+  }
+
+  .farmland-title {
+    position: relative;
+  }
+
+  .farmland-lessons {
+    flex-basis: 100%;
+  }
+
+  .farmland-lessons > div {
+    position: static;
+  }
+
+  .farmland-scenarios {
+    top: 100%;
+    right: 0;
+    left: auto;
+    max-width: 100%;
+    max-height: 55dvh;
+    overflow-y: auto;
+  }
+
+  .farmland-view-controls > div {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .farmland-view-controls button {
+    white-space: nowrap;
+  }
+}
