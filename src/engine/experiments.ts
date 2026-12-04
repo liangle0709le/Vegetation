@@ -126,7 +126,7 @@ export const EXPERIMENT_TEMPLATES: ExperimentTemplate[] = [
     title: '水土错配：把水稻种进旱地、把小麦泡进水田',
     icon: '🌊',
     question: '作物对它的"立地环境"有多挑剔？错配的土地会怎样惩罚错误的种植决策？',
-    hypothesisPrompt: '我猜：水稻在旱地会（），小麦在水田会（）。',
+    hypothesisPrompt: '我猜：水稻在旱地会（），玉米在水田会（）。',
     background: '水稻是沼泽演化来的喜湿作物，根系有通气组织，一生大部分时间与水层为伴 [13]；小麦根系则最怕积水缺氧，连续 3 天近饱和就会发生渍害。因地制宜是种植决策的第一原则。',
     variables: {
       independent: '作物×地形组合（正配 vs 错配）',
@@ -136,8 +136,8 @@ export const EXPERIMENT_TEMPLATES: ExperimentTemplate[] = [
     groups: [
       { crop: 'rice', terrain: 'paddy', fertilizer: 65, irrigated: false, sowDoy: 157, label: 'A组 · 水稻×水田(正配)' },
       { crop: 'rice', terrain: 'dryland', fertilizer: 65, irrigated: false, sowDoy: 157, label: 'B组 · 水稻×旱地(错配)' },
-      { crop: 'wheat', terrain: 'dryland', fertilizer: 65, irrigated: false, sowDoy: 280, label: 'C组 · 小麦×旱地(正配)' },
-      { crop: 'wheat', terrain: 'paddy', fertilizer: 65, irrigated: false, sowDoy: 280, label: 'D组 · 小麦×水田(错配)' },
+      { crop: 'maize', terrain: 'dryland', fertilizer: 65, irrigated: false, sowDoy: 110, label: 'C组 · 玉米×旱地(正配)' },
+      { crop: 'maize', terrain: 'paddy', fertilizer: 65, irrigated: false, sowDoy: 110, label: 'D组 · 玉米×水田(错配)' },
     ],
     weatherCtrl: seasonal(),
     durationDays: 160,
@@ -217,12 +217,12 @@ export const EXPERIMENT_TEMPLATES: ExperimentTemplate[] = [
     background: '干热风是高温（日最高≥30℃）、低湿（相对湿度≤30%）并伴有一定风力的灾害性天气 [6]。灌浆乳熟期的小麦遭遇后蒸腾过旺、根系吸水跟不上，籽粒被逼"青枯早熟"，千粒重大幅下降。',
     variables: {
       independent: '灌浆期天气剧本（正常年 vs 干热风频发年）',
-      controlled: ['同一品种（冬小麦）', '秋播、旱地、按需灌溉', '施肥相同'],
+      controlled: ['同一品种（冬小麦）', '秋播、旱地、均不灌溉（雨养）', '施肥相同', '同一随机种子'],
       dependent: ['灌浆期（阶段4）遭遇的干热风次数', '最终产量与千粒重表现', '健康曲线尾部形态'],
     },
     groups: [
-      { crop: 'wheat', terrain: 'dryland', fertilizer: 65, irrigated: true, sowDoy: 280, label: 'A组 · 正常年(对照)' },
-      { crop: 'wheat', terrain: 'dryland', fertilizer: 65, irrigated: true, sowDoy: 280, label: 'B组 · 干热风年(暖干)', weatherOverride: { tempOffset: 4, rainfallScale: 0.35 } },
+      { crop: 'wheat', terrain: 'dryland', fertilizer: 65, irrigated: false, sowDoy: 280, label: 'A组 · 正常年(对照)' },
+      { crop: 'wheat', terrain: 'dryland', fertilizer: 65, irrigated: false, sowDoy: 280, label: 'B组 · 干热风年(暖干)', weatherOverride: { tempOffset: 4, rainfallScale: 0.35 } },
     ],
     weatherCtrl: seasonal(),
     durationDays: 230,

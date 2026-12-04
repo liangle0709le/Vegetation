@@ -217,7 +217,7 @@ export function simulateTrial(
   let permanentDamage = 0;      // 灾害事件造成的不可逆损伤累积
   // 分类损伤计数：健康植株对病虫热害有基础抗性，同类损伤有累积上限，
   // 避免"压力→损伤→更弱→更多损伤"的非真实死亡螺旋
-  const dmgCap = { disease: 20, heat: 14, waterlog: 16, drought: 16, frost: 60 };
+  const dmgCap = { disease: 20, heat: 14, waterlog: 30, drought: 16, frost: 60 };
   const dmgAcc = { disease: 0, heat: 0, waterlog: 0, drought: 0, frost: 0 };
   const addDmg = (kind: keyof typeof dmgAcc, amount: number) => {
     const room = Math.max(0, dmgCap[kind] - dmgAcc[kind]);
@@ -318,8 +318,8 @@ export function simulateTrial(
       }
       if (waterlogDays >= 3) {
         waterStress = Math.min(1, waterStress + 0.35);
-        if (day - lastWaterlogDamageDay > 6) {
-          addDmg('waterlog', 8);
+        if (day - lastWaterlogDamageDay > 4) {
+          addDmg('waterlog', 10);
           lastWaterlogDamageDay = day;
         }
       }
