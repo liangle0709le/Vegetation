@@ -72,6 +72,7 @@ export const OnboardingGuide: React.FC<OnboardingProps> = ({
   onStartAdvancedTutorial,
 }) => {
   const [step, setStep] = useState<number>(0);
+  const [folded, setFolded] = useState(false);
 
   if (!isOpen) return null;
 
@@ -82,6 +83,7 @@ export const OnboardingGuide: React.FC<OnboardingProps> = ({
   };
 
   const handleFinish = () => {
+    setFolded(false);
     onHighlightChange('none');
     try {
       localStorage.setItem('farmland_onboarding_seen_v1', '1');
@@ -92,7 +94,10 @@ export const OnboardingGuide: React.FC<OnboardingProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 pointer-events-none flex items-center justify-center p-4">
+    <>
+    {folded && <button type="button" className="guide-resume" aria-expanded={false} aria-controls="beginner-guide"
+      onClick={() => setFolded(false)}>展开指引 · {step + 1}/6</button>}
+    <div id="beginner-guide" data-folded={folded} className="fixed inset-0 z-50 pointer-events-none flex items-center justify-center p-4">
       {/* Soft backdrop only on step 0 & final step so steps 1-4 let users see live 3D changes clearly! */}
       {(step === 0 || step === 5) && (
         <div
@@ -132,6 +137,8 @@ export const OnboardingGuide: React.FC<OnboardingProps> = ({
               />
             ))}
           </div>
+          <button type="button" className="mobile-fold" aria-controls="beginner-guide" aria-expanded={true}
+            onClick={() => setFolded(true)}>收起指引</button>
           <button
             onClick={handleFinish}
             className="text-xs text-slate-400 hover:text-white flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-slate-800"
@@ -365,5 +372,6 @@ export const OnboardingGuide: React.FC<OnboardingProps> = ({
         )}
       </div>
     </div>
+    </>
   );
 };

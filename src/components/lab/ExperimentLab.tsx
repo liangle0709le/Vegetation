@@ -28,6 +28,8 @@ export interface PlotSync {
 
 interface Props {
   open: boolean;
+  folded: boolean;
+  onFoldChange: (folded: boolean) => void;
   onClose: () => void;
   onSyncPlots?: (sync: PlotSync[] | null) => void;
   onOpenReferences?: () => void;
@@ -57,7 +59,7 @@ function stageProgressOf(crop: string, cumGdd: number, stage: number): number {
   return Math.max(0, Math.min(1, (frac - cur) / Math.max(0.05, next - cur)));
 }
 
-export function ExperimentLab({ open, onClose, onSyncPlots, onOpenReferences }: Props) {
+export function ExperimentLab({ open, folded, onFoldChange, onClose, onSyncPlots, onOpenReferences }: Props) {
   const [step, setStep] = useState<Step>('pick');
   const [template, setTemplate] = useState<ExperimentTemplate | null>(null);
   const [hypothesis, setHypothesis] = useState('');
@@ -88,7 +90,7 @@ export function ExperimentLab({ open, onClose, onSyncPlots, onOpenReferences }: 
 
   // ---- 播放推进 ----
   useEffect(() => {
-    if (!playing) {
+    if (!open || !playing) {
       if (timerRef.current) window.clearInterval(timerRef.current);
       timerRef.current = null;
       return;
@@ -103,12 +105,15 @@ export function ExperimentLab({ open, onClose, onSyncPlots, onOpenReferences }: 
       });
     }, 1000 / speed);
     return () => { if (timerRef.current) window.clearInterval(timerRef.current); };
-  }, [playing, speed, duration]);
+  }, [open, playing, speed, duration]);
 
   // ---- 3D 联动：把前 4 组写进实体田块 ----
   useEffect(() => {
-    if (!onSyncPlots || step === 'pick') return;
-    if (!results.length) return;
+    if (!open || !onSyncPlots) return;
+    if (!results.length || step === 'pick') {
+      onSyncPlots(null);
+      return;
+    }
     const sync: PlotSync[] = results.slice(0, 4).map((r, i) => {
       const rec = r.records[Math.min(playDay, r.records.length - 1)];
       return {
@@ -125,10 +130,11 @@ export function ExperimentLab({ open, onClose, onSyncPlots, onOpenReferences }: 
       };
     });
     onSyncPlots(sync);
-  }, [results, playDay, step, onSyncPlots]);
+  }, [open, results, playDay, step, onSyncPlots]);
 
   // 关闭时解除联动
   const handleClose = useCallback(() => {
+    setPlaying(false);
     onSyncPlots?.(null);
     onClose();
   }, [onClose, onSyncPlots]);
@@ -162,13 +168,29 @@ export function ExperimentLab({ open, onClose, onSyncPlots, onOpenReferences }: 
   }, [results, playDay]);
 
   const finished = playDay >= duration - 1 && results.length > 0;
+  const stepNames: Record<Step, string> = {pick: '选任务', hypothesis: '作假设', run: '做实验', report: '得结论'};
+  const foldButton = useRef<HTMLButtonElement>(null);
+  const restoreButton = useRef<HTMLButtonElement>(null);
+  const changeFold = (next: boolean) => {
+    onFoldChange(next);
+    requestAnimationFrame(() => (next ? restoreButton : foldButton).current?.focus({ preventScroll: true }));
+  };
 
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-[80] bg-slate-950/97 backdrop-blur flex flex-col">
+    <>
+    {folded && <section className="lab-resume" aria-label="已收起的实验任务">
+      <div><strong>{template?.title ?? '探究实验室'}</strong>
+        <small>{step === 'run' ? `第 ${playDay + 1} / ${duration} 天` : stepNames[step]}</small></div>
+      {step === 'run' && !finished && <button type="button" onClick={() => setPlaying(p => !p)}>{playing ? '暂停' : '播放'}</button>}
+      <button ref={restoreButton} type="button" aria-controls="experiment-panel" aria-expanded={false}
+        onClick={() => changeFold(false)}>展开任务</button>
+    </section>}
+    <section id="experiment-panel" aria-label="探究实验室" data-folded={folded}
+      className="lab-sheet fixed inset-0 z-[80] bg-slate-950 backdrop-blur flex flex-col">
       {/* 顶栏 */}
-      <div className="flex items-center justify-between px-5 py-3 border-b border-slate-700/60 bg-slate-900/80">
+      <div className="lab-header flex items-center justify-between px-5 py-3 border-b border-slate-700/60 bg-slate-900/80">
         <div className="flex items-center gap-3">
           <span className="text-xl">🔬</span>
           <div>
@@ -179,18 +201,20 @@ export function ExperimentLab({ open, onClose, onSyncPlots, onOpenReferences }: 
         <div className="flex items-center gap-2">
           {/* 步骤指示 */}
           {(['pick', 'hypothesis', 'run', 'report'] as Step[]).map((s, i) => (
-            <div key={s} className={`text-[10px] px-2 py-1 rounded-full ${step === s ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-slate-500'}`}>
-              {i + 1}.{ { pick: '选任务', hypothesis: '作假设', run: '做实验', report: '得结论' }[s] }
+            <div key={s} aria-current={step === s ? 'step' : undefined} className={`lab-step text-[10px] px-2 py-1 rounded-full ${step === s ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-slate-500'}`}>
+              {i + 1}.{stepNames[s]}
             </div>
           ))}
+          <button ref={foldButton} type="button" className="mobile-fold" aria-expanded={true}
+            aria-controls="experiment-panel" onClick={() => changeFold(true)}>收起看田</button>
           <button onClick={onOpenReferences} className="text-xs bg-slate-800 hover:bg-slate-700 text-amber-300 px-3 py-1.5 rounded-lg border border-slate-600/60">
             📚 参考文献
           </button>
-          <button onClick={handleClose} className="text-slate-400 hover:text-white text-xl px-2">×</button>
+          <button aria-label="退出探究实验室" onClick={handleClose} className="text-slate-400 hover:text-white text-xl px-2">×</button>
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-4">
+      <div className="lab-body min-h-0 flex-1 overflow-y-auto p-4">
         {/* ========== 步骤1：选任务 ========== */}
         {step === 'pick' && (
           <div className="max-w-5xl mx-auto">
@@ -238,7 +262,7 @@ export function ExperimentLab({ open, onClose, onSyncPlots, onOpenReferences }: 
                 <p className="text-xs text-slate-300 leading-relaxed">{template.background}</p>
               </div>
               {/* 变量表 */}
-              <div className="grid grid-cols-3 gap-2 mb-4 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-4 text-xs">
                 <div className="bg-rose-950/40 border border-rose-700/40 rounded-lg p-2.5">
                   <div className="text-rose-300 font-bold mb-1">🔧 自变量（改变的）</div>
                   <p className="text-slate-300">{template.variables.independent}</p>
@@ -470,6 +494,7 @@ export function ExperimentLab({ open, onClose, onSyncPlots, onOpenReferences }: 
           </div>
         )}
       </div>
-    </div>
+    </section>
+    </>
   );
 }

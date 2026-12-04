@@ -91,6 +91,7 @@ export const AdvancedTutorial: React.FC<AdvancedTutorialProps> = ({
   onSetupSickFieldChallenge,
 }) => {
   const [lesson, setLesson] = useState<number>(0);
+  const [folded, setFolded] = useState(false);
   const [selectedMetric, setSelectedMetric] = useState<MetricKey>('health');
   const [challengeStarted, setChallengeStarted] = useState<boolean>(false);
 
@@ -99,6 +100,7 @@ export const AdvancedTutorial: React.FC<AdvancedTutorialProps> = ({
 
   useEffect(() => {
     if (!isOpen) {
+      setFolded(false);
       onSpotlightChange('none');
       return;
     }
@@ -131,7 +133,7 @@ export const AdvancedTutorial: React.FC<AdvancedTutorialProps> = ({
     !plot4.terrainMismatchWarning;
 
   return (
-    <div className="farmland-advanced relative z-20 pointer-events-auto rounded-3xl">
+    <div className="farmland-advanced relative z-20 pointer-events-auto rounded-3xl" data-folded={folded}>
       <div className="rounded-3xl bg-slate-900/95 border-2 border-amber-400/80 p-5 shadow-[0_0_45px_rgba(251,191,36,0.28)] backdrop-blur-md space-y-3.5">
         {/* Header & Lesson Progress */}
         <div className="flex items-center justify-between">
@@ -141,6 +143,8 @@ export const AdvancedTutorial: React.FC<AdvancedTutorialProps> = ({
               进阶农艺实操课 · {lesson + 1}/5
             </span>
           </div>
+          <button type="button" className="mobile-fold" aria-expanded={!folded} aria-controls="advanced-task"
+            onClick={() => setFolded(v => !v)}>{folded ? '展开任务' : '收起任务'}</button>
           <button
             onClick={handleClose}
             className="text-xs text-slate-400 hover:text-white flex items-center gap-1 px-2 py-0.5 rounded-lg hover:bg-slate-800"
@@ -149,6 +153,7 @@ export const AdvancedTutorial: React.FC<AdvancedTutorialProps> = ({
           </button>
         </div>
 
+        <div id="advanced-task" className="space-y-3.5">
         {/* Progress Dots */}
         <div className="flex items-center gap-1.5">
           {['选试验田', '换农田样式', '换种子灌溉', '读懂4项数据', '拯救病田实战'].map(
@@ -439,6 +444,7 @@ export const AdvancedTutorial: React.FC<AdvancedTutorialProps> = ({
               完成进阶课 ✨
             </button>
           )}
+        </div>
         </div>
       </div>
     </div>
