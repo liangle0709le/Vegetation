@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   BookOpen,
   Camera,
@@ -29,10 +29,13 @@ import {
   SCENARIO_CARDS,
 } from './components/OnboardingGuide';
 import { AdvancedTutorial, GranularSpotlight } from './components/AdvancedTutorial';
+import { PlotComparison } from './components/PlotComparison';
 import {
+  advanceSimulation,
   CROP_METADATA,
   createInitialSimulationState,
   evaluateSimulation,
+  setGrowthStage,
   SOLAR_TERMS,
   TERRAIN_METADATA,
 } from './engine/phenologyEngine';
@@ -41,6 +44,7 @@ import {
   CropType,
   GrowthStage,
   PlotId,
+  PlotState,
   PlotTerrainType,
   SimulationState,
   WeatherType,
@@ -77,7 +81,9 @@ export const App: React.FC = () => {
   const [autoSyncStageWithTerm, setAutoSyncStageWithTerm] = useState<boolean>(true);
   const [showScienceModal, setShowScienceModal] = useState<boolean>(false);
   const [showScenarioDrawer, setShowScenarioDrawer] = useState<boolean>(false);
-  const [showLeftWeather, setShowLeftWeather] = useState<boolean>(true);
+  const [mobilePanel, setMobilePanel] = useState<'none' | 'weather' | 'plot'>('none');
+  const [showComparison, setShowComparison] = useState(false);
+  const timelineRef = useRef<HTMLDivElement>(null);
   const [highlightZone, setHighlightZone] = useState<HighlightZone>('none');
   const [granularSpotlight, setGranularSpotlight] = useState<GranularSpotlight>('none');
   const [showAdvancedTutorial, setShowAdvancedTutorial] = useState<boolean>(false);
@@ -91,9 +97,27 @@ export const App: React.FC = () => {
     }
   });
 
+  const handleHighlightChange = useCallback((zone: HighlightZone) => {
+    setHighlightZone(zone);
+    if (zone === 'left') setMobilePanel('weather');
+    if (zone === 'right') setMobilePanel('plot');
+  }, []);
+
+  const handleSpotlightChange = useCallback((target: GranularSpotlight) => {
+    setGranularSpotlight(target);
+    if (target !== 'none') setMobilePanel('plot');
+  }, []);
+
   const currentSolarTerm = SOLAR_TERMS[simState.solarTermIndex] || SOLAR_TERMS[0];
   const activePlot = simState.plots[activePlotId];
   const activeCropMeta = CROP_METADATA[activePlot.cropType];
+
+  useEffect(() => {
+    const timeline = timelineRef.current;
+    const selected = timeline?.querySelector<HTMLButtonElement>('[aria-pressed="true"]');
+    if (!timeline || !selected) return;
+    timeline.scrollLeft = selected.offsetLeft - (timeline.clientWidth - selected.offsetWidth) / 2;
+  }, [simState.solarTermIndex]);
 
   useEffect(() => {
     if (!autoCycleDayNight) return;
@@ -129,48 +153,35 @@ export const App: React.FC = () => {
   const updateGlobalEnv = (
     patch: Partial<Pick<SimulationState, 'temperature' | 'rainfall' | 'sunlight' | 'weather' | 'timeOfDay'>>
   ) => {
-    setSimState((prev) =>
-      evaluateSimulation(
-        {
-          solarTermIndex: prev.solarTermIndex,
-          solarTermName: prev.solarTermName,
-          dayOfYear: prev.dayOfYear,
-          timeOfDay: patch.timeOfDay ?? prev.timeOfDay,
-          temperature: patch.temperature ?? prev.temperature,
-          rainfall: patch.rainfall ?? prev.rainfall,
-          sunlight: patch.sunlight ?? prev.sunlight,
-          weather: patch.weather ?? prev.weather,
-        },
-        prev.plots,
-        false
-      )
-    );
+    setSimState((prev) => {
+      const { plots, ...environment } = prev;
+      if (Object.keys(patch).length === 1 && patch.timeOfDay !== undefined) {
+        return { ...prev, timeOfDay: patch.timeOfDay };
+      }
+      return evaluateSimulation({ ...environment, ...patch }, plots, false);
+    });
   };
 
-  const updatePlot = (plotId: PlotId, patch: Partial<typeof activePlot>) => {
+  const updatePlot = (
+    plotId: PlotId,
+    patch: Partial<Pick<PlotState, 'terrainType' | 'cropType' | 'irrigated' | 'fertilizer' | 'growthStage'>>
+  ) => {
     setSimState((prev) => {
-      const nextPlots = prev.plots.map((p) =>
-        p.plotId === plotId ? { ...p, ...patch } : p
-      ) as SimulationState['plots'];
-      return evaluateSimulation(
-        {
-          solarTermIndex: prev.solarTermIndex,
-          solarTermName: prev.solarTermName,
-          dayOfYear: prev.dayOfYear,
-          timeOfDay: prev.timeOfDay,
-          temperature: prev.temperature,
-          rainfall: prev.rainfall,
-          sunlight: prev.sunlight,
-          weather: prev.weather,
-        },
-        nextPlots,
-        false
-      );
+      const { plots, ...environment } = prev;
+      const nextPlots = [...plots] as SimulationState['plots'];
+      const previous = plots[plotId];
+      const updated = { ...previous, ...patch };
+      const cropChanged = previous.cropType !== updated.cropType;
+      nextPlots[plotId] = cropChanged || patch.growthStage !== undefined
+        ? { ...updated, ...setGrowthStage(updated.cropType, patch.growthStage ?? 0) }
+        : updated;
+      return evaluateSimulation(environment, nextPlots, false);
     });
   };
 
   const applyScenario = (scenario: PresetScenarioId) => {
     setCameraPreset('overview');
+    setAutoCycleDayNight(false);
     if (scenario === 'autumn_harvest') {
       setSimState(createInitialSimulationState());
       setActivePlotId(2);
@@ -178,12 +189,12 @@ export const App: React.FC = () => {
     }
     if (scenario === 'spring_blossom') {
       const term = SOLAR_TERMS[3];
-      setSimState((prev) => {
-        const nextPlots = prev.plots.map((p, i) => {
-          if (i === 0) return { ...p, terrainType: 'dryland' as PlotTerrainType, cropType: 'wheat' as CropType, growthStage: 2 as GrowthStage, irrigated: false };
-          if (i === 1) return { ...p, terrainType: 'dryland' as PlotTerrainType, cropType: 'rapeseed' as CropType, growthStage: 3 as GrowthStage, irrigated: false };
-          if (i === 2) return { ...p, terrainType: 'paddy' as PlotTerrainType, cropType: 'rice' as CropType, growthStage: 1 as GrowthStage, irrigated: true };
-          return { ...p, terrainType: 'greenhouse' as PlotTerrainType, cropType: 'rapeseed' as CropType, growthStage: 3 as GrowthStage, irrigated: true };
+      setSimState(() => {
+        const nextPlots = createInitialSimulationState().plots.map((p, i) => {
+          if (i === 0) return { ...p, terrainType: 'dryland' as PlotTerrainType, cropType: 'wheat' as CropType, ...setGrowthStage('wheat', 2, 0.6), irrigated: false };
+          if (i === 1) return { ...p, terrainType: 'dryland' as PlotTerrainType, cropType: 'rapeseed' as CropType, ...setGrowthStage('rapeseed', 3, 0.6), irrigated: false };
+          if (i === 2) return { ...p, terrainType: 'paddy' as PlotTerrainType, cropType: 'rice' as CropType, ...setGrowthStage('rice', 1, 0.6), irrigated: true };
+          return { ...p, terrainType: 'greenhouse' as PlotTerrainType, cropType: 'rapeseed' as CropType, ...setGrowthStage('rapeseed', 3, 0.6), irrigated: true };
         }) as SimulationState['plots'];
         return evaluateSimulation(
           {
@@ -205,12 +216,12 @@ export const App: React.FC = () => {
     }
     if (scenario === 'winter_greenhouse') {
       const term = SOLAR_TERMS[20];
-      setSimState((prev) => {
-        const nextPlots = prev.plots.map((p, i) => {
-          if (i === 0) return { ...p, terrainType: 'dryland' as PlotTerrainType, cropType: 'maize' as CropType, growthStage: 2 as GrowthStage, irrigated: false };
-          if (i === 1) return { ...p, terrainType: 'greenhouse' as PlotTerrainType, cropType: 'maize' as CropType, growthStage: 2 as GrowthStage, irrigated: true };
-          if (i === 2) return { ...p, terrainType: 'dryland' as PlotTerrainType, cropType: 'wheat' as CropType, growthStage: 1 as GrowthStage, irrigated: false };
-          return { ...p, terrainType: 'mulch' as PlotTerrainType, cropType: 'rapeseed' as CropType, growthStage: 1 as GrowthStage, irrigated: false };
+      setSimState(() => {
+        const nextPlots = createInitialSimulationState().plots.map((p, i) => {
+          if (i === 0) return { ...p, terrainType: 'dryland' as PlotTerrainType, cropType: 'maize' as CropType, ...setGrowthStage('maize', 2, 0.6), irrigated: false };
+          if (i === 1) return { ...p, terrainType: 'greenhouse' as PlotTerrainType, cropType: 'maize' as CropType, ...setGrowthStage('maize', 2, 0.6), irrigated: true };
+          if (i === 2) return { ...p, terrainType: 'dryland' as PlotTerrainType, cropType: 'wheat' as CropType, ...setGrowthStage('wheat', 1, 0.6), irrigated: false };
+          return { ...p, terrainType: 'mulch' as PlotTerrainType, cropType: 'rapeseed' as CropType, ...setGrowthStage('rapeseed', 1, 0.6), irrigated: false };
         }) as SimulationState['plots'];
         return evaluateSimulation(
           {
@@ -232,12 +243,12 @@ export const App: React.FC = () => {
     }
     if (scenario === 'mismatch_lesson') {
       const term = SOLAR_TERMS[9];
-      setSimState((prev) => {
-        const nextPlots = prev.plots.map((p, i) => {
-          if (i === 0) return { ...p, terrainType: 'dryland' as PlotTerrainType, cropType: 'rapeseed' as CropType, growthStage: 2 as GrowthStage, irrigated: false };
-          if (i === 1) return { ...p, terrainType: 'dryland' as PlotTerrainType, cropType: 'rice' as CropType, growthStage: 2 as GrowthStage, irrigated: false };
-          if (i === 2) return { ...p, terrainType: 'dryland' as PlotTerrainType, cropType: 'maize' as CropType, growthStage: 4 as GrowthStage, irrigated: false };
-          return { ...p, terrainType: 'paddy' as PlotTerrainType, cropType: 'wheat' as CropType, growthStage: 3 as GrowthStage, irrigated: true };
+      setSimState(() => {
+        const nextPlots = createInitialSimulationState().plots.map((p, i) => {
+          if (i === 0) return { ...p, terrainType: 'dryland' as PlotTerrainType, cropType: 'rapeseed' as CropType, ...setGrowthStage('rapeseed', 2, 0.6), irrigated: false };
+          if (i === 1) return { ...p, terrainType: 'dryland' as PlotTerrainType, cropType: 'rice' as CropType, ...setGrowthStage('rice', 2, 0.6), irrigated: false };
+          if (i === 2) return { ...p, terrainType: 'dryland' as PlotTerrainType, cropType: 'maize' as CropType, ...setGrowthStage('maize', 4, 0.6), irrigated: false };
+          return { ...p, terrainType: 'paddy' as PlotTerrainType, cropType: 'wheat' as CropType, ...setGrowthStage('wheat', 3, 0.6), irrigated: true };
         }) as SimulationState['plots'];
         return evaluateSimulation(
           {
@@ -270,7 +281,7 @@ export const App: React.FC = () => {
               cropType: 'wheat' as CropType,
               irrigated: true,
               fertilizer: 95,
-              growthStage: 3 as GrowthStage,
+              ...setGrowthStage('wheat', 3, 0.6),
             }
           : p
       ) as SimulationState['plots'];
@@ -296,12 +307,15 @@ export const App: React.FC = () => {
   const handleSelectPlotFrom3D = (plotId: PlotId, openModal?: boolean) => {
     setActivePlotId(plotId);
     setCameraPreset(`plot_${plotId}` as CameraPreset);
+    setMobilePanel('plot');
     if (openModal) {
       setShowScienceModal(true);
     }
   };
 
   const isNight = simState.timeOfDay < 6 || simState.timeOfDay > 18.5;
+  const weatherPanelOpen = mobilePanel === 'weather';
+  const plotPanelOpen = mobilePanel === 'plot';
   const ringClass = 'ring-2 ring-emerald-400 shadow-[0_0_30px_rgba(52,211,153,0.55)]';
   const amberSpotlightClass =
     'ring-2 ring-amber-400 bg-amber-500/10 rounded-xl p-2 -mx-1 shadow-[0_0_25px_rgba(251,191,36,0.35)] transition-all';
@@ -312,7 +326,7 @@ export const App: React.FC = () => {
   );
 
   return (
-    <div className="relative w-screen h-screen overflow-hidden bg-slate-950">
+    <div className="farmland-layout relative w-full overflow-hidden bg-slate-950">
       {/* Fullscreen Web 3D Canvas */}
       <div className="absolute inset-0">
         <FarmlandCanvas
@@ -321,7 +335,7 @@ export const App: React.FC = () => {
           cameraPreset={cameraPreset}
           autoRotateCamera={autoRotateCamera}
           onSelectPlot={handleSelectPlotFrom3D}
-          onClickWeatherStation={() => setShowLeftWeather(true)}
+          onClickWeatherStation={() => setMobilePanel('weather')}
         />
       </div>
 
@@ -336,11 +350,11 @@ export const App: React.FC = () => {
 
       {/* TOP BAR */}
       <header
-        className={`absolute top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none rounded-2xl transition ${
+        className={`farmland-header relative z-30 flex flex-wrap items-center justify-between gap-2 pointer-events-none rounded-2xl transition ${
           highlightZone === 'top' ? ringClass : ''
         }`}
       >
-        <div className="pointer-events-auto flex flex-wrap items-center gap-2 px-3.5 py-2 rounded-2xl bg-slate-900/85 backdrop-blur-md border border-slate-700/70 shadow-xl">
+        <div className="farmland-title pointer-events-auto flex flex-wrap items-center gap-2 px-3.5 py-2 rounded-2xl bg-slate-900/85 backdrop-blur-md border border-slate-700/70 shadow-xl">
           <div className="w-8 h-8 rounded-xl bg-emerald-500/20 border border-emerald-400/50 flex items-center justify-center text-emerald-300">
             <Sprout className="w-5 h-5" />
           </div>
@@ -357,7 +371,7 @@ export const App: React.FC = () => {
           </div>
 
           {/* Beginner Guide + Advanced Course + Fun Scenarios */}
-          <div className="flex items-center gap-1.5 ml-1 pl-2.5 border-l border-slate-700/80">
+          <div className="farmland-lessons flex items-center gap-1.5 lg:ml-1 lg:pl-2.5 lg:border-l border-slate-700/80">
             <button
               onClick={() => {
                 setShowAdvancedTutorial(false);
@@ -394,7 +408,7 @@ export const App: React.FC = () => {
                 趣味剧本
               </button>
               {showScenarioDrawer && (
-                <div className="absolute left-0 mt-2 w-72 rounded-2xl bg-slate-900/95 backdrop-blur-md border border-amber-400/50 p-2.5 shadow-2xl space-y-1.5 z-40">
+                <div className="farmland-scenarios absolute left-0 mt-2 w-72 rounded-2xl bg-slate-900/95 backdrop-blur-md border border-amber-400/50 p-2.5 shadow-2xl space-y-1.5 z-40">
                   <div className="text-[11px] font-semibold text-amber-200 px-1">
                     点击一键切换经典农学场景：
                   </div>
@@ -423,7 +437,7 @@ export const App: React.FC = () => {
         </div>
 
         {/* Day / Night Controller + Camera Switcher */}
-        <div className="pointer-events-auto flex flex-wrap items-center gap-2">
+        <div className="farmland-view-controls pointer-events-auto flex flex-wrap items-center gap-2">
           <div className="flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-slate-900/85 backdrop-blur-md border border-slate-700/70 shadow-xl">
             {isNight ? (
               <Moon className="w-4 h-4 text-indigo-300" />
@@ -440,7 +454,8 @@ export const App: React.FC = () => {
               step={0.1}
               value={simState.timeOfDay}
               onChange={(e) => updateGlobalEnv({ timeOfDay: parseFloat(e.target.value) })}
-              className="w-24 accent-amber-400 cursor-pointer"
+              aria-label="昼夜时间"
+              className="w-24 min-w-0 accent-amber-400 cursor-pointer"
             />
             <button
               onClick={() => setAutoCycleDayNight((v) => !v)}
@@ -474,6 +489,7 @@ export const App: React.FC = () => {
                     setActivePlotId(Number(presetKey.split('_')[1]) as PlotId);
                   }
                 }}
+                aria-pressed={cameraPreset === presetKey}
                 className={`px-2.5 py-1 rounded-xl text-xs transition ${
                   cameraPreset === presetKey
                     ? 'bg-sky-500 text-slate-950 font-semibold'
@@ -488,6 +504,8 @@ export const App: React.FC = () => {
               className={`px-2 py-1 rounded-xl text-xs transition ${
                 autoRotateCamera ? 'bg-emerald-500/30 text-emerald-200' : 'text-slate-400 hover:bg-slate-800'
               }`}
+              aria-label="自动环绕航拍"
+              aria-pressed={autoRotateCamera}
               title="自动环绕航拍"
             >
               <Compass className="w-3.5 h-3.5" />
@@ -497,114 +515,121 @@ export const App: React.FC = () => {
       </header>
 
       {/* LEFT PANEL */}
-      {showLeftWeather && (
-        <aside
-          className={`absolute left-3 top-20 z-20 w-72 rounded-2xl bg-slate-900/85 backdrop-blur-md border border-slate-700/70 p-3.5 shadow-2xl space-y-3 max-h-[calc(100vh-175px)] overflow-y-auto transition ${
-            highlightZone === 'left' ? ringClass : ''
-          }`}
-        >
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-sky-300">
-              <Wind className="w-4 h-4" />
-              老天爷天气台（全场共享）
-            </div>
-            <button
-              onClick={() => setShowScienceModal(true)}
-              className="text-[11px] px-2 py-0.5 rounded-lg bg-amber-500/20 text-amber-200 border border-amber-400/40 hover:bg-amber-500/30 flex items-center gap-1"
-            >
-              <BookOpen className="w-3 h-3" />
-              农谚锦囊
-            </button>
+      <aside
+        id="weather-panel"
+        aria-label="全场气象"
+        data-open={weatherPanelOpen}
+        className={`farmland-panel farmland-weather z-20 rounded-2xl bg-slate-900/85 backdrop-blur-md border border-slate-700/70 p-3.5 shadow-2xl space-y-3 overflow-y-auto transition ${
+          highlightZone === 'left' ? ringClass : ''
+        }`}
+      >
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-sky-300">
+            <Wind className="w-4 h-4" />
+            老天爷天气台（全场共享）
           </div>
-
-          <div className="grid grid-cols-5 gap-1">
-            {WEATHER_OPTIONS.map((w) => (
-              <button
-                key={w.value}
-                onClick={() => updateGlobalEnv({ weather: w.value })}
-                className={`py-1.5 rounded-xl text-[11px] transition border ${
-                  simState.weather === w.value
-                    ? 'bg-sky-500/30 border-sky-400 text-white font-medium'
-                    : 'bg-slate-800/70 border-transparent text-slate-300 hover:bg-slate-800'
-                }`}
-              >
-                {w.label.split(' ')[0]}
-                <div className="text-[10px]">{w.label.split(' ')[1]}</div>
-              </button>
-            ))}
-          </div>
-
-          <div className="space-y-2 text-xs">
-            <div>
-              <div className="flex justify-between text-slate-300 mb-0.5">
-                <span className="flex items-center gap-1">
-                  <Thermometer className="w-3.5 h-3.5 text-rose-400" /> 空气温度
-                </span>
-                <span className="font-mono text-white">{simState.temperature} °C</span>
-              </div>
-              <input
-                type="range"
-                min={-10}
-                max={42}
-                value={simState.temperature}
-                onChange={(e) => updateGlobalEnv({ temperature: Number(e.target.value) })}
-                className="w-full accent-rose-400"
-              />
-            </div>
-
-            <div>
-              <div className="flex justify-between text-slate-300 mb-0.5">
-                <span className="flex items-center gap-1">
-                  <CloudRain className="w-3.5 h-3.5 text-sky-400" /> 降雨量
-                </span>
-                <span className="font-mono text-white">{simState.rainfall} mm</span>
-              </div>
-              <input
-                type="range"
-                min={0}
-                max={100}
-                value={simState.rainfall}
-                onChange={(e) => updateGlobalEnv({ rainfall: Number(e.target.value) })}
-                className="w-full accent-sky-400"
-              />
-            </div>
-
-            <div>
-              <div className="flex justify-between text-slate-300 mb-0.5">
-                <span className="flex items-center gap-1">
-                  <Sun className="w-3.5 h-3.5 text-amber-300" /> 阳光充足度
-                </span>
-                <span className="font-mono text-white">{simState.sunlight}%</span>
-              </div>
-              <input
-                type="range"
-                min={10}
-                max={100}
-                value={simState.sunlight}
-                onChange={(e) => updateGlobalEnv({ sunlight: Number(e.target.value) })}
-                className="w-full accent-amber-300"
-              />
-            </div>
-          </div>
-
-          <div
+          <button
             onClick={() => setShowScienceModal(true)}
-            className="p-2.5 rounded-xl bg-emerald-950/50 border border-emerald-500/30 cursor-pointer hover:border-emerald-400/60 transition"
+            className="text-[11px] px-2 py-0.5 rounded-lg bg-amber-500/20 text-amber-200 border border-amber-400/40 hover:bg-amber-500/30 flex items-center gap-1"
           >
-            <div className="flex items-center justify-between text-[11px] text-emerald-300 font-semibold mb-0.5">
-              <span>📜 节气农谚（点我展开）</span>
+            <BookOpen className="w-3 h-3" />
+            农谚锦囊
+          </button>
+        </div>
+
+        <div className="grid grid-cols-5 gap-1">
+          {WEATHER_OPTIONS.map((w) => (
+            <button
+              key={w.value}
+              onClick={() => updateGlobalEnv({ weather: w.value })}
+              className={`py-1.5 rounded-xl text-[11px] transition border ${
+                simState.weather === w.value
+                  ? 'bg-sky-500/30 border-sky-400 text-white font-medium'
+                  : 'bg-slate-800/70 border-transparent text-slate-300 hover:bg-slate-800'
+              }`}
+            >
+              {w.label.split(' ')[0]}
+              <div className="text-[10px]">{w.label.split(' ')[1]}</div>
+            </button>
+          ))}
+        </div>
+
+        <div className="space-y-2 text-xs">
+          <div>
+            <div className="flex justify-between text-slate-300 mb-0.5">
+              <span className="flex items-center gap-1">
+                <Thermometer className="w-3.5 h-3.5 text-rose-400" /> 空气温度
+              </span>
+              <span className="font-mono text-white">{simState.temperature} °C</span>
             </div>
-            <div className="text-xs text-white font-medium mb-1">「{currentSolarTerm.proverb}」</div>
-            <div className="text-[11px] text-slate-300 line-clamp-2 leading-relaxed">
-              {currentSolarTerm.agronomyPrinciple}
-            </div>
+            <input
+              type="range"
+              min={-10}
+              max={45}
+              value={simState.temperature}
+              aria-label="空气温度"
+              onChange={(e) => updateGlobalEnv({ temperature: Number(e.target.value) })}
+              className="w-full accent-rose-400"
+            />
           </div>
-        </aside>
-      )}
+
+          <div>
+            <div className="flex justify-between text-slate-300 mb-0.5">
+              <span className="flex items-center gap-1">
+                <CloudRain className="w-3.5 h-3.5 text-sky-400" /> 降雨量
+              </span>
+              <span className="font-mono text-white">{simState.rainfall} mm/日</span>
+            </div>
+            <input
+              type="range"
+              min={0}
+              max={100}
+              value={simState.rainfall}
+              aria-label="降雨量"
+              onChange={(e) => updateGlobalEnv({ rainfall: Number(e.target.value) })}
+              className="w-full accent-sky-400"
+            />
+          </div>
+
+          <div>
+            <div className="flex justify-between text-slate-300 mb-0.5">
+              <span className="flex items-center gap-1">
+                <Sun className="w-3.5 h-3.5 text-amber-300" /> 阳光充足度
+              </span>
+              <span className="font-mono text-white">{simState.sunlight}%</span>
+            </div>
+            <input
+              type="range"
+              min={0}
+              max={100}
+              value={simState.sunlight}
+              aria-label="日照强度"
+              onChange={(e) => updateGlobalEnv({ sunlight: Number(e.target.value) })}
+              className="w-full accent-amber-300"
+            />
+          </div>
+        </div>
+
+        <div
+          onClick={() => setShowScienceModal(true)}
+          className="p-2.5 rounded-xl bg-emerald-950/50 border border-emerald-500/30 cursor-pointer hover:border-emerald-400/60 transition"
+        >
+          <div className="flex items-center justify-between text-[11px] text-emerald-300 font-semibold mb-0.5">
+            <span>📜 节气农谚（点我展开）</span>
+          </div>
+          <div className="text-xs text-white font-medium mb-1">「{currentSolarTerm.proverb}」</div>
+          <div className="text-[11px] text-slate-300 line-clamp-2 leading-relaxed">
+            {currentSolarTerm.agronomyPrinciple}
+          </div>
+        </div>
+      </aside>
 
       {/* RIGHT PANEL: Granular Spotlight-Ready Plot & Data Dashboard */}
       <aside
-        className={`absolute right-3 top-20 z-20 w-80 rounded-2xl bg-slate-900/85 backdrop-blur-md border border-slate-700/70 p-3.5 shadow-2xl space-y-3 max-h-[calc(100vh-175px)] overflow-y-auto transition ${
+        id="plot-panel"
+        aria-label="地块管理"
+        data-open={plotPanelOpen}
+        className={`farmland-panel farmland-plot z-20 rounded-2xl bg-slate-900/85 backdrop-blur-md border border-slate-700/70 p-3.5 shadow-2xl space-y-3 overflow-y-auto transition ${
           highlightZone === 'right' ? ringClass : ''
         }`}
       >
@@ -667,6 +692,7 @@ export const App: React.FC = () => {
             )}
           </label>
           <select
+            aria-label="农田板块"
             value={activePlot.terrainType}
             onChange={(e) =>
               updatePlot(activePlotId, { terrainType: e.target.value as PlotTerrainType })
@@ -731,6 +757,7 @@ export const App: React.FC = () => {
                 max={4}
                 step={1}
                 value={activePlot.growthStage}
+                aria-label="生长阶段"
                 onChange={(e) =>
                   updatePlot(activePlotId, { growthStage: Number(e.target.value) as GrowthStage })
                 }
@@ -773,6 +800,7 @@ export const App: React.FC = () => {
                 min={0}
                 max={100}
                 value={activePlot.fertilizer}
+                aria-label="施肥水平"
                 onChange={(e) => updatePlot(activePlotId, { fertilizer: Number(e.target.value) })}
                 className="w-full accent-lime-400"
               />
@@ -887,7 +915,7 @@ export const App: React.FC = () => {
                 <Info className="w-3 h-3 text-sky-400/70" />
               </div>
               <div className="text-xs font-mono font-bold text-sky-300">
-                {activePlot.accumulatedTemp} °C·d
+                {activePlot.accumulatedTemp.toFixed(1)} °C·d
               </div>
               <div className="text-[10px] text-slate-500">
                 底线 &gt;{activeCropMeta.baseTemp}°C 才涨分
@@ -926,11 +954,11 @@ export const App: React.FC = () => {
           {showDataLegendTip && (
             <div className="p-2.5 rounded-xl bg-sky-950/80 border border-sky-400/40 text-[11px] text-sky-100 leading-relaxed">
               {showDataLegendTip === 'health' &&
-                '💚【健康分解读】80分以上庄稼翠绿挺拔；低于55分时田里会直接刷出枯黄倒伏植株！检查是否选错了水旱农田，或者遇到了严寒/酷暑。'}
+                '💚【健康分解读】80分以上庄稼翠绿挺拔；低于30分时植株会逐渐出现枯萎倒伏！检查是否选错了水旱农田，或者遇到了严寒/酷暑。'}
               {showDataLegendTip === 'yield' &&
                 `🌾【亩收成解读】${activeCropMeta.label.split(' ')[0]}的标准丰收亩产约为 ${activeCropMeta.baseYield} 公斤（比如油菜籽轻，200公斤就是大丰收！）。把健康分拉满、施肥调到 60%~80% 收成最高！`}
               {showDataLegendTip === 'gdd' &&
-                `🌡️【温暖积分解读】专业名叫“有效积温”。${activeCropMeta.label.split(' ')[0]}需要气温高于 ${activeCropMeta.baseTemp}°C 才能每天攒热量升级；冷天换上【小拱棚】能额外+6.5°C帮它涨分！`}
+                `🌡️【温暖积分解读】专业名叫“有效积温”。${activeCropMeta.label.split(' ')[0]}在 ${activeCropMeta.baseTemp}°C 至 ${activeCropMeta.maxTemp}°C 的模型温度区间内累积热量，接近最适温度时积累较快。点击底部“模拟 7 天”推进。`}
               {showDataLegendTip === 'pest' &&
                 '🐛【湿度与招虫率解读】水稻喜欢 75%+ 高湿，麦/油/玉喜欢 45%~70% 透气土壤。若“温度高 + 水太多 + 施肥超80%”，招虫率就会飙红报警！'}
             </div>
@@ -955,7 +983,7 @@ export const App: React.FC = () => {
               <div className="flex items-start gap-1.5">
                 <Flame className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
                 <span>
-                  <strong>阳光被挡住啦：</strong>南边种了 1.8 米高的玉米，把北边矮庄稼的太阳挡住了（老农常说“北高南矮”才不挡光哦）！
+                  <strong>阳光被挡住啦：</strong>南侧高秆玉米或拱棚挡住了部分日照，北侧作物的模拟健康分会下降。
                 </span>
               </div>
             )}
@@ -965,30 +993,67 @@ export const App: React.FC = () => {
 
       {/* BOTTOM BAR */}
       <footer
-        className={`absolute bottom-3 left-3 right-3 z-20 rounded-2xl bg-slate-900/85 backdrop-blur-md border border-slate-700/70 px-3 py-2 shadow-2xl transition ${
+        className={`farmland-footer relative z-20 rounded-2xl bg-slate-900/85 backdrop-blur-md border border-slate-700/70 px-3 py-2 shadow-2xl transition ${
           highlightZone === 'bottom' ? ringClass : ''
         }`}
       >
-        <div className="flex items-center justify-between mb-1.5 px-1">
-          <span className="text-[11px] text-slate-300 font-medium">
-            📅 二十四节气时间轴（点选任意节气，体验春夏秋冬气候与生长变化）
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 mb-1.5">
+          <span className="text-xs text-slate-200 font-medium">
+            二十四节气 · {simState.solarTermName}
+            <span className="ml-2 text-[11px] font-normal text-slate-400">年内第 {simState.dayOfYear} 天</span>
           </span>
-          <label className="flex items-center gap-1.5 text-[11px] text-emerald-300 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={autoSyncStageWithTerm}
-              onChange={(e) => setAutoSyncStageWithTerm(e.target.checked)}
-              className="rounded accent-emerald-400"
-            />
-            点节气时自动让庄稼跟着长大
-          </label>
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <button
+              type="button"
+              onClick={() => setMobilePanel(weatherPanelOpen ? 'none' : 'weather')}
+              aria-controls="weather-panel"
+              aria-expanded={weatherPanelOpen}
+              className="farmland-mobile-toggle rounded-lg px-2 py-1 text-xs text-sky-200 bg-sky-950"
+            >
+              气象
+            </button>
+            <button
+              type="button"
+              onClick={() => setMobilePanel(plotPanelOpen ? 'none' : 'plot')}
+              aria-controls="plot-panel"
+              aria-expanded={plotPanelOpen}
+              className="farmland-mobile-toggle rounded-lg px-2 py-1 text-xs text-emerald-200 bg-emerald-950"
+            >
+              地块
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowComparison(true)}
+              className="rounded-lg px-2 py-1 text-xs text-sky-200 bg-sky-950 hover:bg-sky-900"
+            >
+              四田对照
+            </button>
+            <button
+              type="button"
+              onClick={() => setSimState((state) => advanceSimulation(state, 7))}
+              className="rounded-lg px-2 py-1 text-xs font-semibold bg-emerald-400 text-slate-950 hover:bg-emerald-300"
+              title="按当前气象与管理条件推进七天"
+            >
+              模拟 7 天
+            </button>
+            <label className="flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={autoSyncStageWithTerm}
+                onChange={(e) => setAutoSyncStageWithTerm(e.target.checked)}
+                className="rounded accent-emerald-400"
+              />
+              切节气时载入典型生长期
+            </label>
+          </div>
         </div>
-        <div className="flex items-center gap-1 overflow-x-auto pb-1">
+        <div ref={timelineRef} className="relative flex items-center gap-1 overflow-x-auto pb-1">
           {SOLAR_TERMS.map((term) => {
             const active = simState.solarTermIndex === term.index;
             return (
               <button
                 key={term.index}
+                aria-pressed={active}
                 onClick={() => handleSelectSolarTerm(term.index)}
                 className={`px-2.5 py-1 rounded-xl text-xs shrink-0 transition ${
                   active
@@ -1007,7 +1072,7 @@ export const App: React.FC = () => {
       <OnboardingGuide
         isOpen={showOnboarding}
         onClose={() => setShowOnboarding(false)}
-        onHighlightChange={setHighlightZone}
+        onHighlightChange={handleHighlightChange}
         onApplyScenario={applyScenario}
         onDemoNightToggle={() => updateGlobalEnv({ timeOfDay: isNight ? 10.5 : 21.5 })}
         onOpenScienceModal={() => setShowScienceModal(true)}
@@ -1024,13 +1089,15 @@ export const App: React.FC = () => {
         simState={simState}
         activePlotId={activePlotId}
         onClose={() => setShowAdvancedTutorial(false)}
-        onSpotlightChange={setGranularSpotlight}
+        onSpotlightChange={handleSpotlightChange}
         onFocusPlot4={() => {
           setActivePlotId(3);
           setCameraPreset('plot_3');
         }}
         onSetupSickFieldChallenge={setupSickFieldChallenge}
       />
+
+      <PlotComparison open={showComparison} plots={simState.plots} onClose={() => setShowComparison(false)} />
 
       {/* Agronomic Proverb & Science Modal */}
       {showScienceModal && (
@@ -1039,7 +1106,7 @@ export const App: React.FC = () => {
           onClick={() => setShowScienceModal(false)}
         >
           <div
-            className="max-w-lg w-full rounded-3xl bg-slate-900 border border-emerald-500/40 p-6 shadow-2xl space-y-4"
+            className="max-w-lg max-h-full overflow-y-auto w-full rounded-3xl bg-slate-900 border border-emerald-500/40 p-6 shadow-2xl space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
