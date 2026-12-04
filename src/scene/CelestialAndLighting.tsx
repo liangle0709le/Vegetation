@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import { assetUrl } from './dracoConfig';
+import { atmosphere, mistUniforms, solarDirection } from './atmosphere';
 import { WeatherType } from '../types/simulation';
 
 interface Props {
@@ -11,22 +12,77 @@ interface Props {
   weather: WeatherType;
 }
 
-const DAY_TINT = new THREE.Color('#ffffff');
-const DUSK_TINT = new THREE.Color('#ffaa78');
-const NIGHT_TINT = new THREE.Color('#132048');
-const OVERCAST_TINT = new THREE.Color('#90a2b5');
+// Sun & moon ride a 285 m celestial sphere inside the 340 m sky dome, beyond the far ranges.
+const ORBIT_RADIUS = 285;
 
-const FOG_DAY = new THREE.Color('#b9dcf2');
-const FOG_DUSK = new THREE.Color('#e69d78');
-const FOG_NIGHT = new THREE.Color('#0d1736');
-const FOG_RAIN = new THREE.Color('#8699ab');
+const ZENITH_DAY = new THREE.Color('#3d7fcc');
+const HORIZON_DAY = new THREE.Color('#cadbe4');
+const ZENITH_DUSK = new THREE.Color('#6a82b6');
+const HORIZON_DUSK = new THREE.Color('#f3be8b');
+const ZENITH_NIGHT = new THREE.Color('#040a1c');
+const HORIZON_NIGHT = new THREE.Color('#111d3d');
+const ZENITH_OVERCAST = new THREE.Color('#7c8894');
+const HORIZON_OVERCAST = new THREE.Color('#adb6be');
+const HAZE_DROUGHT = new THREE.Color('#d8c9a4');
 
-const SUN_WARM = new THREE.Color('#fff0d4');
-const SUN_DUSK = new THREE.Color('#ff8c52');
-const MOON_COOL = new THREE.Color('#7aaeff');
+const SUN_HIGH = new THREE.Color('#fff2dc');
+const SUN_LOW = new THREE.Color('#ff9d5c');
+const MOON_COOL = new THREE.Color('#8fb3ff');
+const HEMI_SKY_DAY = new THREE.Color('#cfe3f4');
+const HEMI_SKY_DUSK = new THREE.Color('#c9cfe2');
+const HEMI_SKY_NIGHT = new THREE.Color('#26365f');
+const HEMI_GROUND_DAY = new THREE.Color('#58693a');
+const HEMI_GROUND_NIGHT = new THREE.Color('#121822');
+const CLOUD_DAY = new THREE.Color('#ffffff');
+const CLOUD_DUSK = new THREE.Color('#ffbf93');
+const CLOUD_NIGHT = new THREE.Color('#3a4566');
+const CLOUD_OVERCAST = new THREE.Color('#c6ccd3');
+const WHITE = new THREE.Color('#ffffff');
+
+function createSkyMaterial() {
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      uZenith: { value: ZENITH_DAY.clone() },
+      uHorizon: { value: HORIZON_DAY.clone() },
+      uSunDir: { value: atmosphere.sunDir },
+      uSunColor: { value: SUN_HIGH.clone() },
+      uGlow: { value: 1 },
+    },
+    vertexShader: /* glsl */ `
+      varying vec3 vWorld;
+      void main() {
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        vWorld = wp.xyz;
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }
+    `,
+    // Horizon colour equals the scene fog colour, so the far ranges melt into the sky.
+    fragmentShader: /* glsl */ `
+      uniform vec3 uZenith;
+      uniform vec3 uHorizon;
+      uniform vec3 uSunDir;
+      uniform vec3 uSunColor;
+      uniform float uGlow;
+      varying vec3 vWorld;
+      void main() {
+        vec3 dir = normalize(vWorld - cameraPosition);
+        float h = clamp(dir.y, 0.0, 1.0);
+        vec3 col = mix(uHorizon, uZenith, pow(smoothstep(0.0, 1.0, h), 0.55));
+        float sd = max(dot(dir, normalize(uSunDir)), 0.0);
+        col += uSunColor * uGlow * (0.24 * pow(sd, 5.0) + 0.6 * pow(sd, 42.0)) * (1.0 - 0.55 * h);
+        gl_FragColor = vec4(col, 1.0);
+        #include <colorspace_fragment>
+      }
+    `,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+    fog: false,
+    toneMapped: false,
+  });
+}
 
 export const CelestialAndLighting: React.FC<Props> = ({ timeOfDay, solarTermIndex, weather }) => {
-  const { scene: threeScene } = useThree();
+  const { scene: threeScene, camera } = useThree();
   const skyGltf = useGLTF(assetUrl('models/terrain/sky_dome.glb'));
   const sunGltf = useGLTF(assetUrl('models/props/sun.glb'));
   const moonGltf = useGLTF(assetUrl('models/props/moon.glb'));
@@ -38,142 +94,167 @@ export const CelestialAndLighting: React.FC<Props> = ({ timeOfDay, solarTermInde
   const hemiLightRef = useRef<THREE.HemisphereLight>(null);
   const nightLightsRef = useRef<THREE.Group>(null);
 
-  const { skyClone, skyMats, cloudMats } = useMemo(() => {
+  const { skyClone, skyMaterial, cloudMats } = useMemo(() => {
     const clone = skyGltf.scene.clone(true);
-    const sMats: THREE.MeshStandardMaterial[] = [];
+    const skyMat = createSkyMaterial();
     const cMats: THREE.MeshStandardMaterial[] = [];
     clone.traverse((child) => {
       if ((child as THREE.Mesh).isMesh) {
         const mesh = child as THREE.Mesh;
         mesh.castShadow = false;
         mesh.receiveShadow = false;
-        const mat = (mesh.material as THREE.MeshStandardMaterial).clone();
-        mesh.material = mat;
         if (mesh.name.includes('Cloud')) {
+          const mat = (mesh.material as THREE.MeshStandardMaterial).clone();
+          mat.fog = false;
+          mat.roughness = 1;
+          mat.metalness = 0;
+          mesh.material = mat;
           cMats.push(mat);
           cloudsRef.current = mesh;
         } else {
-          mat.side = THREE.DoubleSide;
-          sMats.push(mat);
+          mesh.material = skyMat;
+          mesh.renderOrder = -10;
+          mesh.frustumCulled = false;
         }
       }
     });
-    return { skyClone: clone, skyMats: sMats, cloudMats: cMats };
+    return { skyClone: clone, skyMaterial: skyMat, cloudMats: cMats };
   }, [skyGltf.scene]);
 
-  const sunClone = useMemo(() => {
-    const c = sunGltf.scene.clone(true);
+  const prepCelestial = (root: THREE.Object3D) => {
+    const c = root.clone(true);
     c.traverse((o) => {
       o.castShadow = false;
       o.receiveShadow = false;
+      const mesh = o as THREE.Mesh;
+      if (mesh.isMesh) {
+        const mat = (mesh.material as THREE.MeshStandardMaterial).clone();
+        mat.fog = false;
+        mesh.material = mat;
+      }
     });
     return c;
-  }, [sunGltf.scene]);
+  };
+  const sunClone = useMemo(() => prepCelestial(sunGltf.scene), [sunGltf.scene]);
+  const moonClone = useMemo(() => prepCelestial(moonGltf.scene), [moonGltf.scene]);
 
-  const moonClone = useMemo(() => {
-    const c = moonGltf.scene.clone(true);
-    c.traverse((o) => {
-      o.castShadow = false;
-      o.receiveShadow = false;
-    });
-    return c;
-  }, [moonGltf.scene]);
+  const sunDir = useMemo(() => new THREE.Vector3(), []);
+  const moonDir = useMemo(() => new THREE.Vector3(), []);
+  const work = useMemo(
+    () => ({
+      zenith: new THREE.Color(),
+      horizon: new THREE.Color(),
+      light: new THREE.Color(),
+      cloud: new THREE.Color(),
+      moonTilt: new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), -0.35),
+    }),
+    []
+  );
 
-  const workColor = useMemo(() => new THREE.Color(), []);
-  const fogColor = useMemo(() => new THREE.Color(), []);
-  const lightColor = useMemo(() => new THREE.Color(), []);
-
-  useFrame((_, delta) => {
+  useFrame((state, delta) => {
     // Drift clouds gently
     if (cloudsRef.current) {
-      cloudsRef.current.rotation.y += delta * 0.012;
+      cloudsRef.current.rotation.y += delta * 0.006;
     }
+    mistUniforms.uTime.value = state.clock.elapsedTime;
 
-    // Seasonal solar elevation offset: Summer Solstice (index 9) higher, Winter Solstice (index 21) lower!
-    const seasonPhase = ((solarTermIndex - 3) / 24) * Math.PI * 2;
-    const seasonalElevBonus = Math.sin(seasonPhase) * 6.5;
-
-    // Day angle: 6:00 sunrise (0 rad), 12:00 noon (pi/2), 18:00 sunset (pi), 24:00 midnight (3pi/2)
-    const dayAngle = ((timeOfDay - 6.0) / 24.0) * Math.PI * 2;
-    const sinElev = Math.sin(dayAngle);
-    const cosAzim = Math.cos(dayAngle);
-
-    // Place Sun & antipodal Moon along scenic northern-sky arc visible in overview & rotatable 360°
-    const sunX = -cosAzim * 54;
-    const sunY = sinElev * 32 + seasonalElevBonus * 0.45;
-    const sunZ = -42 + Math.sin(dayAngle * 0.5) * 6;
-
-    const moonX = cosAzim * 54;
-    const moonY = -sinElev * 32;
-    const moonZ = -42;
-
-    if (sunGroupRef.current) {
-      sunGroupRef.current.position.set(sunX, sunY, sunZ);
-      sunGroupRef.current.visible = weather !== 'rainy' && weather !== 'snowy' && sunY > -8;
-      sunGroupRef.current.rotation.z += delta * 0.12;
-    }
-    if (moonGroupRef.current) {
-      moonGroupRef.current.position.set(moonX, moonY, moonZ);
-      moonGroupRef.current.visible = moonY > -8;
-    }
+    solarDirection(timeOfDay, solarTermIndex, sunDir);
+    moonDir.copy(sunDir).negate();
+    moonDir.y = Math.max(moonDir.y, -0.2);
+    moonDir.normalize();
+    const sunY = sunDir.y;
 
     // Compute smooth day / twilight / night weights
-    const dayFactor = THREE.MathUtils.smoothstep(sinElev, -0.12, 0.25);
-    const duskFactor = Math.max(0, 1.0 - Math.abs(sinElev - 0.04) / 0.24);
-    const nightFactor = 1.0 - THREE.MathUtils.smoothstep(sinElev, -0.18, 0.08);
     const isOvercast = weather === 'cloudy' || weather === 'rainy' || weather === 'snowy';
+    const dayFactor = THREE.MathUtils.smoothstep(sunY, -0.1, 0.22);
+    const duskFactor = isOvercast ? 0 : Math.max(0, 1 - Math.abs(sunY - 0.08) / 0.3);
+    const nightFactor = 1 - THREE.MathUtils.smoothstep(sunY, -0.16, 0.04);
 
-    // Sky tint interpolation
-    workColor.copy(NIGHT_TINT).lerp(DAY_TINT, dayFactor);
-    if (duskFactor > 0.01 && !isOvercast) {
-      workColor.lerp(DUSK_TINT, duskFactor * 0.65);
-    }
+    atmosphere.sunDir.copy(sunY > -0.05 ? sunDir : moonDir);
+    atmosphere.dayFactor = dayFactor;
+    atmosphere.duskFactor = duskFactor;
+    atmosphere.nightFactor = nightFactor;
+    atmosphere.overcast = isOvercast;
+
+    // Sky tint interpolation (horizon == fog colour)
+    work.zenith.copy(ZENITH_NIGHT).lerp(ZENITH_DAY, dayFactor).lerp(ZENITH_DUSK, duskFactor * 0.55);
+    work.horizon.copy(HORIZON_NIGHT).lerp(HORIZON_DAY, dayFactor).lerp(HORIZON_DUSK, duskFactor * 0.8);
     if (isOvercast) {
-      workColor.lerp(OVERCAST_TINT, dayFactor * 0.65);
+      const k = 0.35 + 0.5 * dayFactor;
+      work.zenith.lerp(ZENITH_OVERCAST, k * dayFactor + 0.15);
+      work.horizon.lerp(HORIZON_OVERCAST, k * dayFactor + 0.15);
+    } else if (weather === 'drought') {
+      work.horizon.lerp(HAZE_DROUGHT, 0.35 * dayFactor);
     }
+    atmosphere.zenith.copy(work.zenith);
+    atmosphere.horizon.copy(work.horizon);
 
-    skyMats.forEach((m) => {
-      m.color.copy(workColor);
-      m.emissive.copy(workColor);
-      m.emissiveIntensity = THREE.MathUtils.lerp(0.55, 0.92, dayFactor);
-    });
-
-    cloudMats.forEach((m) => {
-      m.color.copy(workColor);
-      m.emissive.copy(workColor);
-      m.emissiveIntensity = THREE.MathUtils.lerp(0.22, isOvercast ? 0.65 : 0.95, dayFactor);
-    });
+    const u = skyMaterial.uniforms;
+    (u.uZenith.value as THREE.Color).copy(work.zenith);
+    (u.uHorizon.value as THREE.Color).copy(work.horizon);
+    (u.uSunColor.value as THREE.Color).copy(SUN_HIGH).lerp(SUN_LOW, Math.min(1, duskFactor * 1.2));
+    u.uGlow.value = sunY > -0.05 ? (isOvercast ? 0.15 : 0.55 + duskFactor * 0.9) : nightFactor * 0.08;
 
     // Exponential atmospheric fog matching horizon
-    fogColor.copy(FOG_NIGHT).lerp(isOvercast ? FOG_RAIN : FOG_DAY, dayFactor);
-    if (duskFactor > 0.01 && !isOvercast) {
-      fogColor.lerp(FOG_DUSK, duskFactor * 0.6);
+    const density =
+      weather === 'rainy' ? 0.0095 : weather === 'snowy' ? 0.0085 : weather === 'cloudy' ? 0.006 : weather === 'drought' ? 0.0052 : 0.0041;
+    if (!(threeScene.fog instanceof THREE.FogExp2)) {
+      threeScene.fog = new THREE.FogExp2(work.horizon.getHex(), density);
     }
-    if (!threeScene.fog) {
-      threeScene.fog = new THREE.FogExp2(fogColor.getHex(), 0.0045);
-    } else if (threeScene.fog instanceof THREE.FogExp2) {
-      threeScene.fog.color.copy(fogColor);
-      threeScene.fog.density = weather === 'rainy' || weather === 'snowy' ? 0.0085 : 0.0038;
+    const fog = threeScene.fog as THREE.FogExp2;
+    fog.color.copy(work.horizon);
+    fog.density = THREE.MathUtils.lerp(fog.density, density, 0.08);
+
+    // ---- valley mist: thick at dawn, thin at noon, bluish at night
+    const dawn = Math.exp(-((timeOfDay - 6.6) ** 2) / 4.5);
+    let mist = 0.5 + 0.5 * dawn + 0.15 * nightFactor;
+    if (weather === 'rainy' || weather === 'cloudy') mist = 1.0;
+    if (weather === 'drought') mist = 0.22;
+    mistUniforms.uStrength.value = THREE.MathUtils.lerp(mistUniforms.uStrength.value, mist, 0.05);
+    mistUniforms.uColor.value.copy(work.horizon).lerp(WHITE, 0.42 * dayFactor + 0.08);
+
+    // ---- sun & moon discs (billboarded towards the camera)
+    if (sunGroupRef.current) {
+      sunGroupRef.current.position.copy(sunDir).multiplyScalar(ORBIT_RADIUS);
+      sunGroupRef.current.quaternion.copy(camera.quaternion);
+      sunGroupRef.current.visible = weather !== 'rainy' && weather !== 'snowy' && sunY > -0.06;
+    }
+    if (moonGroupRef.current) {
+      moonGroupRef.current.position.copy(moonDir).multiplyScalar(ORBIT_RADIUS);
+      moonGroupRef.current.quaternion.copy(camera.quaternion).multiply(work.moonTilt);
+      moonGroupRef.current.visible = moonDir.y > -0.04 && nightFactor > 0.02;
     }
 
+    // ---- clouds pick up the sky tint
+    work.cloud.copy(CLOUD_NIGHT).lerp(CLOUD_DAY, dayFactor).lerp(CLOUD_DUSK, duskFactor * 0.7);
+    if (isOvercast) work.cloud.lerp(CLOUD_OVERCAST, 0.6);
+    cloudMats.forEach((m) => {
+      m.color.copy(work.cloud);
+      m.emissive.copy(work.cloud);
+      m.emissiveIntensity = THREE.MathUtils.lerp(0.12, isOvercast ? 0.5 : 0.62, dayFactor);
+    });
+
     // Main directional light (tracks Sun by day, Moon by night!)
-    if (dirLightRef.current) {
-      if (sinElev >= -0.05) {
-        dirLightRef.current.position.set(sunX * 0.7, Math.max(8, sunY + 12), -sunZ * 0.65);
-        lightColor.copy(SUN_WARM);
-        if (duskFactor > 0.01) lightColor.lerp(SUN_DUSK, duskFactor * 0.75);
-        dirLightRef.current.color.copy(lightColor);
-        const weatherMult = isOvercast ? 0.48 : weather === 'drought' ? 1.25 : 1.0;
-        dirLightRef.current.intensity = THREE.MathUtils.lerp(0.35, 2.85, dayFactor) * weatherMult;
+    const light = dirLightRef.current;
+    if (light) {
+      const weatherMult = isOvercast ? 0.38 : weather === 'drought' ? 1.15 : 1.0;
+      if (sunY > -0.02) {
+        light.position.copy(sunDir).multiplyScalar(90);
+        work.light.copy(SUN_LOW).lerp(SUN_HIGH, THREE.MathUtils.smoothstep(sunY, 0.04, 0.45));
+        light.color.copy(work.light);
+        light.intensity = 3.1 * THREE.MathUtils.smoothstep(sunY, -0.02, 0.1) * weatherMult;
       } else {
-        dirLightRef.current.position.set(moonX * 0.6, Math.max(10, moonY + 10), 26);
-        dirLightRef.current.color.copy(MOON_COOL);
-        dirLightRef.current.intensity = isOvercast ? 0.25 : 0.62;
+        light.position.copy(moonDir).multiplyScalar(90);
+        light.color.copy(MOON_COOL);
+        light.intensity = (isOvercast ? 0.14 : 0.5) * THREE.MathUtils.smoothstep(moonDir.y, 0.0, 0.3);
       }
     }
 
-    if (hemiLightRef.current) {
-      hemiLightRef.current.intensity = THREE.MathUtils.lerp(0.28, isOvercast ? 0.85 : 1.05, dayFactor);
+    const hemi = hemiLightRef.current;
+    if (hemi) {
+      hemi.color.copy(HEMI_SKY_NIGHT).lerp(HEMI_SKY_DAY, dayFactor).lerp(HEMI_SKY_DUSK, duskFactor * 0.6);
+      hemi.groundColor.copy(HEMI_GROUND_NIGHT).lerp(HEMI_GROUND_DAY, dayFactor);
+      hemi.intensity = THREE.MathUtils.lerp(0.32, isOvercast ? 1.15 : 0.92, dayFactor);
     }
 
     // Warm village lanterns & farmhouse porch lights at night!
@@ -192,30 +273,31 @@ export const CelestialAndLighting: React.FC<Props> = ({ timeOfDay, solarTermInde
     <group>
       <primitive object={skyClone} position={[0, 0, 0]} />
 
-      <group ref={sunGroupRef} scale={1.15}>
+      <group ref={sunGroupRef} scale={1.5}>
         <primitive object={sunClone} />
       </group>
 
-      <group ref={moonGroupRef} scale={1.15} rotation={[0.1, -0.25, -0.2]}>
+      <group ref={moonGroupRef} scale={2.3}>
         <primitive object={moonClone} />
       </group>
 
-      <hemisphereLight ref={hemiLightRef} args={['#9bd3ff', '#3d5e2a', 0.95]} />
+      <hemisphereLight ref={hemiLightRef} args={['#cfe3f4', '#58693a', 0.92]} />
 
       <directionalLight
         ref={dirLightRef}
-        position={[-18, 32, 26]}
-        intensity={2.6}
+        position={[40, 70, 40]}
+        intensity={3}
         castShadow
         shadow-mapSize-width={2048}
         shadow-mapSize-height={2048}
         shadow-camera-near={1}
-        shadow-camera-far={130}
-        shadow-camera-left={-36}
-        shadow-camera-right={36}
-        shadow-camera-top={36}
-        shadow-camera-bottom={-36}
+        shadow-camera-far={220}
+        shadow-camera-left={-42}
+        shadow-camera-right={42}
+        shadow-camera-top={42}
+        shadow-camera-bottom={-42}
         shadow-bias={-0.0004}
+        shadow-normalBias={0.03}
       />
 
       {/* Warm Night Village Point Lights (matching Blender Look-Dev Benchmark!) */}

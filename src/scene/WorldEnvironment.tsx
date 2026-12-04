@@ -3,6 +3,8 @@ import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import { Html, useCursor, useGLTF } from '@react-three/drei';
 import { assetUrl } from './dracoConfig';
+import { atmosphere, mistUniforms } from './atmosphere';
+import { createWaterMaterial } from './waterMaterial';
 import { PlotId, PlotState } from '../types/simulation';
 import { CROP_METADATA } from '../engine/phenologyEngine';
 
@@ -22,8 +24,59 @@ const SIGN_SPECS: Array<{ plotId: PlotId; pos: [number, number, number]; rotY: n
   { plotId: 3, pos: [1.15, 0.18, 1.15], rotY: -Math.PI * 0.75 },
 ];
 
+// Soft drifting valley mist for the Village_Mist sheet: per-vertex alpha from the
+// GLB marks where mist pools between ridges, a world-space noise breaks it up.
+function createMistMaterial() {
+  return new THREE.ShaderMaterial({
+    uniforms: mistUniforms,
+    vertexColors: true,
+    vertexShader: /* glsl */ `
+      varying float vAlpha;
+      varying vec3 vWorld;
+      void main() {
+        #ifdef USE_COLOR_ALPHA
+          vAlpha = color.a;
+        #else
+          vAlpha = 0.6;
+        #endif
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        vWorld = wp.xyz;
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform float uTime;
+      uniform float uStrength;
+      uniform vec3 uColor;
+      varying float vAlpha;
+      varying vec3 vWorld;
+      float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float vnoise(vec2 p) {
+        vec2 i = floor(p), f = fract(p);
+        vec2 u = f * f * (3.0 - 2.0 * f);
+        return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
+                   mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
+      }
+      void main() {
+        vec2 p = vWorld.xz * 0.018 + vec2(uTime * 0.006, uTime * 0.0025);
+        float n = vnoise(p) * 0.55 + vnoise(p * 2.3 + 7.1) * 0.3 + vnoise(p * 5.1 - 3.7) * 0.15;
+        float a = vAlpha * smoothstep(0.22, 0.72, n) * uStrength;
+        gl_FragColor = vec4(uColor, clamp(a, 0.0, 0.92));
+        #include <colorspace_fragment>
+      }
+    `,
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    fog: false,
+    toneMapped: false,
+  });
+}
+
+// Meshes that should never cast shadows (flat ground layers, water, far forest, mist)
+const NO_SHADOW_CAST = ['Water', 'Ground', 'Mist', 'Forest_Far', 'Fields', 'Roads'];
+
 export const WorldEnvironment: React.FC<Props> = ({
-  timeOfDay,
   plots,
   activePlotId,
   onSelectPlot,
@@ -40,13 +93,23 @@ export const WorldEnvironment: React.FC<Props> = ({
   const { villageClone, nightGlowMats } = useMemo(() => {
     const clone = villageGltf.scene.clone(true);
     const glowMats: THREE.MeshStandardMaterial[] = [];
+    const mistMat = createMistMaterial();
     clone.traverse((obj) => {
       if ((obj as THREE.Mesh).isMesh) {
         const m = obj as THREE.Mesh;
-        const isWater = m.name.includes('Water');
-        m.castShadow = !isWater && !m.name.includes('Ground');
+        m.castShadow = !NO_SHADOW_CAST.some((key) => m.name.includes(key));
         m.receiveShadow = true;
+        if (m.name.includes('Mist')) {
+          m.material = mistMat;
+          m.receiveShadow = false;
+          m.renderOrder = 5;
+          return;
+        }
         const mat = m.material as THREE.MeshStandardMaterial;
+        if (mat && mat.name.includes('Water')) {
+          m.material = createWaterMaterial(mat);
+          return;
+        }
         if (mat && (mat.name.includes('WarmWindow') || mat.name.includes('RedLantern'))) {
           const clonedMat = mat.clone();
           clonedMat.emissive = new THREE.Color(mat.name.includes('RedLantern') ? '#ff3b24' : '#ffbe55');
@@ -62,8 +125,15 @@ export const WorldEnvironment: React.FC<Props> = ({
     const clone = frameGltf.scene.clone(true);
     clone.traverse((obj) => {
       if ((obj as THREE.Mesh).isMesh) {
-        obj.castShadow = true;
-        obj.receiveShadow = true;
+        const m = obj as THREE.Mesh;
+        m.castShadow = true;
+        m.receiveShadow = true;
+        const mats = Array.isArray(m.material) ? m.material : [m.material];
+        if (mats.some((mt) => mt.name.includes('Water'))) {
+          m.material = Array.isArray(m.material)
+            ? m.material.map((mt) => (mt.name.includes('Water') ? createWaterMaterial(mt, mt.name.includes('Drain') ? '#2a4f56' : '#2e5d68') : mt))
+            : createWaterMaterial(m.material, m.material.name.includes('Drain') ? '#2a4f56' : '#2e5d68');
+        }
       }
     });
     return clone;
@@ -97,11 +167,11 @@ export const WorldEnvironment: React.FC<Props> = ({
 
   // Automatically brighten farmhouse lattice windows & red lanterns at dusk/night!
   useFrame(() => {
-    const dayAngle = ((timeOfDay - 6.0) / 24.0) * Math.PI * 2;
-    const nightFactor = 1.0 - THREE.MathUtils.smoothstep(Math.sin(dayAngle), -0.15, 0.1);
-    const targetGlow = THREE.MathUtils.lerp(0.25, 3.2, nightFactor);
+    const nightFactor = atmosphere.nightFactor;
     nightGlowMats.forEach((mat) => {
-      mat.emissiveIntensity = targetGlow;
+      // Legacy VB_* lattice/lantern materials keep a faint daytime glow; new village glass stays dark by day
+      const dayGlow = mat.name.startsWith('VB_') ? 0.25 : 0.0;
+      mat.emissiveIntensity = THREE.MathUtils.lerp(dayGlow, 3.2, nightFactor);
     });
   });
 

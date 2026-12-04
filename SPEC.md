@@ -58,7 +58,7 @@
   - **农田地块**：轴心点位于世界原点 `(0, 0, 0)`，4 块种植泥面的顶部高度严格对齐 **`Y = 0`** 平面。
 
 ### 3.2 性能与面数预算
-- **美术风格**：清新风格化 / Low-Poly（低多边形），保证普通笔记本与移动端 60 FPS 流畅运行。
+- **美术风格**：风格化写实（Stylized-Realistic）：轮廓与配色保持清新可读，但地形起伏、作物形态、建筑细节向写实航拍观感靠拢；全部几何由程序化脚本生成（见 §3.4），顶点色着色。目标普通笔记本 40~60 FPS。
 - **单株作物面数**：控制在 **300 ~ 800 三角面（Triangles）** 以内（每块田实例化 `12 × 12 = 144` 株，4 块田共约 `576` 株，仅需 4~8 个 `InstancedMesh` Draw Call）。
 - **基础农田地形（`24m × 24m` 含全部水系与子网格）**：控制在 **10,000 三角面** 以内。
 - **贴图规范**：优先使用纯色 PBR 材质或顶点色（Vertex Colors）；如需贴图，单张不超过 `1024x1024`，格式 `.webp` 或压缩 `.png`。
@@ -69,8 +69,8 @@
 ```text
 public/models/
 ├── terrain/
-│   ├── sky_dome.glb                 # 半径96m大气渐变天空穹顶与低多边形流云（含 Sky_Dome 顶点色天幕与 Sky_Clouds 流云层，放置于 (0,0,0)）
-│   ├── village_backdrop.glb         # 116m×116m 江南田园全景背景底座（含远山、连通溪流、低洼尾水湖、村道、三户农舍、水车渡槽、古井、林木，放置于 (0,0,0)）
+│   ├── sky_dome.glb                 # 半径340m大气渐变天空穹顶与低多边形流云（含 Sky_Dome 顶点色天幕与 Sky_Clouds 流云层，放置于 (0,0,0)）
+│   ├── village_backdrop.glb         # 约 200m×200m 江南村落全景底座：噪声丘陵地形、86 块弧形/矩形梯田、22 栋带窗棂农舍、环形村道、北侧水库池塘、约 3200 株实例化远山森林（按 8 扇区分组便于视锥剔除）、晨雾层 Village_Mist、三户精修农舍/水车渡槽/古井（放置于 (0,0,0)）
 │   ├── farmland_base.glb            # 24m×24m 农田公共外框基座（含外围水渠/排水沟/木桥/十字步道与 4 个 8.8m×8.8m 插槽）
 │   └── plots/                       # 4 种可自由替换的 8.8m×8.8m 独立农田板块（原点均为 (0,0,0)）
 │       ├── plot_paddy.glb           # 水田板块（含 Paddy_Soil 与 Paddy_Water）
@@ -95,6 +95,27 @@ public/models/
     ├── wooden_sign.glb              # 小区木质科普标牌（实例化或克隆 4 份安放于四块田内角）
     └── stone_well.glb               # 八角青石辘轳古井独立摆件（已预置一份于 village_backdrop 西南村口）
 ```
+
+---
+
+### 3.4 程序化重建管线（blender_src/scripts/）
+全部核心资产由 Blender headless 脚本程序化生成、可重复构建（Blender 5.2.x）：
+
+```text
+blender_src/
+├── digital_farmland.blend           # 源工程（仅作脚本执行环境）
+└── scripts/
+    ├── df_lib.py                    # 共享几何库：MeshBuilder、ribbon、噪声地形、实例化导出
+    ├── build_village_backdrop.py    # 村落全景（地形/梯田/农舍/森林/晨雾/水库）
+    ├── build_farmland.py            # farmland_base + 4 种农田板块（契约坐标严格保留）
+    ├── build_crops.py               # 4 作物 × 5 阶段 + 受灾态共 24 个模型
+    ├── build_props.py               # 气象站、科普木牌等道具
+    └── build_sky_props.py           # 天幕、太阳、月亮
+```
+
+- 构建示例：`blender.exe -b blender_src/digital_farmland.blend --python blender_src/scripts/build_farmland.py`
+- 森林树木通过 glTF `EXT_mesh_gpu_instancing` 导出为 GPU 实例，Web 端 three.js 自动识别为 InstancedMesh。
+- 导出均为 Draco 压缩 + 顶点色；节点命名契约（`Paddy_Water`、`Greenhouse_Film`、`Village_*` 等）保持不变，渲染层按节点名/材质名匹配，不受 mesh 内部数据名影响。
 
 ---
 
