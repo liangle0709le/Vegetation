@@ -167,9 +167,9 @@ export const ModularPlot: React.FC<PlotProps> = ({ plot, cameraPreset, onSelectP
     // Smooth growth-stage internal scale progression (0.86 -> 1.06 across stageProgress 0..1)
     const stageScale = 0.86 + plot.stageProgress * 0.20;
 
-    // Fraction of withered plants when healthScore drops below 55 (SPEC.md Section 5.1)
+    // Fraction of withered plants when healthScore drops below 30 (SPEC.md Section 5.1)
     const witherRatio =
-      plot.healthScore >= 55 ? 0 : Math.min(0.92, ((55 - plot.healthScore) / 50) * 0.95);
+      plot.healthScore >= 30 ? 0 : ((30 - plot.healthScore) / 30) * 0.95;
 
     const jitterAmp = plot.terrainType === 'paddy' ? 0.095 : 0.045;
 
@@ -200,7 +200,7 @@ export const ModularPlot: React.FC<PlotProps> = ({ plot, cameraPreset, onSelectP
     // Subtle yellowing stress tint when healthScore is moderate-low (35..70)
     let tint: THREE.Color | undefined = undefined;
     if (plot.healthScore < 72) {
-      const t = THREE.MathUtils.clamp((72 - plot.healthScore) / 55, 0, 1);
+      const t = THREE.MathUtils.clamp((30 - plot.healthScore) / 30, 0, 1);
       tint = new THREE.Color('#ffffff').lerp(new THREE.Color('#d9b85f'), t * 0.65);
     }
 
