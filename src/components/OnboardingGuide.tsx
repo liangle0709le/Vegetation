@@ -102,7 +102,7 @@ export const OnboardingGuide: React.FC<OnboardingProps> = ({
       )}
 
       <div
-        className={`relative z-10 pointer-events-auto w-full max-w-md rounded-3xl bg-slate-900/95 border-2 border-emerald-400/70 p-6 shadow-[0_0_50px_rgba(16,185,129,0.28)] backdrop-blur-md transition-all ${
+        className={`relative z-10 pointer-events-auto w-full max-w-md max-h-full overflow-y-auto rounded-3xl bg-slate-900/95 border-2 border-emerald-400/70 p-6 shadow-[0_0_50px_rgba(16,185,129,0.28)] backdrop-blur-md transition-all ${
           step === 1
             ? 'mt-16'
             : step === 2
