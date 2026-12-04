@@ -59,8 +59,8 @@ export const FarmlandCanvas: React.FC<FarmlandCanvasProps> = ({
   return (
     <Canvas
       shadows
-      dpr={[1, 2]}
-      camera={{ position: [-8.5, 12.8, 29.5], fov: 42, near: 0.2, far: 240 }}
+      dpr={[1, 1.5]}
+      camera={{ position: [-14, 22, 58], fov: 42, near: 0.2, far: 1200 }}
       gl={{
         antialias: true,
         toneMapping: THREE.ACESFilmicToneMapping,

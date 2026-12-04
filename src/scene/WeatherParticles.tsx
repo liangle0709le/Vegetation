@@ -8,7 +8,8 @@ interface Props {
   rainfall: number;
 }
 
-const PARTICLE_COUNT = 1800;
+const PARTICLE_COUNT = 3200;
+const AREA = 96; // covers the farmland plus the near village seen from the overview camera
 
 export const WeatherParticles: React.FC<Props> = ({ weather, rainfall }) => {
   const pointsRef = useRef<THREE.Points>(null);
@@ -20,9 +21,9 @@ export const WeatherParticles: React.FC<Props> = ({ weather, rainfall }) => {
     const pos = new Float32Array(PARTICLE_COUNT * 3);
     const ph = new Float32Array(PARTICLE_COUNT);
     for (let i = 0; i < PARTICLE_COUNT; i++) {
-      pos[i * 3 + 0] = (Math.random() - 0.5) * 64;
-      pos[i * 3 + 1] = Math.random() * 28;
-      pos[i * 3 + 2] = (Math.random() - 0.5) * 64;
+      pos[i * 3 + 0] = (Math.random() - 0.5) * AREA;
+      pos[i * 3 + 1] = Math.random() * 32;
+      pos[i * 3 + 2] = (Math.random() - 0.5) * AREA;
       ph[i] = Math.random() * Math.PI * 2;
     }
     return { positions: pos, phases: ph };
@@ -45,8 +46,8 @@ export const WeatherParticles: React.FC<Props> = ({ weather, rainfall }) => {
         x += delta * 2.2; // slight wind slant
       }
       if (y < 0) {
-        y = 26 + Math.random() * 4;
-        x = (Math.random() - 0.5) * 64;
+        y = 30 + Math.random() * 4;
+        x = (Math.random() - 0.5) * AREA;
       }
       arr[i * 3 + 0] = x;
       arr[i * 3 + 1] = y;
@@ -68,7 +69,7 @@ export const WeatherParticles: React.FC<Props> = ({ weather, rainfall }) => {
       </bufferGeometry>
       <pointsMaterial
         color={isSnow ? '#ffffff' : '#b8dcff'}
-        size={isSnow ? 0.24 : 0.14}
+        size={isSnow ? 0.3 : 0.18}
         transparent
         opacity={isSnow ? 0.88 : 0.62}
         depthWrite={false}
