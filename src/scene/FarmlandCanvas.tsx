@@ -1,0 +1,102 @@
+import React, { Suspense } from 'react';
+import * as THREE from 'three';
+import { Canvas, useFrame } from '@react-three/fiber';
+import { Html } from '@react-three/drei';
+import './dracoConfig';
+import { sharedWindUniforms } from './windShader';
+import { CelestialAndLighting } from './CelestialAndLighting';
+import { WorldEnvironment } from './WorldEnvironment';
+import { ModularPlot } from './ModularPlot';
+import { WeatherParticles } from './WeatherParticles';
+import { CameraRig } from './CameraRig';
+import { CameraPreset, PlotId, SimulationState, WeatherType } from '../types/simulation';
+
+interface WindTickerProps {
+  weather: WeatherType;
+}
+
+const WindShaderClock: React.FC<WindTickerProps> = ({ weather }) => {
+  useFrame((state) => {
+    sharedWindUniforms.uTime.value = state.clock.elapsedTime;
+    const targetStrength =
+      weather === 'rainy' ? 2.1 : weather === 'cloudy' ? 1.35 : weather === 'snowy' ? 0.65 : 1.0;
+    sharedWindUniforms.uWindStrength.value = THREE.MathUtils.lerp(
+      sharedWindUniforms.uWindStrength.value,
+      targetStrength,
+      0.05
+    );
+  });
+  return null;
+};
+
+const LoadingOverlay: React.FC = () => (
+  <Html center>
+    <div className="px-6 py-4 rounded-2xl bg-slate-900/90 border border-emerald-500/40 text-emerald-200 shadow-2xl backdrop-blur-md flex flex-col items-center gap-2 min-w-[240px]">
+      <div className="w-7 h-7 border-2 border-emerald-400 border-t-transparent rounded-full animate-spin" />
+      <div className="text-sm font-medium">正在加载 3D 数字农田与乡村沙盘...</div>
+      <div className="text-[11px] text-slate-400">本地离线 Draco 解码引擎已就绪</div>
+    </div>
+  </Html>
+);
+
+interface FarmlandCanvasProps {
+  state: SimulationState;
+  activePlotId: PlotId;
+  cameraPreset: CameraPreset;
+  autoRotateCamera: boolean;
+  onSelectPlot: (plotId: PlotId, openProverbModal?: boolean) => void;
+  onClickWeatherStation: () => void;
+}
+
+export const FarmlandCanvas: React.FC<FarmlandCanvasProps> = ({
+  state,
+  activePlotId,
+  cameraPreset,
+  autoRotateCamera,
+  onSelectPlot,
+  onClickWeatherStation,
+}) => {
+  return (
+    <Canvas
+      shadows
+      dpr={[1, 2]}
+      camera={{ position: [-8.5, 12.8, 29.5], fov: 42, near: 0.2, far: 240 }}
+      gl={{
+        antialias: true,
+        toneMapping: THREE.ACESFilmicToneMapping,
+        toneMappingExposure: 1.08,
+        outputColorSpace: THREE.SRGBColorSpace,
+      }}
+    >
+      <WindShaderClock weather={state.weather} />
+      <CameraRig preset={cameraPreset} autoRotate={autoRotateCamera} />
+
+      <Suspense fallback={<LoadingOverlay />}>
+        <CelestialAndLighting
+          timeOfDay={state.timeOfDay}
+          solarTermIndex={state.solarTermIndex}
+          weather={state.weather}
+        />
+
+        <WorldEnvironment
+          timeOfDay={state.timeOfDay}
+          plots={state.plots}
+          activePlotId={activePlotId}
+          onSelectPlot={onSelectPlot}
+          onClickWeatherStation={onClickWeatherStation}
+        />
+
+        {state.plots.map((plot) => (
+          <ModularPlot
+            key={plot.plotId}
+            plot={plot}
+            cameraPreset={cameraPreset}
+            onSelectPlot={(id) => onSelectPlot(id, false)}
+          />
+        ))}
+
+        <WeatherParticles weather={state.weather} rainfall={state.rainfall} />
+      </Suspense>
+    </Canvas>
+  );
+};
