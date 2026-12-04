@@ -30,6 +30,8 @@ import {
 } from './components/OnboardingGuide';
 import { AdvancedTutorial, GranularSpotlight } from './components/AdvancedTutorial';
 import { PlotComparison } from './components/PlotComparison';
+import { ExperimentLab, PlotSync } from './components/lab/ExperimentLab';
+import { ReferencesPanel } from './components/lab/ReferencesPanel';
 import {
   advanceSimulation,
   CROP_METADATA,
@@ -88,6 +90,9 @@ export const App: React.FC = () => {
   const [granularSpotlight, setGranularSpotlight] = useState<GranularSpotlight>('none');
   const [showAdvancedTutorial, setShowAdvancedTutorial] = useState<boolean>(false);
   const [showDataLegendTip, setShowDataLegendTip] = useState<string | null>(null);
+  const [showLab, setShowLab] = useState<boolean>(false);
+  const [showReferences, setShowReferences] = useState<boolean>(false);
+  const preLabSnapshot = useRef<SimulationState | null>(null);
 
   const [showOnboarding, setShowOnboarding] = useState<boolean>(() => {
     try {
@@ -178,6 +183,39 @@ export const App: React.FC = () => {
       return evaluateSimulation(environment, nextPlots, false);
     });
   };
+
+  // 探究实验室 → 3D 田块联动：实验组的逐日生长状态直接写入前 4 块实体田。
+  // 实验室数值（文献驱动的每日步进模拟）为权威数据，不经 sandbox 启发式重算；
+  // 实验关闭时恢复快照，回到自由探索。
+  const handleLabSync = useCallback((sync: PlotSync[] | null) => {
+    if (sync === null) {
+      if (preLabSnapshot.current) {
+        setSimState(preLabSnapshot.current);
+        preLabSnapshot.current = null;
+      }
+      return;
+    }
+    setSimState((prev) => {
+      if (!preLabSnapshot.current) preLabSnapshot.current = prev;
+      const nextPlots = prev.plots.map((plot, i) => {
+        const sy = sync.find((x) => x.plotIndex === i);
+        if (!sy) return plot;
+        return {
+          ...plot,
+          terrainType: sy.terrainType as PlotTerrainType,
+          cropType: sy.cropType as CropType,
+          growthStage: sy.stage as GrowthStage,
+          stageProgress: sy.stageProgress,
+          accumulatedTemp: sy.gdd,
+          healthScore: sy.health,
+          soilMoisture: sy.soilMoisture,
+          pestRisk: sy.pestRisk,
+          estimatedYield: sy.estimatedYield,
+        };
+      }) as SimulationState['plots'];
+      return { ...prev, plots: nextPlots };
+    });
+  }, []);
 
   const applyScenario = (scenario: PresetScenarioId) => {
     setCameraPreset('overview');
@@ -397,6 +435,14 @@ export const App: React.FC = () => {
             >
               <GraduationCap className="w-3.5 h-3.5" />
               进阶实操课
+            </button>
+
+            <button
+              onClick={() => setShowLab(true)}
+              className="px-2.5 py-1.5 rounded-xl bg-purple-500/25 hover:bg-purple-500/40 border border-purple-400/50 text-purple-100 text-xs font-semibold flex items-center gap-1 transition"
+              title="对照实验 · 探究任务卡 · 文献溯源（课堂教学模式）"
+            >
+              🔬 探究实验室
             </button>
 
             <div className="relative">
@@ -1099,6 +1145,14 @@ export const App: React.FC = () => {
 
       <PlotComparison open={showComparison} plots={simState.plots} onClose={() => setShowComparison(false)} />
 
+      <ExperimentLab
+        open={showLab}
+        onClose={() => setShowLab(false)}
+        onSyncPlots={handleLabSync}
+        onOpenReferences={() => setShowReferences(true)}
+      />
+      <ReferencesPanel open={showReferences} onClose={() => setShowReferences(false)} />
+
       {/* Agronomic Proverb & Science Modal */}
       {showScienceModal && (
         <div
@@ -1132,6 +1186,12 @@ export const App: React.FC = () => {
               <p className="text-xs text-slate-200 leading-relaxed">
                 {currentSolarTerm.agronomyPrinciple}
               </p>
+              <button
+                onClick={() => setShowReferences(true)}
+                className="text-[11px] text-amber-300/90 hover:text-amber-200 underline underline-offset-2"
+              >
+                📚 查看支撑这些原理的参考文献
+              </button>
             </div>
 
             <div className="p-3.5 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-1">

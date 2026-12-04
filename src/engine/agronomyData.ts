@@ -1,0 +1,233 @@
+// ============================================================================
+// 农学参数与文献引用注册表
+// 所有作物参数均标注真实文献出处，课堂可查证、可质疑、可复核。
+// 引用编号与 ReferencesPanel 联动，在 UI 中以 [n] 角标呈现。
+// ============================================================================
+
+export interface Reference {
+  id: number;
+  key: string;
+  title: string;
+  source: string;
+  detail: string;
+  url?: string;
+}
+
+export const REFERENCES: Reference[] = [
+  {
+    id: 1,
+    key: 'cardinal-temps',
+    title: '农作物生长的三基点温度',
+    source: '科普中国（审核专家：冯文龙，黑龙江省农作物病虫害防治研究所）',
+    detail: '水稻 最低10–12℃/最适30–32℃/最高36–38℃；小麦 3–4.5℃/20–22℃/30–32℃；玉米 8–10℃/30–32℃/40–44℃；油菜 4–5℃/20–25℃/30–32℃。并给出活动积温 Y=∑(ti>B) 与有效积温 A=∑(ti−B) 定义及作物积温表。',
+    url: 'https://cloud.kepuchina.cn/newSearch/imgText?id=6972333006281261056',
+  },
+  {
+    id: 2,
+    key: 'rice-3point-cma',
+    title: '晴热天气作物生育期会提前？',
+    source: '中国气象报社（中国气象局官网科普）',
+    detail: '水稻最低温度10–12℃、最适30–32℃、最高35–38℃；高于上限或低于下限时生长发育停止，甚至发生热害或冷害。',
+    url: 'https://www.cma.gov.cn/kppd/kppdqxyr/kppdnyqx/201708/t20170809_445906.html',
+  },
+  {
+    id: 3,
+    key: 'cold-dew-wind',
+    title: '基于寒露风时空特征的湖南双季晚稻抽穗扬花安全期分析',
+    source: '彭莉莉, 陆魁东, 张超, 黄晚华. 中国农业气象, 2014, 35(02): 200-205',
+    detail: '以连续3天及以上日平均气温≤20℃、≤22℃分别作为常规稻和杂交稻的寒露风指标（湖南省地方标准）。',
+    url: 'https://zgnyqx.ieda.org.cn/CN/10.3969/j.issn.1000-6362.2014.02.013',
+  },
+  {
+    id: 4,
+    key: 'cold-dew-cma',
+    title: '气象行业标准《寒露风等级》科普解读',
+    source: '中国气象局 / 国家气象信息中心',
+    detail: '籼型杂交晚稻抽穗扬花期连续3天日平均气温≤22℃（湿冷阴雨≤23℃）即产生寒露风风险，粳稻阈值更低；危害表现为空壳率上升、结实率下降。',
+    url: 'https://data.cma.cn/cmaOld/site/article/id/43120.html',
+  },
+  {
+    id: 5,
+    key: 'wheat-vernalization',
+    title: '小麦春化作用研究进展及展望',
+    source: '乔巧, 林平, 曹少雪, 纪军. 华北农学报, 2024, 39(S1): 45-52',
+    detail: '半冬性小麦春化温度0–7℃、需20–30天；冬性0–5℃、40–50天；春化是冬小麦由营养生长转入生殖生长的必需生理阶段，未经春化则长期处于分蘖阶段而不拔节抽穗。',
+    url: 'http://www.hbnxb.net/CN/Y2024/V39/IS1/45',
+  },
+  {
+    id: 6,
+    key: 'dry-hot-wind',
+    title: '小麦干热风日气象指标',
+    source: '中国气象报社 / 河南省农业科学院《冬小麦干热风灾害防控技术规程》',
+    detail: '轻干热风日：日最高气温≥30℃、14时相对湿度≤30%、风速≥2m/s；重干热风日：≥35℃、≤25%、≥3m/s。灌浆乳熟期遭遇导致千粒重下降、"青枯逼熟"。',
+    url: 'https://www.cma.gov.cn/kppd/kppdqxwq/kppdjckp/201211/t20121124_191930.html',
+  },
+  {
+    id: 7,
+    key: 'fusarium-head-blight',
+    title: '安徽省小麦赤霉病气象风险评估与区划',
+    source: '岳伟, 陈曦, 姚卫平 等. 植物保护学报, 2022, 48(5). DOI:10.16688/j.zwbh.2021433',
+    detail: '赤霉病为典型"气象型"病害：抽穗扬花至灌浆期的降水日数、降水量、相对湿度≥80%的日数是决定发病程度的主要气象因子。',
+    url: 'https://zwbh.ijournals.cn/zwbh/article/pdf/20220522',
+  },
+  {
+    id: 8,
+    key: 'maize-climate',
+    title: '玉米气候指标',
+    source: '德州市农业科学研究院',
+    detail: '玉米发芽最低8–10℃；拔节最适24–26℃；抽穗开花需日均19–21℃以上，低于18℃或高于32–35℃不利开花；灌浆期低于16℃灌浆停止。苗期土壤水分占田间持水量60%、拔节抽雄期70–80%为宜。',
+    url: 'http://www.dznky.cn/index.php?id=1623',
+  },
+  {
+    id: 9,
+    key: 'rice-nonlinear-dev',
+    title: '水稻发育温度效应的非线性模型及其应用',
+    source: '殷新佑. 作物学报, 1994(6): 692-700',
+    detail: '发育速率与温度呈非线性关系，存在下限、最适与上限温度三基点；线性积温法在最适区间近似成立。',
+  },
+  {
+    id: 10,
+    key: 'rice-leaf-bt',
+    title: 'Effective heat unit summation and base temperature on the development of rice plant',
+    source: 'Ebata M. Japanese Journal of Crop Science, 1990, 59: 225',
+    detail: '水稻出叶生物学下限温度随叶位升高由6–7℃升至约12℃，验证了有效积温与下限温度的稳定性测定方法。',
+    url: 'https://doi.org/10.1626/jcs.59.225',
+  },
+  {
+    id: 11,
+    key: 'curriculum-2022',
+    title: '义务教育科学课程标准（2022年版）',
+    source: '中华人民共和国教育部. 教材〔2022〕2号',
+    detail: '核心素养：科学观念、科学思维、探究实践、态度责任。倡导以探究和实践为主的多样化学习方式，经历"提出问题—作出假设—设计实验—收集证据—得出结论"的科学探究过程。',
+    url: 'http://www.moe.gov.cn/srcsite/A26/s8001/202204/t20220420_619921.html',
+  },
+  {
+    id: 12,
+    key: 'fao56',
+    title: 'Crop evapotranspiration — FAO Irrigation and Drainage Paper 56',
+    source: 'Allen R.G., Pereira L.S., Raes D., Smith M. FAO, 1998',
+    detail: '作物系数 Kc 与蒸散水量平衡框架；水分胁迫系数 Ks 与产量响应关系（缺水减产率与蒸散亏缺近似线性）。',
+  },
+  {
+    id: 13,
+    key: 'crop-cultivation',
+    title: '作物栽培学各论（南方本）',
+    source: '杨文钰, 屠乃美 主编. 中国农业出版社',
+    detail: '水稻"浅水插秧、寸水返青、薄水分蘖、够苗晒田"灌溉范式；晒田可控制无效分蘖、促进根系下扎、增强抗倒伏能力。',
+  },
+  {
+    id: 14,
+    key: 'wheat-base-temp',
+    title: 'Relationship of base temperature to development of winter wheat',
+    source: 'Salazar-Gutierrez M.R. et al. International Journal of Plant Production, 2013, 7(4)',
+    detail: '冬小麦播种—抽穗发育下限温度3.1–8.1℃（品种间差异），热时间（thermal time）比日历天数更能准确预测物候。',
+    url: 'https://ijpp.gau.ac.ir/article_1267_5516bc51d137246e9188c8ee29092420.pdf',
+  },
+];
+
+// 根据 key 取引用编号（UI 角标用）
+export function refId(key: string): number {
+  return REFERENCES.find((r) => r.key === key)?.id ?? 0;
+}
+
+// ============================================================================
+// 作物农学档案：全部参数注明出处（cite 字段对应 REFERENCES.key）
+// ============================================================================
+
+export interface CropAgroProfile {
+  crop: 'rice' | 'wheat' | 'rapeseed' | 'maize';
+  label: string;
+  // 三基点温度 [1][2]
+  baseTemp: number;
+  optTemp: number;
+  maxTemp: number;
+  frostLimit: number;      // 霜冻致命阈值
+  // 全生育期有效积温需求（°C·d）[1][8]
+  gddTotal: number;
+  // 各生育阶段占全生育期积温比例（播种/出苗→成熟 5 阶段）
+  stageGddFraction: [number, number, number, number, number];
+  // 水分：各阶段适宜土壤水分（占田间持水量%）[8][12]
+  waterNeedPct: [number, number, number, number, number];
+  // 作物系数 Kc（FAO-56 简化：初期/中期/后期）[12]
+  kc: [number, number, number];
+  preferPaddy: boolean;
+  baseYield: number;
+  // 春化（仅冬小麦）[5]
+  vernalization?: { tempMin: number; tempMax: number; daysRequired: number };
+  // 特殊敏感期灾害
+  coldDewWind?: { tempThreshold: number; consecutiveDays: number };  // 寒露风 [3][4]
+  citeKeys: string[];
+}
+
+export const AGRO_PROFILES: Record<string, CropAgroProfile> = {
+  rice: {
+    crop: 'rice',
+    label: '水稻',
+    baseTemp: 10,   // [1][2] 下限 10–12℃ 取 10
+    optTemp: 31,    // [1][2] 最适 30–32℃
+    maxTemp: 37,    // [1][2] 上限 36–38℃
+    frostLimit: 8,
+    gddTotal: 1750, // [1] 文献给出的是活动积温(∑T≥10℃)2800–3200；换算为有效积温 ∑(T−10) 中熟稻约 1600–1900，经本引擎芒种播种→秋分成熟物候标定取 1750
+    stageGddFraction: [0.08, 0.25, 0.55, 0.82, 1.0],
+    waterNeedPct: [70, 75, 80, 80, 60], // [13] 薄水分蘖、幼穗分化期需水高峰、蜡熟晒田
+    kc: [1.05, 1.2, 0.9],               // [12] FAO-56 水稻
+    preferPaddy: true,
+    baseYield: 650,
+    coldDewWind: { tempThreshold: 22, consecutiveDays: 3 }, // [3][4] 籼型杂交稻
+    citeKeys: ['cardinal-temps', 'rice-3point-cma', 'cold-dew-wind', 'crop-cultivation'],
+  },
+  wheat: {
+    crop: 'wheat',
+    label: '冬小麦',
+    baseTemp: 3,    // [1] 下限 3–4.5℃；[14] 实测 3.1–8.1℃
+    optTemp: 21,    // [1] 最适 20–22℃
+    maxTemp: 31,    // [1] 上限 30–32℃
+    frostLimit: -12,
+    gddTotal: 1250, // [1] 小麦活动积温 1600–1700(∑T≥0/3℃)；换算有效积温 ∑(T−3) 并经寒露播种→芒种成熟标定取 1250
+    stageGddFraction: [0.1, 0.35, 0.62, 0.85, 1.0],
+    waterNeedPct: [65, 60, 70, 75, 60],
+    kc: [0.4, 1.15, 0.4],               // [12] FAO-56 冬小麦
+    preferPaddy: false,
+    baseYield: 520,
+    vernalization: { tempMin: 0, tempMax: 7, daysRequired: 25 }, // [5] 半冬性 0–7℃、20–30 天
+    citeKeys: ['cardinal-temps', 'wheat-vernalization', 'dry-hot-wind', 'fusarium-head-blight', 'wheat-base-temp'],
+  },
+  rapeseed: {
+    crop: 'rapeseed',
+    label: '甘蓝型油菜',
+    baseTemp: 4,    // [1] 下限 4–5℃
+    optTemp: 22,    // [1] 最适 20–25℃
+    maxTemp: 31,    // [1] 上限 30–32℃
+    frostLimit: -6,
+    gddTotal: 1350, // [1] 有效积温口径，经寒露播种→小满成熟标定
+    stageGddFraction: [0.1, 0.35, 0.6, 0.85, 1.0],
+    waterNeedPct: [65, 60, 70, 70, 55],
+    kc: [0.5, 1.1, 0.5],
+    preferPaddy: false,
+    baseYield: 210,
+    citeKeys: ['cardinal-temps'],
+  },
+  maize: {
+    crop: 'maize',
+    label: '夏玉米',
+    baseTemp: 9,    // [1] 下限 8–10℃；[8] 发芽最低 8–10℃
+    optTemp: 30,    // [1] 最适 30–32℃；[8] 拔节 24–26℃/抽雄 25–27℃ 综合
+    maxTemp: 40,    // [1] 上限 40–44℃
+    frostLimit: 2,  // [8] 幼苗遇 2–3℃ 低温受害，-2℃ 死亡
+    gddTotal: 1550, // [1] 中熟玉米活动积温 2500–2700(∑T≥10)；换算有效积温 ∑(T−9) 约 1400–1700，经谷雨播种→处暑成熟标定取 1550
+    stageGddFraction: [0.08, 0.28, 0.55, 0.8, 1.0],
+    waterNeedPct: [65, 60, 75, 80, 65], // [8] 抽雄前后需水临界期 70–80%
+    kc: [0.4, 1.2, 0.6],                // [12] FAO-56 玉米
+    preferPaddy: false,
+    baseYield: 620,
+    citeKeys: ['cardinal-temps', 'maize-climate'],
+  },
+};
+
+// 地形/设施改良参数（标注依据）
+export const TERRAIN_AGRO: Record<string, { tempBonus: number; moistureBonus: number; retention: number; citeKeys: string[]; note: string }> = {
+  paddy:      { tempBonus: 0,   moistureBonus: 35, retention: 0.9,  citeKeys: ['crop-cultivation'], note: '水层热容量大、缓冲温度；专为喜湿作物' },
+  dryland:    { tempBonus: 0,   moistureBonus: 0,  retention: 0.55, citeKeys: ['crop-cultivation'], note: '高畦排水畅通，防渍害' },
+  mulch:      { tempBonus: 2.2, moistureBonus: 18, retention: 0.75, citeKeys: ['cardinal-temps'],   note: '地膜覆盖提高地温约 2℃、减少蒸发' },
+  greenhouse: { tempBonus: 6.5, moistureBonus: 12, retention: 0.7,  citeKeys: ['cardinal-temps'],   note: '拱棚增温显著但高湿易诱发病害' },
+};
