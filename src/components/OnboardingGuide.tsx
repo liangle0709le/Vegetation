@@ -27,6 +27,7 @@ interface OnboardingProps {
   onApplyScenario: (scenario: PresetScenarioId) => void;
   onDemoNightToggle: () => void;
   onOpenScienceModal: () => void;
+  onStartAdvancedTutorial: () => void;
 }
 
 export const SCENARIO_CARDS: Array<{
@@ -68,6 +69,7 @@ export const OnboardingGuide: React.FC<OnboardingProps> = ({
   onApplyScenario,
   onDemoNightToggle,
   onOpenScienceModal,
+  onStartAdvancedTutorial,
 }) => {
   const [step, setStep] = useState<number>(0);
 
@@ -296,10 +298,19 @@ export const OnboardingGuide: React.FC<OnboardingProps> = ({
           <div className="space-y-3.5">
             <div className="flex items-center gap-2 text-emerald-300 text-xs font-semibold">
               <CheckCircle2 className="w-4 h-4" />
-              上手完成！选一个趣味剧本开始探索吧
+              基础导览完成！想学深一点还是直接选剧本？
             </div>
-            <p className="text-xs text-slate-300">
-              以后随时点击页面顶部的 <strong>「🧭 新手指引 / 趣味剧本」</strong> 都能重新打开这里：
+            <button
+              onClick={() => {
+                handleFinish();
+                onStartAdvancedTutorial();
+              }}
+              className="w-full py-2.5 px-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs shadow-lg flex items-center justify-center gap-1.5 transition"
+            >
+              🎓 继续开启【进阶实操课】：手把手学换田、换种与看数据 →
+            </button>
+            <p className="text-[11px] text-slate-300">
+              或者直接点选一个趣味剧本开始玩（顶部随时可点「进阶实操课」）：
             </p>
             <div className="grid grid-cols-1 gap-2 max-h-60 overflow-y-auto pr-1">
               {SCENARIO_CARDS.map((sc) => (

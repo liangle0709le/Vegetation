@@ -6,6 +6,7 @@ import {
   Compass,
   Droplets,
   Flame,
+  GraduationCap,
   HelpCircle,
   Info,
   Layers,
@@ -27,6 +28,7 @@ import {
   PresetScenarioId,
   SCENARIO_CARDS,
 } from './components/OnboardingGuide';
+import { AdvancedTutorial, GranularSpotlight } from './components/AdvancedTutorial';
 import {
   CROP_METADATA,
   createInitialSimulationState,
@@ -77,8 +79,10 @@ export const App: React.FC = () => {
   const [showScenarioDrawer, setShowScenarioDrawer] = useState<boolean>(false);
   const [showLeftWeather, setShowLeftWeather] = useState<boolean>(true);
   const [highlightZone, setHighlightZone] = useState<HighlightZone>('none');
+  const [granularSpotlight, setGranularSpotlight] = useState<GranularSpotlight>('none');
+  const [showAdvancedTutorial, setShowAdvancedTutorial] = useState<boolean>(false);
+  const [showDataLegendTip, setShowDataLegendTip] = useState<string | null>(null);
 
-  // Auto-open Beginner Guide on first visit!
   const [showOnboarding, setShowOnboarding] = useState<boolean>(() => {
     try {
       return localStorage.getItem('farmland_onboarding_seen_v1') !== '1';
@@ -89,6 +93,7 @@ export const App: React.FC = () => {
 
   const currentSolarTerm = SOLAR_TERMS[simState.solarTermIndex] || SOLAR_TERMS[0];
   const activePlot = simState.plots[activePlotId];
+  const activeCropMeta = CROP_METADATA[activePlot.cropType];
 
   useEffect(() => {
     if (!autoCycleDayNight) return;
@@ -164,7 +169,6 @@ export const App: React.FC = () => {
     });
   };
 
-  // One-click beginner-friendly story scenarios!
   const applyScenario = (scenario: PresetScenarioId) => {
     setCameraPreset('overview');
     if (scenario === 'autumn_harvest') {
@@ -173,7 +177,7 @@ export const App: React.FC = () => {
       return;
     }
     if (scenario === 'spring_blossom') {
-      const term = SOLAR_TERMS[3]; // 春分
+      const term = SOLAR_TERMS[3];
       setSimState((prev) => {
         const nextPlots = prev.plots.map((p, i) => {
           if (i === 0) return { ...p, terrainType: 'dryland' as PlotTerrainType, cropType: 'wheat' as CropType, growthStage: 2 as GrowthStage, irrigated: false };
@@ -200,10 +204,9 @@ export const App: React.FC = () => {
       return;
     }
     if (scenario === 'winter_greenhouse') {
-      const term = SOLAR_TERMS[20]; // 大雪 (2°C -> -3°C cold snap!)
+      const term = SOLAR_TERMS[20];
       setSimState((prev) => {
         const nextPlots = prev.plots.map((p, i) => {
-          // Plot 0: Maize in open dryland freezes & withers! Plot 1: Maize in Greenhouse stays warm & healthy!
           if (i === 0) return { ...p, terrainType: 'dryland' as PlotTerrainType, cropType: 'maize' as CropType, growthStage: 2 as GrowthStage, irrigated: false };
           if (i === 1) return { ...p, terrainType: 'greenhouse' as PlotTerrainType, cropType: 'maize' as CropType, growthStage: 2 as GrowthStage, irrigated: true };
           if (i === 2) return { ...p, terrainType: 'dryland' as PlotTerrainType, cropType: 'wheat' as CropType, growthStage: 1 as GrowthStage, irrigated: false };
@@ -228,16 +231,12 @@ export const App: React.FC = () => {
       return;
     }
     if (scenario === 'mismatch_lesson') {
-      const term = SOLAR_TERMS[9]; // 夏至
+      const term = SOLAR_TERMS[9];
       setSimState((prev) => {
         const nextPlots = prev.plots.map((p, i) => {
-          // Plot 0 (NW): short rapeseed shaded by Plot 2's tall maize!
           if (i === 0) return { ...p, terrainType: 'dryland' as PlotTerrainType, cropType: 'rapeseed' as CropType, growthStage: 2 as GrowthStage, irrigated: false };
-          // Plot 1 (NE): Rice planted on un-irrigated dryland -> drought mismatch!
           if (i === 1) return { ...p, terrainType: 'dryland' as PlotTerrainType, cropType: 'rice' as CropType, growthStage: 2 as GrowthStage, irrigated: false };
-          // Plot 2 (SW): Tall maize on South side shading North Plot 0!
           if (i === 2) return { ...p, terrainType: 'dryland' as PlotTerrainType, cropType: 'maize' as CropType, growthStage: 4 as GrowthStage, irrigated: false };
-          // Plot 3 (SE): Winter Wheat drowned inside a flooded paddy -> waterlogging mismatch!
           return { ...p, terrainType: 'paddy' as PlotTerrainType, cropType: 'wheat' as CropType, growthStage: 3 as GrowthStage, irrigated: true };
         }) as SimulationState['plots'];
         return evaluateSimulation(
@@ -259,6 +258,41 @@ export const App: React.FC = () => {
     }
   };
 
+  // Setup sick field challenge for Advanced Tutorial Lesson 5!
+  const setupSickFieldChallenge = () => {
+    const term = SOLAR_TERMS[7]; // 小满 27°C
+    setSimState((prev) => {
+      const nextPlots = prev.plots.map((p, i) =>
+        i === 3
+          ? {
+              ...p,
+              terrainType: 'paddy' as PlotTerrainType,
+              cropType: 'wheat' as CropType,
+              irrigated: true,
+              fertilizer: 95,
+              growthStage: 3 as GrowthStage,
+            }
+          : p
+      ) as SimulationState['plots'];
+      return evaluateSimulation(
+        {
+          solarTermIndex: term.index,
+          solarTermName: term.name,
+          dayOfYear: term.dayOfYear,
+          timeOfDay: 11.0,
+          temperature: 27,
+          rainfall: 32,
+          sunlight: 82,
+          weather: 'sunny',
+        },
+        nextPlots,
+        false
+      );
+    });
+    setActivePlotId(3);
+    setCameraPreset('plot_3');
+  };
+
   const handleSelectPlotFrom3D = (plotId: PlotId, openModal?: boolean) => {
     setActivePlotId(plotId);
     setCameraPreset(`plot_${plotId}` as CameraPreset);
@@ -269,6 +303,13 @@ export const App: React.FC = () => {
 
   const isNight = simState.timeOfDay < 6 || simState.timeOfDay > 18.5;
   const ringClass = 'ring-2 ring-emerald-400 shadow-[0_0_30px_rgba(52,211,153,0.55)]';
+  const amberSpotlightClass =
+    'ring-2 ring-amber-400 bg-amber-500/10 rounded-xl p-2 -mx-1 shadow-[0_0_25px_rgba(251,191,36,0.35)] transition-all';
+
+  const yieldRatioPct = Math.min(
+    100,
+    Math.round((activePlot.estimatedYield / activeCropMeta.baseYield) * 100)
+  );
 
   return (
     <div className="relative w-screen h-screen overflow-hidden bg-slate-950">
@@ -284,8 +325,8 @@ export const App: React.FC = () => {
         />
       </div>
 
-      {/* Subtle Mouse Gesture Hint Pill at Top-Center for Complete Beginners */}
-      <div className="absolute top-16 left-1/2 -translate-x-1/2 z-10 pointer-events-none hidden lg:flex items-center gap-3 px-3.5 py-1 rounded-full bg-slate-900/60 backdrop-blur-sm border border-slate-700/50 text-[11px] text-slate-300">
+      {/* Mouse Gesture Hint Pill */}
+      <div className="absolute top-16 left-1/2 -translate-x-1/2 z-10 pointer-events-none hidden xl:flex items-center gap-3 px-3.5 py-1 rounded-full bg-slate-900/60 backdrop-blur-sm border border-slate-700/50 text-[11px] text-slate-300">
         <span>🖱️ 左键拖动：旋转沙盘</span>
         <span>·</span>
         <span>🔍 滚轮：推近看穗子</span>
@@ -299,7 +340,7 @@ export const App: React.FC = () => {
           highlightZone === 'top' ? ringClass : ''
         }`}
       >
-        <div className="pointer-events-auto flex items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-slate-900/85 backdrop-blur-md border border-slate-700/70 shadow-xl">
+        <div className="pointer-events-auto flex flex-wrap items-center gap-2 px-3.5 py-2 rounded-2xl bg-slate-900/85 backdrop-blur-md border border-slate-700/70 shadow-xl">
           <div className="w-8 h-8 rounded-xl bg-emerald-500/20 border border-emerald-400/50 flex items-center justify-center text-emerald-300">
             <Sprout className="w-5 h-5" />
           </div>
@@ -315,22 +356,42 @@ export const App: React.FC = () => {
             </p>
           </div>
 
-          {/* Beginner Guide & Fun Preset Scenarios Buttons */}
-          <div className="flex items-center gap-1.5 ml-2 pl-2.5 border-l border-slate-700/80">
+          {/* Beginner Guide + Advanced Course + Fun Scenarios */}
+          <div className="flex items-center gap-1.5 ml-1 pl-2.5 border-l border-slate-700/80">
             <button
-              onClick={() => setShowOnboarding(true)}
+              onClick={() => {
+                setShowAdvancedTutorial(false);
+                setShowOnboarding(true);
+              }}
               className="px-2.5 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/50 text-emerald-200 text-xs font-semibold flex items-center gap-1 transition"
             >
               <HelpCircle className="w-3.5 h-3.5" />
               新手指引
             </button>
+
+            <button
+              onClick={() => {
+                setShowOnboarding(false);
+                setHighlightZone('none');
+                setShowAdvancedTutorial((v) => !v);
+              }}
+              className={`px-2.5 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1 transition ${
+                showAdvancedTutorial
+                  ? 'bg-amber-400 text-slate-950 border-amber-300 shadow'
+                  : 'bg-sky-500/20 hover:bg-sky-500/35 border-sky-400/50 text-sky-200'
+              }`}
+            >
+              <GraduationCap className="w-3.5 h-3.5" />
+              进阶实操课
+            </button>
+
             <div className="relative">
               <button
                 onClick={() => setShowScenarioDrawer((v) => !v)}
                 className="px-2.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 text-xs font-semibold flex items-center gap-1 transition"
               >
                 <Sparkles className="w-3.5 h-3.5" />
-                趣味实验剧本
+                趣味剧本
               </button>
               {showScenarioDrawer && (
                 <div className="absolute left-0 mt-2 w-72 rounded-2xl bg-slate-900/95 backdrop-blur-md border border-amber-400/50 p-2.5 shadow-2xl space-y-1.5 z-40">
@@ -361,7 +422,7 @@ export const App: React.FC = () => {
           </div>
         </div>
 
-        {/* Day / Night ("日月更迭") Controller + Camera Switcher */}
+        {/* Day / Night Controller + Camera Switcher */}
         <div className="pointer-events-auto flex flex-wrap items-center gap-2">
           <div className="flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-slate-900/85 backdrop-blur-md border border-slate-700/70 shadow-xl">
             {isNight ? (
@@ -380,7 +441,6 @@ export const App: React.FC = () => {
               value={simState.timeOfDay}
               onChange={(e) => updateGlobalEnv({ timeOfDay: parseFloat(e.target.value) })}
               className="w-24 accent-amber-400 cursor-pointer"
-              title="左右拖动切换白昼与星月夜景"
             />
             <button
               onClick={() => setAutoCycleDayNight((v) => !v)}
@@ -389,7 +449,6 @@ export const App: React.FC = () => {
                   ? 'bg-amber-500/30 text-amber-200 border border-amber-400/50'
                   : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
               }`}
-              title="自动播放太阳东升西落与月夜灯火"
             >
               {autoCycleDayNight ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
               日月更迭
@@ -437,7 +496,7 @@ export const App: React.FC = () => {
         </div>
       </header>
 
-      {/* LEFT PANEL: Global Meteorological & Proverb Card */}
+      {/* LEFT PANEL */}
       {showLeftWeather && (
         <aside
           className={`absolute left-3 top-20 z-20 w-72 rounded-2xl bg-slate-900/85 backdrop-blur-md border border-slate-700/70 p-3.5 shadow-2xl space-y-3 max-h-[calc(100vh-175px)] overflow-y-auto transition ${
@@ -543,20 +602,30 @@ export const App: React.FC = () => {
         </aside>
       )}
 
-      {/* RIGHT PANEL: Beginner-Friendly Modular Plot & Crop Controller */}
+      {/* RIGHT PANEL: Granular Spotlight-Ready Plot & Data Dashboard */}
       <aside
         className={`absolute right-3 top-20 z-20 w-80 rounded-2xl bg-slate-900/85 backdrop-blur-md border border-slate-700/70 p-3.5 shadow-2xl space-y-3 max-h-[calc(100vh-175px)] overflow-y-auto transition ${
           highlightZone === 'right' ? ringClass : ''
         }`}
       >
-        {/* Step-numberedPlot Tabs */}
-        <div>
-          <div className="text-[11px] text-slate-400 mb-1">点击选择要改造的农田地块：</div>
+        {/* Plot Tabs */}
+        <div className={granularSpotlight === 'plot_tabs' ? amberSpotlightClass : ''}>
+          <div className="flex items-center justify-between text-[11px] text-slate-400 mb-1">
+            <span>点击选择要改造的农田地块：</span>
+            {granularSpotlight === 'plot_tabs' && (
+              <span className="text-amber-300 font-bold animate-pulse">👈 点选此处</span>
+            )}
+          </div>
           <div className="grid grid-cols-4 gap-1 bg-slate-950/60 p-1 rounded-xl">
             {simState.plots.map((p) => (
               <button
                 key={p.plotId}
-                onClick={() => setActivePlotId(p.plotId)}
+                onClick={() => {
+                  setActivePlotId(p.plotId);
+                  if (showAdvancedTutorial) {
+                    setCameraPreset(`plot_${p.plotId}` as CameraPreset);
+                  }
+                }}
                 className={`py-1.5 rounded-lg text-xs font-medium transition relative ${
                   activePlotId === p.plotId
                     ? 'bg-emerald-500 text-slate-950 font-bold shadow'
@@ -582,11 +651,20 @@ export const App: React.FC = () => {
           </button>
         </div>
 
-        {/* 1. Beginner-friendly Farmland Tile Selector */}
-        <div className="space-y-1">
-          <label className="text-[11px] text-emerald-300 font-medium flex items-center gap-1">
-            <Layers className="w-3.5 h-3.5" />
-            ① 换农田类型（给庄稼选“房子”）
+        {/* 1. Farmland Style Selector */}
+        <div
+          className={`space-y-1 ${
+            granularSpotlight === 'terrain_select' ? amberSpotlightClass : ''
+          }`}
+        >
+          <label className="text-[11px] text-emerald-300 font-medium flex items-center justify-between">
+            <span className="flex items-center gap-1">
+              <Layers className="w-3.5 h-3.5" />
+              ① 换农田样式（给庄稼选“房子”）
+            </span>
+            {granularSpotlight === 'terrain_select' && (
+              <span className="text-amber-300 font-bold animate-pulse">👈 换这里</span>
+            )}
           </label>
           <select
             value={activePlot.terrainType}
@@ -606,115 +684,257 @@ export const App: React.FC = () => {
           </p>
         </div>
 
-        {/* 2. Crop Selector */}
-        <div className="space-y-1">
-          <label className="text-[11px] text-lime-300 font-medium flex items-center gap-1">
-            <Leaf className="w-3.5 h-3.5" />
-            ② 换种植庄稼（水稻喜水，麦/油/玉怕淹）
-          </label>
-          <div className="grid grid-cols-2 gap-1.5">
-            {(Object.keys(CROP_METADATA) as CropType[]).map((cKey) => (
+        {/* 2. Seed Selector + Stage + Irrigation */}
+        <div
+          className={`space-y-2.5 ${
+            granularSpotlight === 'crop_select' ? amberSpotlightClass : ''
+          }`}
+        >
+          <div className="space-y-1">
+            <label className="text-[11px] text-lime-300 font-medium flex items-center justify-between">
+              <span className="flex items-center gap-1">
+                <Leaf className="w-3.5 h-3.5" />
+                ② 换种子（水稻喜水，麦/油/玉怕淹）
+              </span>
+              {granularSpotlight === 'crop_select' && (
+                <span className="text-amber-300 font-bold animate-pulse">👈 选种子</span>
+              )}
+            </label>
+            <div className="grid grid-cols-2 gap-1.5">
+              {(Object.keys(CROP_METADATA) as CropType[]).map((cKey) => (
+                <button
+                  key={cKey}
+                  onClick={() => updatePlot(activePlotId, { cropType: cKey })}
+                  className={`px-2.5 py-1.5 rounded-xl text-xs text-left border transition ${
+                    activePlot.cropType === cKey
+                      ? 'bg-emerald-500/25 border-emerald-400 text-emerald-100 font-semibold'
+                      : 'bg-slate-800/70 border-slate-700 text-slate-300 hover:bg-slate-800'
+                  }`}
+                >
+                  {CROP_METADATA[cKey].label.split(' ')[0]}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-2 pt-1 border-t border-slate-800/80 text-xs">
+            <div>
+              <div className="flex justify-between text-slate-300 mb-1">
+                <span>③ 成长阶段</span>
+                <span className="text-emerald-300 font-medium">
+                  {STAGE_NAMES[activePlot.growthStage]}
+                </span>
+              </div>
+              <input
+                type="range"
+                min={0}
+                max={4}
+                step={1}
+                value={activePlot.growthStage}
+                onChange={(e) =>
+                  updatePlot(activePlotId, { growthStage: Number(e.target.value) as GrowthStage })
+                }
+                className="w-full accent-emerald-400"
+              />
+            </div>
+
+            <div className="flex items-center justify-between gap-2">
+              <span className="flex items-center gap-1 text-slate-300">
+                <Droplets className="w-3.5 h-3.5 text-sky-400" />
+                田边水闸放水灌溉
+              </span>
               <button
-                key={cKey}
-                onClick={() => updatePlot(activePlotId, { cropType: cKey })}
-                className={`px-2.5 py-1.5 rounded-xl text-xs text-left border transition ${
-                  activePlot.cropType === cKey
-                    ? 'bg-emerald-500/25 border-emerald-400 text-emerald-100 font-semibold'
-                    : 'bg-slate-800/70 border-slate-700 text-slate-300 hover:bg-slate-800'
+                onClick={() => updatePlot(activePlotId, { irrigated: !activePlot.irrigated })}
+                className={`px-3 py-1 rounded-lg text-xs font-medium transition ${
+                  activePlot.irrigated
+                    ? 'bg-sky-500 text-slate-950 font-semibold'
+                    : 'bg-slate-800 text-slate-300 border border-slate-600'
                 }`}
               >
-                {CROP_METADATA[cKey].label.split(' ')[0]}
+                {activePlot.irrigated ? '💧 放水中' : '已关闸'}
               </button>
-            ))}
+            </div>
+
+            <div>
+              <div className="flex justify-between text-slate-300 mb-0.5">
+                <span>施肥量（推荐 60%~80%）</span>
+                <span
+                  className={`font-mono ${
+                    activePlot.fertilizer > 85 || activePlot.fertilizer < 20
+                      ? 'text-amber-300 font-bold'
+                      : 'text-white'
+                  }`}
+                >
+                  {activePlot.fertilizer}%
+                </span>
+              </div>
+              <input
+                type="range"
+                min={0}
+                max={100}
+                value={activePlot.fertilizer}
+                onChange={(e) => updatePlot(activePlotId, { fertilizer: Number(e.target.value) })}
+                className="w-full accent-lime-400"
+              />
+            </div>
           </div>
         </div>
 
-        {/* 3. Growth Stage & Water/Fertilizer */}
-        <div className="space-y-2 pt-1 border-t border-slate-800 text-xs">
-          <div>
-            <div className="flex justify-between text-slate-300 mb-1">
-              <span>③ 成长阶段（发芽 → 成熟）</span>
-              <span className="text-emerald-300 font-medium">
-                {STAGE_NAMES[activePlot.growthStage]}
-              </span>
-            </div>
-            <input
-              type="range"
-              min={0}
-              max={4}
-              step={1}
-              value={activePlot.growthStage}
-              onChange={(e) =>
-                updatePlot(activePlotId, { growthStage: Number(e.target.value) as GrowthStage })
-              }
-              className="w-full accent-emerald-400"
-            />
+        {/* 4. Visualized Telemetry Dashboard with Click-to-Explain Data Tips! */}
+        <div
+          className={`pt-1.5 border-t border-slate-800 space-y-1.5 ${
+            granularSpotlight === 'telemetry_grid' ? amberSpotlightClass : ''
+          }`}
+        >
+          <div className="flex items-center justify-between text-[11px]">
+            <span className="text-slate-300 font-semibold flex items-center gap-1">
+              📊 农田实时体检表
+              <span className="text-[10px] font-normal text-slate-400">(点格子看解读)</span>
+            </span>
+            {granularSpotlight === 'telemetry_grid' && (
+              <span className="text-amber-300 font-bold animate-pulse">👈 观察此处数据</span>
+            )}
           </div>
 
-          <div className="flex items-center justify-between gap-2">
-            <span className="flex items-center gap-1 text-slate-300">
-              <Droplets className="w-3.5 h-3.5 text-sky-400" />
-              田边水闸放水灌溉
-            </span>
+          <div className="grid grid-cols-2 gap-1.5 text-[11px]">
+            {/* Card 1: Health */}
             <button
-              onClick={() => updatePlot(activePlotId, { irrigated: !activePlot.irrigated })}
-              className={`px-3 py-1 rounded-lg text-xs font-medium transition ${
-                activePlot.irrigated
-                  ? 'bg-sky-500 text-slate-950 font-semibold'
-                  : 'bg-slate-800 text-slate-300 border border-slate-600'
-              }`}
+              type="button"
+              onClick={() =>
+                setShowDataLegendTip(
+                  showDataLegendTip === 'health' ? null : 'health'
+                )
+              }
+              className="p-2 rounded-xl bg-slate-950/70 hover:bg-slate-950 border border-slate-800/80 text-left space-y-1 transition"
             >
-              {activePlot.irrigated ? '💧 放水中' : '已关闸'}
+              <div className="flex items-center justify-between text-slate-400">
+                <span>庄稼健康分</span>
+                <span
+                  className={`text-[10px] px-1.5 py-0.2 rounded ${
+                    activePlot.healthScore >= 80
+                      ? 'bg-emerald-500/20 text-emerald-300'
+                      : activePlot.healthScore >= 55
+                      ? 'bg-amber-500/20 text-amber-300'
+                      : 'bg-rose-500/25 text-rose-300 font-bold'
+                  }`}
+                >
+                  {activePlot.healthScore >= 80
+                    ? '健康优'
+                    : activePlot.healthScore >= 55
+                    ? '亚健康'
+                    : '受灾枯黄'}
+                </span>
+              </div>
+              <div
+                className={`text-sm font-bold ${
+                  activePlot.healthScore < 55
+                    ? 'text-rose-400'
+                    : activePlot.healthScore < 80
+                    ? 'text-amber-300'
+                    : 'text-emerald-400'
+                }`}
+              >
+                {activePlot.healthScore} <span className="text-[10px] font-normal">/ 100分</span>
+              </div>
+              <div className="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                <div
+                  className={`h-full rounded-full transition-all ${
+                    activePlot.healthScore < 55
+                      ? 'bg-rose-500'
+                      : activePlot.healthScore < 80
+                      ? 'bg-amber-400'
+                      : 'bg-emerald-400'
+                  }`}
+                  style={{ width: `${activePlot.healthScore}%` }}
+                />
+              </div>
+            </button>
+
+            {/* Card 2: Yield */}
+            <button
+              type="button"
+              onClick={() =>
+                setShowDataLegendTip(showDataLegendTip === 'yield' ? null : 'yield')
+              }
+              className="p-2 rounded-xl bg-slate-950/70 hover:bg-slate-950 border border-slate-800/80 text-left space-y-1 transition"
+            >
+              <div className="flex items-center justify-between text-slate-400">
+                <span>预计亩收成</span>
+                <span className="text-[10px] text-amber-300/90">达标 {yieldRatioPct}%</span>
+              </div>
+              <div className="text-sm font-bold text-amber-300">
+                {activePlot.estimatedYield}{' '}
+                <span className="text-[10px] font-normal text-slate-400">
+                  / {activeCropMeta.baseYield}kg
+                </span>
+              </div>
+              <div className="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-amber-400 transition-all"
+                  style={{ width: `${yieldRatioPct}%` }}
+                />
+              </div>
+            </button>
+
+            {/* Card 3: GDD Accumulated Temp */}
+            <button
+              type="button"
+              onClick={() => setShowDataLegendTip(showDataLegendTip === 'gdd' ? null : 'gdd')}
+              className="p-2 rounded-xl bg-slate-950/70 hover:bg-slate-950 border border-slate-800/80 text-left space-y-0.5 transition"
+            >
+              <div className="text-slate-400 flex items-center justify-between">
+                <span>温暖积分(积温)</span>
+                <Info className="w-3 h-3 text-sky-400/70" />
+              </div>
+              <div className="text-xs font-mono font-bold text-sky-300">
+                {activePlot.accumulatedTemp} °C·d
+              </div>
+              <div className="text-[10px] text-slate-500">
+                底线 &gt;{activeCropMeta.baseTemp}°C 才涨分
+              </div>
+            </button>
+
+            {/* Card 4: Moisture & Pest Risk */}
+            <button
+              type="button"
+              onClick={() => setShowDataLegendTip(showDataLegendTip === 'pest' ? null : 'pest')}
+              className="p-2 rounded-xl bg-slate-950/70 hover:bg-slate-950 border border-slate-800/80 text-left space-y-0.5 transition"
+            >
+              <div className="text-slate-400 flex items-center justify-between">
+                <span>湿度 / 招虫率</span>
+                <span
+                  className={`text-[10px] px-1 rounded ${
+                    activePlot.pestRisk > 55
+                      ? 'bg-rose-500/25 text-rose-300 font-bold'
+                      : 'bg-slate-800 text-slate-300'
+                  }`}
+                >
+                  {activePlot.pestRisk > 55 ? '虫害高危' : '虫害低'}
+                </span>
+              </div>
+              <div className="text-xs font-mono font-bold text-slate-200">
+                湿{activePlot.soilMoisture}% ·{' '}
+                <span className={activePlot.pestRisk > 55 ? 'text-rose-400' : 'text-emerald-300'}>
+                  虫{activePlot.pestRisk}%
+                </span>
+              </div>
+              <div className="text-[10px] text-slate-500">高温高湿浓肥易招虫</div>
             </button>
           </div>
 
-          <div>
-            <div className="flex justify-between text-slate-300 mb-0.5">
-              <span>施肥量（太少缺营养，太多易生虫）</span>
-              <span className="font-mono text-white">{activePlot.fertilizer}%</span>
+          {/* Inline Plain-Language Data Decoder Popover when clicking any data card! */}
+          {showDataLegendTip && (
+            <div className="p-2.5 rounded-xl bg-sky-950/80 border border-sky-400/40 text-[11px] text-sky-100 leading-relaxed">
+              {showDataLegendTip === 'health' &&
+                '💚【健康分解读】80分以上庄稼翠绿挺拔；低于55分时田里会直接刷出枯黄倒伏植株！检查是否选错了水旱农田，或者遇到了严寒/酷暑。'}
+              {showDataLegendTip === 'yield' &&
+                `🌾【亩收成解读】${activeCropMeta.label.split(' ')[0]}的标准丰收亩产约为 ${activeCropMeta.baseYield} 公斤（比如油菜籽轻，200公斤就是大丰收！）。把健康分拉满、施肥调到 60%~80% 收成最高！`}
+              {showDataLegendTip === 'gdd' &&
+                `🌡️【温暖积分解读】专业名叫“有效积温”。${activeCropMeta.label.split(' ')[0]}需要气温高于 ${activeCropMeta.baseTemp}°C 才能每天攒热量升级；冷天换上【小拱棚】能额外+6.5°C帮它涨分！`}
+              {showDataLegendTip === 'pest' &&
+                '🐛【湿度与招虫率解读】水稻喜欢 75%+ 高湿，麦/油/玉喜欢 45%~70% 透气土壤。若“温度高 + 水太多 + 施肥超80%”，招虫率就会飙红报警！'}
             </div>
-            <input
-              type="range"
-              min={0}
-              max={100}
-              value={activePlot.fertilizer}
-              onChange={(e) => updatePlot(activePlotId, { fertilizer: Number(e.target.value) })}
-              className="w-full accent-lime-400"
-            />
-          </div>
-        </div>
-
-        {/* 4. Plain-language Telemetry with Tooltips */}
-        <div className="grid grid-cols-2 gap-1.5 pt-1 border-t border-slate-800 text-[11px]">
-          <div className="p-2 rounded-xl bg-slate-950/60" title="低于 55 分时田里会出现发黄枯萎倒伏的受灾植株">
-            <div className="text-slate-400">庄稼健康分</div>
-            <div
-              className={`text-sm font-bold ${
-                activePlot.healthScore < 55 ? 'text-rose-400' : 'text-emerald-400'
-              }`}
-            >
-              {activePlot.healthScore} 分
-            </div>
-          </div>
-          <div className="p-2 rounded-xl bg-slate-950/60" title="根据健康度、光照与肥水估算的每亩收获重量">
-            <div className="text-slate-400">预计每亩收成</div>
-            <div className="text-sm font-bold text-amber-300">{activePlot.estimatedYield} 公斤</div>
-          </div>
-          <div
-            className="p-2 rounded-xl bg-slate-950/60"
-            title="有效积温：庄稼每天攒下的“温暖热量积分”，攒够分数才能开花结果！"
-          >
-            <div className="text-slate-400 flex items-center gap-1">
-              温暖积分(积温) <Info className="w-3 h-3 text-slate-500" />
-            </div>
-            <div className="text-xs font-mono text-sky-300">{activePlot.accumulatedTemp} °C·d</div>
-          </div>
-          <div className="p-2 rounded-xl bg-slate-950/60" title="土壤湿润程度与高温高湿引发害虫的概率">
-            <div className="text-slate-400">土壤湿度 / 招虫率</div>
-            <div className="text-xs font-mono text-slate-200">
-              {activePlot.soilMoisture}% · {activePlot.pestRisk}%
-            </div>
-          </div>
+          )}
         </div>
 
         {/* Friendly Agronomic Warnings */}
@@ -726,8 +946,8 @@ export const App: React.FC = () => {
                 <span>
                   <strong>庄稼住错地方啦：</strong>
                   {activePlot.cropType === 'rice'
-                    ? '水稻喜欢泡在水里，现在太干了！快把上面“农田类型”换成【水田板块】或打开水闸吧。'
-                    : '旱地庄稼泡在水里会烂根（渍害）！快把上面“农田类型”换成【旱地高畦/地膜/小拱棚】吧。'}
+                    ? '水稻喜欢泡在水里，现在太干了！快把上面“农田样式”换成【水田板块】或打开水闸吧。'
+                    : '旱地庄稼泡在水里会烂根（渍害）！快把上面“农田样式”换成【旱地高畦/地膜/小拱棚】吧。'}
                 </span>
               </div>
             )}
@@ -743,7 +963,7 @@ export const App: React.FC = () => {
         )}
       </aside>
 
-      {/* BOTTOM BAR: 24 Solar Terms Timeline */}
+      {/* BOTTOM BAR */}
       <footer
         className={`absolute bottom-3 left-3 right-3 z-20 rounded-2xl bg-slate-900/85 backdrop-blur-md border border-slate-700/70 px-3 py-2 shadow-2xl transition ${
           highlightZone === 'bottom' ? ringClass : ''
@@ -783,19 +1003,36 @@ export const App: React.FC = () => {
         </div>
       </footer>
 
-      {/* Beginner Interactive Onboarding Guide */}
+      {/* Basic Beginner Intro Guide */}
       <OnboardingGuide
         isOpen={showOnboarding}
         onClose={() => setShowOnboarding(false)}
         onHighlightChange={setHighlightZone}
         onApplyScenario={applyScenario}
-        onDemoNightToggle={() =>
-          updateGlobalEnv({ timeOfDay: isNight ? 10.5 : 21.5 })
-        }
+        onDemoNightToggle={() => updateGlobalEnv({ timeOfDay: isNight ? 10.5 : 21.5 })}
         onOpenScienceModal={() => setShowScienceModal(true)}
+        onStartAdvancedTutorial={() => {
+          setShowOnboarding(false);
+          setHighlightZone('none');
+          setShowAdvancedTutorial(true);
+        }}
       />
 
-      {/* Agronomic Proverb & Science Explanation Modal */}
+      {/* Hands-On Advanced Course (Swap Tiles, Swap Seeds, Read Data & Rescue Challenge!) */}
+      <AdvancedTutorial
+        isOpen={showAdvancedTutorial}
+        simState={simState}
+        activePlotId={activePlotId}
+        onClose={() => setShowAdvancedTutorial(false)}
+        onSpotlightChange={setGranularSpotlight}
+        onFocusPlot4={() => {
+          setActivePlotId(3);
+          setCameraPreset('plot_3');
+        }}
+        onSetupSickFieldChallenge={setupSickFieldChallenge}
+      />
+
+      {/* Agronomic Proverb & Science Modal */}
       {showScienceModal && (
         <div
           className="fixed inset-0 z-[60] bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4"
@@ -832,11 +1069,9 @@ export const App: React.FC = () => {
 
             <div className="p-3.5 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-1">
               <div className="text-xs font-semibold text-sky-300">
-                当前查看作物：{activePlot.plotName} · {CROP_METADATA[activePlot.cropType].label}
+                当前查看作物：{activePlot.plotName} · {activeCropMeta.label}
               </div>
-              <p className="text-xs text-slate-300 leading-relaxed">
-                {CROP_METADATA[activePlot.cropType].summary}
-              </p>
+              <p className="text-xs text-slate-300 leading-relaxed">{activeCropMeta.summary}</p>
             </div>
           </div>
         </div>
