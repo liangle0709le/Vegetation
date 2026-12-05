@@ -103,6 +103,36 @@ export const CROP_METADATA: Record<
     baseYield: 620,
     summary: '高秆 C4 高光效旱粮（株高 1.8m+），需光肥量大，若种在南排会遮挡北排矮秆作物采光。',
   },
+  cotton: {
+    label: '棉花 (Cotton)',
+    baseTemp: 12,
+    optTemp: 28,
+    maxTemp: 38,
+    frostLimit: 4,
+    preferPaddy: false,
+    baseYield: 250,
+    summary: '喜温好光经济作物，花铃期怕连阴雨（落铃烂铃），后期吐絮需晴天干燥，忌早霜冻坏棉铃。',
+  },
+  soybean: {
+    label: '大豆 (Soybean)',
+    baseTemp: 8,
+    optTemp: 25,
+    maxTemp: 35,
+    frostLimit: 2,
+    preferPaddy: false,
+    baseYield: 200,
+    summary: '根瘤固氮养地作物，三出复叶，开花结荚期需水临界期最怕干旱，耐阴可与玉米间作套种。',
+  },
+  eggplant: {
+    label: '茄子 (Eggplant)',
+    baseTemp: 12,
+    optTemp: 26,
+    maxTemp: 35,
+    frostLimit: 4,
+    preferPaddy: false,
+    baseYield: 4000,
+    summary: '喜温茄果类蔬菜，门茄坐果后层层分枝结果，大棚栽培可显著提前上市，怕涝与绵疫病。',
+  },
 };
 
 export const TERRAIN_METADATA: Record<
@@ -146,6 +176,9 @@ const STAGE_HEAT: Record<CropType, readonly [number, number, number, number, num
   wheat: [0, 300, 800, 1400, 1850, 2150],
   rapeseed: [0, 320, 850, 1400, 1850, 2150],
   maize: [0, 400, 950, 1700, 2350, 2700],
+  cotton: [0, 350, 900, 1600, 2300, 2700],
+  soybean: [0, 250, 700, 1300, 1800, 2100],
+  eggplant: [0, 400, 900, 1500, 2100, 2600],
 };
 
 const TERMS_BY_DATE = [...SOLAR_TERMS].sort((a, b) => b.dayOfYear - a.dayOfYear);
