@@ -84,3 +84,59 @@ def main():
 
 
 main()
+
+# ============================================================ seasonal variants
+def seasonal_tree(species, leaf, blossom, seed0):
+    """spring blossom canopy (no fruit) + winter bare branches (no leaves)."""
+    import random as _r
+    outs = {}
+    for variant in ('spring', 'winter'):
+        mb = MeshBuilder()
+        bark = hexc('#5E4632')
+        tube(mb, (0, 0, 0), (0, 0, 1.25), 0.13, 0.09, bark, seg=6)
+        n_br = 4 if variant == 'spring' else 7
+        rnd = _r.Random(seed0)
+        for i in range(n_br):
+            ang = i * math.pi / 2 + seed0 * 0.4 + (i % 2) * 0.5
+            x, y = math.cos(ang) * 0.75, math.sin(ang) * 0.75
+            tube(mb, (0, 0, 1.05), (x, y, 1.7), 0.055, 0.02, bark)
+            if variant == 'winter':
+                # 细枝——冬天枝桠结构清晰可见
+                tube(mb, (x, y, 1.7), (x * 1.5, y * 1.5, 2.15), 0.02, 0.006, bark)
+                tube(mb, (x, y, 1.7), (x * 1.3 + 0.2, y * 1.3, 2.35), 0.015, 0.004, hexc('#4E3A28'))
+        if variant == 'spring':
+            for i in range(5):
+                ang = rnd.random() * math.pi * 2
+                rr = rnd.random() * 0.8
+                cx, cy = math.cos(ang) * rr, math.sin(ang) * rr
+                cz = 2.0 + rnd.random() * 0.8
+                br = 0.7 + rnd.random() * 0.3
+                deep = mix(blossom, hexc('#8E5A6E'), 0.3)
+                def cf(pl, pw, cx=cx, cz=cz, br=br):
+                    t = max(0, min(1, (pw[2] - (cz - br)) / (2 * br)))
+                    return mix(deep, blossom, 0.35 + t * 0.65)
+                mb.blob((cx, cy, cz), br, cf, subdiv=1, squash=(1, 1, 0.85), jitter=0.2, seed=seed0 * 10 + i)
+        outs[variant] = mb
+    return outs
+
+
+def main2():
+    mat2 = L.material('TreeVCol2', rough=0.85, double_sided=True)
+    spring_c = {'pear': hexc('#F0EDE4'), 'apple': hexc('#F0D8DC'), 'peach': hexc('#F0B8C8'), 'citrus': hexc('#F0EDE4')}
+    col2 = L.collection('orchard_seasonal')
+    for species, kw in SPECS.items():
+        outs = seasonal_tree(species, kw['leaf'], spring_c[species], kw['seed0'])
+        for variant, mb in outs.items():
+            if variant == 'spring' and species == 'citrus':
+                continue  # 柑橘四季常青不落叶、春花细碎不显著——只出冬态也无意义，跳过
+            if variant == 'winter' and species == 'citrus':
+                continue  # 柑橘冬态与常态同（常绿）
+            L.remove_object_tree('TRoot2')
+            root = L.empty('TRoot2', col2)
+            mb.build(f"{species}_{variant}", [mat2], col2, parent=root)
+            L.export_glb(root, os.path.join(OUT, f"{species}_{variant}.glb"))
+            print(f"  [{species}_{variant}] tris={mb.tris}")
+    print("[orchard seasonal] done")
+
+
+main2()

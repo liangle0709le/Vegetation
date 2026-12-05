@@ -1,6 +1,7 @@
 // ============================================================================
 // 果园梯田带 —— 村落西侧/南侧缓坡上的经济林果带
-// 梨树/苹果/桃/柑橘成行梯级种植，与病害数据库联动（梨黑星病/苹果炭疽的寄主就在这儿）
+// 梨树/苹果/桃/柑橘成行梯级种植，随节气呈现四季形态：
+// 春天满树繁花（梨白/桃粉/苹果粉白）、夏秋绿叶挂果、冬季落叶 skeletal 枝桠（柑橘常绿）
 // ============================================================================
 import React, { useMemo } from 'react';
 import * as THREE from 'three';
@@ -8,22 +9,39 @@ import { useGLTF } from '@react-three/drei';
 import { assetUrl } from './dracoConfig';
 
 const ROWS: { species: 'pear' | 'apple' | 'peach' | 'citrus'; z: number; x0: number; n: number; dy: number }[] = [
-  // 西坡四行梯田：每行一个树种，行间落差 dy，株距 3.2m
   { species: 'pear', z: -14, x0: -26, n: 5, dy: 0.6 },
   { species: 'apple', z: -19, x0: -27, n: 5, dy: 1.3 },
   { species: 'peach', z: 12, x0: -25, n: 4, dy: 0.4 },
   { species: 'citrus', z: 17, x0: -26, n: 4, dy: 1.0 },
 ];
 
-export const OrchardBand: React.FC = () => {
-  const pear = useGLTF(assetUrl('models/trees/pear.glb'));
-  const apple = useGLTF(assetUrl('models/trees/apple.glb'));
-  const peach = useGLTF(assetUrl('models/trees/peach.glb'));
-  const citrus = useGLTF(assetUrl('models/trees/citrus.glb'));
-  const scenes = { pear: pear.scene, apple: apple.scene, peach: peach.scene, citrus: citrus.scene };
+type Season = 'spring' | 'winter' | 'base';
+
+function seasonOf(doy: number): Season {
+  // 惊蛰-谷雨（3-4月）满树繁花；大雪-雨水（12-2月）落叶休眠；其余绿叶挂果
+  if (doy >= 65 && doy <= 115) return 'spring';
+  if (doy >= 340 || doy <= 55) return 'winter';
+  return 'base';
+}
+
+export const OrchardBand: React.FC<{ dayOfYear?: number }> = ({ dayOfYear = 200 }) => {
+  const season = seasonOf(dayOfYear);
+  const load = (n: string) => useGLTF(assetUrl(`models/trees/${n}.glb`)).scene;
+  // hooks 数量固定——落叶树三个形态全加载，按季节选用；柑橘只有常态
+  const pearB = load('pear'); const pearS = load('pear_spring'); const pearW = load('pear_winter');
+  const appleB = load('apple'); const appleS = load('apple_spring'); const appleW = load('apple_winter');
+  const peachB = load('peach'); const peachS = load('peach_spring'); const peachW = load('peach_winter');
+  const citrusB = load('citrus');
+
+  const scenes = useMemo(() => ({
+    pear: season === 'spring' ? pearS : season === 'winter' ? pearW : pearB,
+    apple: season === 'spring' ? appleS : season === 'winter' ? appleW : appleB,
+    peach: season === 'spring' ? peachS : season === 'winter' ? peachW : peachB,
+    citrus: citrusB, // 常绿
+  }), [season, pearB, pearS, pearW, appleB, appleS, appleW, peachB, peachS, peachW, citrusB]);
 
   const trees = useMemo(() => {
-    const out: { key: string; species: string; pos: [number, number, number]; rot: number; s: number }[] = [];
+    const out: { key: string; species: 'pear' | 'apple' | 'peach' | 'citrus'; pos: [number, number, number]; rot: number; s: number }[] = [];
     let seed = 1;
     for (const row of ROWS) {
       for (let i = 0; i < row.n; i++) {
@@ -41,20 +59,22 @@ export const OrchardBand: React.FC = () => {
     return out;
   }, []);
 
-  const clones = useMemo(() => {
-    const m: Record<string, THREE.Group[]> = {};
-    for (const t of trees) {
-      (m[t.key] = m[t.key] || []).push(scenes[t.species as keyof typeof scenes].clone(true) as THREE.Group);
-    }
-    return m;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [trees]);
-
   return (
     <group>
       {trees.map((t) => (
-        <primitive key={t.key} object={clones[t.key][0]} position={t.pos} rotation={[0, t.rot, 0]} scale={t.s} />
+        <primitive
+          key={t.key + season}
+          object={useMemoClone(scenes[t.species])}
+          position={t.pos}
+          rotation={[0, t.rot, 0]}
+          scale={t.s}
+        />
       ))}
     </group>
   );
 };
+
+// 每棵树独立 clone（共享几何但独立变换节点）
+function useMemoClone(src: THREE.Group): THREE.Group {
+  return useMemo(() => src.clone(true), [src]);
+}

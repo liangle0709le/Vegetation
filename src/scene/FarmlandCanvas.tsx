@@ -101,7 +101,7 @@ export const FarmlandCanvas: React.FC<FarmlandCanvasProps> = ({
         <WeatherParticles weather={state.weather} rainfall={state.rainfall} />
 
         <InsectWorld timeOfDay={state.timeOfDay} dayOfYear={state.dayOfYear} weather={state.weather} plots={state.plots} />
-        <OrchardBand />
+        <OrchardBand dayOfYear={state.dayOfYear} />
         <FarmlandLandscape dayOfYear={state.dayOfYear} />
       </Suspense>
     </Canvas>
