@@ -37,3 +37,13 @@
 - 引擎测试：`cd Vegetation && npx esbuild src/engine/trialEngine.ts --bundle --format=esm --outfile=$TEMP/trial.mjs && node $TEMP/test_pest.mjs`（脚本在 Temp）
 - E2E：`cd $TEMP/vegtools && node test_bio.mjs`（dev server 需先跑 npm run dev）
 - 构建：`npm run build`（tsc+vite 都已通过）
+
+## ⚠️ 本机网络推送经验（重要！）
+github.com 直连 TLS 常被干扰（schannel handshake fail），但：
+- **SSH 通道（22/443端口）直连畅通**；api.github.com 视时段波动
+- 本机 Clash 代理常开于 127.0.0.1:7897（系统代理未必启用）
+- **可用推送命令**：
+  `git -c http.proxy=http://127.0.0.1:7897 -c http.sslbackend=openssl -c http.version=HTTP/1.1 -c credential.helper=manager push`
+  （openssl 后端 + 强制 HTTP/1.1 是关键，缺一不可）
+- GCM 缓存凭据属 17asa 账号（协作者有写权限）；token 在 `git credential-manager get` 可取
+- API 建 PR：`curl -x http://127.0.0.1:7897 -H "Authorization: token $TOK" ... api.github.com/repos/liangle0709le/Vegetation/pulls`
