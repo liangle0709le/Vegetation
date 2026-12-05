@@ -1,4 +1,4 @@
-import React, { Suspense } from 'react';
+import React, { Suspense, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
@@ -9,7 +9,7 @@ import { WorldEnvironment } from './WorldEnvironment';
 import { ModularPlot } from './ModularPlot';
 import { WeatherParticles } from './WeatherParticles';
 import { CameraRig } from './CameraRig';
-import { InsectWorld } from './InsectWorld';
+import { InsectWorld, SpeciesCard } from './InsectWorld';
 import { OrchardBand } from './OrchardBand';
 import { FarmlandLandscape } from './FarmlandLandscape';
 import { CameraPreset, PlotId, SimulationState, WeatherType } from '../types/simulation';
@@ -59,7 +59,9 @@ export const FarmlandCanvas: React.FC<FarmlandCanvasProps> = ({
   onSelectPlot,
   onClickWeatherStation,
 }) => {
+  const [observed, setObserved] = useState<string | null>(null);
   return (
+    <>
     <Canvas
       shadows
       dpr={[1, 1.5]}
@@ -100,10 +102,12 @@ export const FarmlandCanvas: React.FC<FarmlandCanvasProps> = ({
 
         <WeatherParticles weather={state.weather} rainfall={state.rainfall} />
 
-        <InsectWorld timeOfDay={state.timeOfDay} dayOfYear={state.dayOfYear} weather={state.weather} plots={state.plots} />
+        <InsectWorld timeOfDay={state.timeOfDay} dayOfYear={state.dayOfYear} weather={state.weather} plots={state.plots} onInspect={setObserved} />
         <OrchardBand dayOfYear={state.dayOfYear} />
         <FarmlandLandscape dayOfYear={state.dayOfYear} />
       </Suspense>
     </Canvas>
+    {observed && <SpeciesCard key={observed} arch={observed} onClose={() => setObserved(null)} />}
+    </>
   );
 };

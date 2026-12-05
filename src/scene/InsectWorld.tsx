@@ -4,13 +4,12 @@
 // 傍晚锹甲独角仙上树、蝉鸣午后。飞行昆虫有漫游路径，蝶/蜻蜓翅膀关节扇动。
 // 点击任意昆虫弹出该物种的文献溯源卡片（数据来自 engine/bio 数据库）。
 // ============================================================================
-import React, { useMemo, useRef, useState } from 'react';
+import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
-import { useGLTF, Html } from '@react-three/drei';
+import { useGLTF } from '@react-three/drei';
 import { assetUrl } from './dracoConfig';
 import { ALL_INSECTS } from '../engine/bio/epidemiology';
-import type { InsectSpec } from '../engine/bio/insectsPests';
 
 // ── 虫型 → 数据库代表种 ──
 const ARCH_SPECIES: Record<string, string> = {
@@ -188,6 +187,7 @@ const Insect: React.FC<{ spawn: Spawn; sourceScene: THREE.Group; onClick: (arch:
   const hitSize = 0.09 * spawn.scale;
   return (
     <group
+      name={'insect-' + spawn.arch}
       ref={group}
       scale={spawn.scale}
       rotation={[spawn.perchTilt ?? 0, 0, 0]}
@@ -212,39 +212,68 @@ const Insect: React.FC<{ spawn: Spawn; sourceScene: THREE.Group; onClick: (arch:
 };
 
 // ── 物种信息弹出卡（文献溯源，自包含）──
-const SpeciesCard: React.FC<{ sp: InsectSpec; note?: string; onClose: () => void }> = ({ sp, note, onClose }) => (
-  <div className="pointer-events-auto w-72 rounded-xl bg-slate-950/95 border border-emerald-400/50 shadow-2xl p-3.5 text-left">
-    <div className="flex items-start justify-between gap-2">
-      <div>
-        <div className="text-emerald-200 font-bold text-sm">{sp.name}</div>
-        <div className="text-slate-400 italic text-[11px]">{sp.latin}</div>
+export function SpeciesCard({ arch, onClose }: { arch: string; onClose: () => void }) {
+  const sp = ALL_INSECTS.find(item => item.key === ARCH_SPECIES[arch]);
+  const [expanded, setExpanded] = useState(() => !window.matchMedia('(max-width: 767px), (max-height: 520px)').matches);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const previous = document.activeElement;
+    const button = closeRef.current;
+    if (!button) return;
+    button.focus({ preventScroll: true });
+    return () => {
+      if (button.closest('section')?.contains(document.activeElement) && previous instanceof HTMLElement && previous.isConnected) {
+        previous.focus({ preventScroll: true });
+      }
+    };
+  }, []);
+  if (!sp) return null;
+  const note = arch === 'caterpillar' ? '这是菜粉蝶的幼虫（菜青虫）。幼虫啃食十字花科叶片，受惊时可吐丝下垂。' : sp.detail;
+  return (
+  <section aria-label="物种观察" className="species-observation" onKeyDown={e => {
+    if (e.key === 'Escape') { e.stopPropagation(); onClose(); }
+  }}>
+    <header>
+      <div className="min-w-0 flex-1">
+        <strong>{arch === 'caterpillar' ? '菜青虫（菜粉蝶幼虫）' : sp.name}</strong>
+        <i className="block text-xs text-slate-300">{sp.latin}</i>
       </div>
-      <span className="text-[10px] px-1.5 py-0.5 rounded-full border whitespace-nowrap" style={{ color: TYPE_COLOR[sp.type], borderColor: TYPE_COLOR[sp.type] }}>
-        {TYPE_LABEL[sp.type]}
-      </span>
-    </div>
-    <div className="mt-2 text-[11px] text-slate-300 leading-relaxed">{note ?? sp.detail}</div>
+      <button type="button" aria-controls="species-detail" aria-expanded={expanded} onClick={() => setExpanded(v => !v)}>{expanded ? '收起资料' : '展开资料'}</button>
+      <button ref={closeRef} type="button" aria-label="关闭物种观察" onClick={onClose}>关闭</button>
+    </header>
+    <div id="species-detail" hidden={!expanded}>
+    <span style={{ color: TYPE_COLOR[sp.type] }}>{TYPE_LABEL[sp.type]}</span> · {sp.order} · {sp.family}
+    <div className="mt-2 text-xs text-slate-200 leading-relaxed">{note}</div>
     <div className="mt-2 grid grid-cols-2 gap-1.5 text-[10px] text-slate-400">
-      <div className="rounded bg-slate-800/70 px-1.5 py-1">{sp.metamorphosis === 'complete' ? '完全变态 卵→幼虫→蛹→成虫' : '不完全变态 卵→若虫→成虫'}</div>
+      {arch !== 'spider' && <div className="rounded bg-slate-800/70 px-1.5 py-1">{sp.metamorphosis === 'complete' ? '完全变态 卵→幼虫→蛹→成虫' : '不完全变态 卵→若虫→成虫'}</div>}
       <div className="rounded bg-slate-800/70 px-1.5 py-1">起点{sp.baseTemp}℃ · 一代{sp.degreeDays}日度</div>
     </div>
     <div className="mt-1.5 text-[10px] text-sky-400/90">{sp.citeKeys.map((k) => `[${k}]`).join('')} 文献溯源见「📖 生物百科」</div>
-    <button onClick={onClose} className="mt-2 w-full text-[11px] text-slate-300 bg-slate-800/80 hover:bg-slate-700 rounded-lg py-1 transition">关闭</button>
-  </div>
-);
+    </div>
+  </section>
+  );
+}
+
+function InsectGroup({ arch, insects, night, onInspect }: {
+  arch: string; insects: Spawn[]; night: boolean; onInspect: (arch: string) => void;
+}) {
+  const { scene } = useGLTF(assetUrl(`models/insects/${arch}.glb`));
+  return <>{insects.map((spawn, index) =>
+    <Insect key={index} spawn={spawn} sourceScene={scene} onClick={onInspect} night={night} />)}</>;
+}
 
 interface Props {
   timeOfDay: number;
   dayOfYear: number;
   weather: string;
+  onInspect: (arch: string) => void;
   plots?: { plotId: number; pestRisk: number; healthScore: number }[];
 }
 
 // 田块中心（与 ModularPlot.PLOT_CENTERS 一致）
 const PLOT_POS: Record<number, [number, number]> = { 0: [-5.2, -5.2], 1: [5.2, -5.2], 2: [-5.2, 5.2], 3: [5.2, 5.2] };
 
-export const InsectWorld: React.FC<Props> = ({ timeOfDay, dayOfYear, weather, plots }) => {
-  const [selected, setSelected] = useState<string | null>(null);
+export const InsectWorld: React.FC<Props> = ({ timeOfDay, dayOfYear, weather, plots, onInspect }) => {
   const month = Math.min(12, Math.max(1, Math.ceil(dayOfYear / 30.4)));
   const night = timeOfDay >= 19 || timeOfDay <= 5;
 
@@ -282,32 +311,17 @@ export const InsectWorld: React.FC<Props> = ({ timeOfDay, dayOfYear, weather, pl
     return base;
   }, [month, timeOfDay, weather, plots]);
 
-  // 加载全部虫型（useGLTF 数量固定，hooks 安全）
-  const gltfs: Record<string, THREE.Group> = {};
-  for (const arch of Object.keys(ARCH_SPECIES)) {
-    // eslint-disable-next-line react-hooks/rules-of-hooks
-    const g = useGLTF(assetUrl(`models/insects/${arch}.glb`));
-    // eslint-disable-next-line react-hooks/rules-of-hooks
-    gltfs[arch] = g.scene;
-  }
-
-  const specOf = (arch: string) => ALL_INSECTS.find((x) => x.key === ARCH_SPECIES[arch]);
-  const selSpec = selected ? specOf(selected) : undefined;
-
-  return (
-    <group>
-      {spawns.map((sp, i) => (
-        <Insect key={`${sp.arch}_${i}`} spawn={sp} sourceScene={gltfs[sp.arch]} onClick={setSelected} night={night} />
-      ))}
-      {selected && selSpec && (
-        <Html center distanceFactor={30} position={[0, 2.2, 8]} zIndexRange={[50, 0]}>
-          <SpeciesCard
-            sp={selSpec}
-            note={selected === 'caterpillar' ? '这是菜粉蝶的幼虫（菜青虫）——完全变态昆虫的幼虫期形态！啃食十字花科叶片成孔洞，受惊吐丝下垂。' : undefined}
-            onClose={() => setSelected(null)}
-          />
-        </Html>
-      )}
-    </group>
-  );
+  const groups = useMemo(() => {
+    const byModel = new Map<string, Spawn[]>();
+    for (const spawn of spawns) {
+      const group = byModel.get(spawn.arch);
+      if (group) group.push(spawn);
+      else byModel.set(spawn.arch, [spawn]);
+    }
+    return Array.from(byModel);
+  }, [spawns]);
+  return <group>{groups.map(([arch, insects]) =>
+    <Suspense key={arch} fallback={null}>
+      <InsectGroup arch={arch} insects={insects} night={night} onInspect={onInspect} />
+    </Suspense>)}</group>;
 };
