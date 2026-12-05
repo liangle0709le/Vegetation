@@ -178,7 +178,7 @@ const Insect: React.FC<{ spawn: Spawn; sourceScene: THREE.Group; onClick: (arch:
         onClick(spawn.arch);
       }}
     >
-      <primitive object={gltfScene} />
+      <primitive object={gltfScene} rotation={[Math.PI / 2, 0, 0]} />
       {spawn.glow && (
         <mesh ref={glowRef} position={[0, 0.004, 0.0055]}>
           <sphereGeometry args={[0.0028, 6, 6]} />
