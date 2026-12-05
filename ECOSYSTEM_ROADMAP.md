@@ -47,3 +47,28 @@ github.com 直连 TLS 常被干扰（schannel handshake fail），但：
   （openssl 后端 + 强制 HTTP/1.1 是关键，缺一不可）
 - GCM 缓存凭据属 17asa 账号（协作者有写权限）；token 在 `git credential-manager get` 可取
 - API 建 PR：`curl -x http://127.0.0.1:7897 -H "Authorization: token $TOK" ... api.github.com/repos/liangle0709le/Vegetation/pulls`
+
+---
+
+# 📌 2026-12-06 状态更新：A/B/C/D 全部完成，已合并 main 并部署上线
+
+**原 roadmap 的待做项已全部交付**。后续优化轮(R1-R7)状态：
+
+| 轮次 | 状态 | 结论 |
+|---|---|---|
+| R1 验证 | ✅ | 昆虫朝向正确、萤火虫sprite光斑远距可见、探针验证13虫位置正确 |
+| R2 病害可视化 | ✅ | 现有胁迫系统(缺苗/萎蔫/倒伏/叶色)已完整，不再重复建设 |
+| R3 性能 | ✅ | 实测全景/田间深处 120fps 满帧，无需优化 |
+| R4 模型精修 | ⏸ | 低模在观察距离已清晰，边际收益低 |
+| R5 生态深化 | ✅ | 果树寄主昆虫锚定(天牛-梨/蝉-苹果/锹甲-桃汁)、春季蜂群转场果园授粉、瓢虫天敌跟随虫口密度 |
+| R6 演示视频 | ✅ | `renders/demo_full.webm`(3段合成56s) + clips/ 分段片，本地保留(不进git) |
+| R7 申报图集 | ⏳ | veg_compare_shots/ 已积累大量验证图，待整理配文 |
+
+## 下次会话高价值候选
+1. R7 申报材料整理（高清图+说明文）
+2. 病害叶片病斑纹理（如做，只做现有系统没有的：病斑/霉层/虫咬孔）
+3. 大田园个别重叠微调
+4. 萤火虫/虫口密度与实验引擎数据互通的深度验证
+
+## 演示视频复录方法
+`node C:\Users\18622\AppData\Local\Temp\vegtools\demovid2.mjs`（需 dev server 于 5199 端口运行）
