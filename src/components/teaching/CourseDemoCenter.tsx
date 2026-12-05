@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Activity,
   Camera,
   ChevronDown,
   ChevronUp,
@@ -19,13 +20,16 @@ import type { CameraPreset, WeatherType } from '../../types/simulation';
 import type { PlotSync } from '../lab/ExperimentLab';
 import { FourPlotCharts } from './FourPlotCharts';
 import type { TeachingEnvSync } from './FourPlotTeachingMode';
+import type { TeachingHighlightZone } from './TeachingGuide';
 import { TeachingSummaryModal } from './TeachingSummaryModal';
+import { TermTooltip } from './TermTooltip';
 import { buildFarmingPrescription } from './teachingPresets';
 import { CollegeId, NJAU_COURSE_DEMOS } from './courseDemoPresets';
 
 interface CourseDemoCenterProps {
   open: boolean;
   cameraPreset: CameraPreset;
+  highlightZone?: TeachingHighlightZone;
   onCameraChange: (preset: CameraPreset) => void;
   onSyncPlots: (plots: PlotSync[] | null, env?: TeachingEnvSync) => void;
   onOpenAcademicModal: () => void;
@@ -37,6 +41,7 @@ const SPEEDS = [0.5, 1, 2, 4] as const;
 export const CourseDemoCenter: React.FC<CourseDemoCenterProps> = ({
   open,
   cameraPreset,
+  highlightZone = 'none',
   onCameraChange,
   onSyncPlots,
   onOpenAcademicModal,
@@ -48,7 +53,7 @@ export const CourseDemoCenter: React.FC<CourseDemoCenterProps> = ({
   const [speed, setSpeed] = useState<(typeof SPEEDS)[number]>(1);
   const [autoPauseKeyTerm, setAutoPauseKeyTerm] = useState<boolean>(true);
   const [folded, setFolded] = useState<boolean>(false);
-  const [dockTab, setDockTab] = useState<'guide' | 'charts'>('guide');
+  const [dockTab, setDockTab] = useState<'guide' | 'events' | 'charts'>('guide');
   const [showSummary, setShowSummary] = useState<boolean>(false);
   const [activeKeyNoteIdx, setActiveKeyNoteIdx] = useState<number | null>(null);
   const visitedKeyTermsRef = useRef<Set<number>>(new Set());
@@ -190,6 +195,36 @@ export const CourseDemoCenter: React.FC<CourseDemoCenterProps> = ({
     [activeKeyNoteIdx, preset.keyTerms]
   );
 
+  // 汇总截至当前天的四田关键农情事件流（把 3D 变化、折线拐点与机理/文献串成因果链）
+  const timelineEvents = useMemo(() => {
+    const list: Array<{
+      key: string;
+      day: number;
+      plotIndex: number;
+      plotName: string;
+      color: string;
+      type: string;
+      message: string;
+    }> = [];
+    results.forEach((res, idx) => {
+      const cond = preset.conditions[idx];
+      res.events.forEach((ev, eIdx) => {
+        if (ev.day <= currentDay) {
+          list.push({
+            key: `${idx}-${ev.day}-${eIdx}`,
+            day: ev.day,
+            plotIndex: idx,
+            plotName: cond.shortName,
+            color: cond.color,
+            type: ev.type,
+            message: ev.message,
+          });
+        }
+      });
+    });
+    return list.sort((a, b) => b.day - a.day || a.plotIndex - b.plotIndex).slice(0, 40);
+  }, [results, preset.conditions, currentDay]);
+
   const handleReset = () => {
     setPlaying(false);
     setCurrentDay(0);
@@ -212,7 +247,7 @@ export const CourseDemoCenter: React.FC<CourseDemoCenterProps> = ({
   return (
     <>
       {/* 左侧竖排四田实时对照 HUD（位于顶栏与时间条下方，完全不遮挡中间四块农田） */}
-      <aside className="pointer-events-auto fixed left-3 top-[8.2rem] z-20 hidden xl:flex w-52 flex-col gap-1.5">
+      <aside className={`pointer-events-auto fixed left-3 top-[8.2rem] z-20 hidden xl:flex w-52 flex-col gap-1.5 rounded-2xl p-1 transition ${highlightZone === 'left-hud' ? 'guide-highlight-zone' : ''}`}>
         <div className="rounded-xl border border-slate-700/70 bg-slate-950/75 px-2.5 py-1.5 backdrop-blur-md">
           <div className="flex items-center justify-between text-[11px] font-bold text-amber-300">
             <span>{currentTermObj.name} · 第 {currentDay + 1}/{totalDays} 天</span>
@@ -276,7 +311,7 @@ export const CourseDemoCenter: React.FC<CourseDemoCenterProps> = ({
           folded
             ? 'bottom-3 w-auto max-w-[22rem]'
             : 'top-[5.2rem] bottom-3 w-[min(25.5rem,calc(100vw-1.5rem))]'
-        }`}
+        } ${highlightZone === 'right-dock' ? 'guide-highlight-zone' : ''}`}
       >
         {/* 顶栏 */}
         <div className="flex items-center justify-between gap-2 border-b border-slate-800 bg-slate-950/95 px-3 py-2 rounded-t-2xl shrink-0">
@@ -441,26 +476,45 @@ export const CourseDemoCenter: React.FC<CourseDemoCenterProps> = ({
               </div>
             )}
 
-            {/* 侧边栏双 Tab：教案与处方 / 四田折线图 */}
-            <div className="grid grid-cols-2 gap-1 rounded-xl border border-slate-800 bg-slate-900/80 p-1">
+            {/* 侧边栏三 Tab：教案与处方 / 农情事件流 / 四田折线图 */}
+            <div className="grid grid-cols-3 gap-1 rounded-xl border border-slate-800 bg-slate-900/80 p-1">
               <button
                 onClick={() => setDockTab('guide')}
-                className={`inline-flex items-center justify-center gap-1 rounded-lg py-1.5 text-xs font-semibold transition ${
+                className={`inline-flex items-center justify-center gap-1 rounded-lg py-1.5 text-[11px] font-semibold transition ${
                   dockTab === 'guide' ? 'bg-teal-500/25 text-teal-200 border border-teal-400/40' : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
                 <ClipboardList className="h-3.5 w-3.5" />
-                教案与农事处方
+                教案处方
+              </button>
+              <button
+                onClick={() => setDockTab('events')}
+                className={`inline-flex items-center justify-center gap-1 rounded-lg py-1.5 text-[11px] font-semibold transition ${
+                  dockTab === 'events' ? 'bg-amber-500/25 text-amber-200 border border-amber-400/40' : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                <Activity className="h-3.5 w-3.5" />
+                事件轴({timelineEvents.length})
               </button>
               <button
                 onClick={() => setDockTab('charts')}
-                className={`inline-flex items-center justify-center gap-1 rounded-lg py-1.5 text-xs font-semibold transition ${
+                className={`inline-flex items-center justify-center gap-1 rounded-lg py-1.5 text-[11px] font-semibold transition ${
                   dockTab === 'charts' ? 'bg-sky-500/25 text-sky-200 border border-sky-400/40' : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
                 <LineChart className="h-3.5 w-3.5" />
-                四田动态折线图
+                对比折线
               </button>
+            </div>
+
+            {/* 面向零基础大一新生的农学术语随手释义条 */}
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 rounded-lg border border-slate-800/80 bg-slate-900/50 px-2.5 py-1 text-[10px] text-slate-400">
+              <span className="text-slate-500">术语速查:</span>
+              <TermTooltip term="lai" label="LAI" className="text-sky-300" />
+              <TermTooltip term="pvt" label="PVT" className="text-emerald-300" />
+              <TermTooltip term="vernalization" label="春化" className="text-amber-300" />
+              <TermTooltip term="scab" label="赤霉病" className="text-rose-300" />
+              <TermTooltip term="yield3" label="三要素" className="text-teal-300" />
             </div>
 
             {dockTab === 'guide' ? (
@@ -540,6 +594,43 @@ export const CourseDemoCenter: React.FC<CourseDemoCenterProps> = ({
                     })}
                   </div>
                 </div>
+              </div>
+            ) : dockTab === 'events' ? (
+              <div className="space-y-1.5 rounded-xl border border-amber-500/30 bg-slate-900/80 p-2.5">
+                <div className="flex items-center justify-between text-[11px] border-b border-slate-800 pb-1.5">
+                  <span className="font-bold text-amber-200">📌 农情关键事件因果轴</span>
+                  <span className="text-[10px] text-slate-400">点击条目可跳回发生当天</span>
+                </div>
+                {timelineEvents.length === 0 ? (
+                  <p className="py-4 text-center text-[11px] text-slate-400">
+                    点击上方「开始演示」或点击任意节气，即可实时追踪各田块的春化、抽穗、渍害与病害触发事件。
+                  </p>
+                ) : (
+                  <div className="space-y-1.5 max-h-[22rem] overflow-y-auto pr-0.5">
+                    {timelineEvents.map((ev) => (
+                      <button
+                        key={ev.key}
+                        type="button"
+                        onClick={() => {
+                          setPlaying(false);
+                          setCurrentDay(ev.day);
+                        }}
+                        className="w-full rounded-lg border border-slate-800 bg-slate-950/70 hover:border-amber-400/50 p-2 text-left text-[11px] transition"
+                      >
+                        <div className="flex items-center justify-between gap-1">
+                          <span className="flex items-center gap-1.5 font-semibold text-slate-100">
+                            <span className="h-2 w-2 rounded-full shrink-0" style={{ backgroundColor: ev.color }} />
+                            {ev.plotIndex + 1}号·{ev.plotName}
+                          </span>
+                          <span className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-amber-300">
+                            第 {ev.day + 1} 天
+                          </span>
+                        </div>
+                        <div className="mt-1 text-slate-300 leading-relaxed">{ev.message}</div>
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
             ) : (
               <FourPlotCharts

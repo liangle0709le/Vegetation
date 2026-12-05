@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import type { DayRecord, TrialResult } from '../../engine/trialEngine';
 import type { FourPlotCondition } from './teachingPresets';
+import { AgroTermKey, TermTooltip } from './TermTooltip';
 
 type MetricKey = 'lai' | 'pvt' | 'cumGdd' | 'soilWaterPct' | 'health' | 'diseaseRisk' | 'estimatedYieldNow';
 
@@ -8,18 +9,19 @@ interface MetricDef {
   key: MetricKey;
   title: string;
   unit: string;
+  termKey?: AgroTermKey;
   yMax?: number;
   decimals: number;
   extract: (r: DayRecord) => number;
 }
 
 const METRICS: MetricDef[] = [
-  { key: 'lai', title: '叶面积指数 (LAI)', unit: 'm²/m²', decimals: 2, extract: (r) => r.lai },
-  { key: 'pvt', title: '生理发育进度 (PVT)', unit: '%', yMax: 100, decimals: 1, extract: (r) => r.pvt },
-  { key: 'estimatedYieldNow', title: '动态预估亩产', unit: 'kg/亩', decimals: 0, extract: (r) => r.estimatedYieldNow },
-  { key: 'soilWaterPct', title: '土壤含水量', unit: '%FC', yMax: 105, decimals: 0, extract: (r) => r.soilWaterPct },
-  { key: 'health', title: '植株健康度', unit: '分', yMax: 100, decimals: 0, extract: (r) => r.health },
-  { key: 'diseaseRisk', title: '病害流行风险', unit: '%', yMax: 100, decimals: 0, extract: (r) => r.diseaseRisk },
+  { key: 'lai', title: '叶面积指数 (LAI)', unit: 'm²/m²', termKey: 'lai', decimals: 2, extract: (r) => r.lai },
+  { key: 'pvt', title: '生理发育进度 (PVT)', unit: '%', termKey: 'pvt', yMax: 100, decimals: 1, extract: (r) => r.pvt },
+  { key: 'estimatedYieldNow', title: '动态预估亩产', unit: 'kg/亩', termKey: 'yield3', decimals: 0, extract: (r) => r.estimatedYieldNow },
+  { key: 'soilWaterPct', title: '土壤含水量', unit: '%FC', termKey: 'fc', yMax: 105, decimals: 0, extract: (r) => r.soilWaterPct },
+  { key: 'health', title: '植株健康度', unit: '分', termKey: 'health', yMax: 100, decimals: 0, extract: (r) => r.health },
+  { key: 'diseaseRisk', title: '病害流行风险', unit: '%', termKey: 'diseaseRisk', yMax: 100, decimals: 0, extract: (r) => r.diseaseRisk },
 ];
 
 interface FourPlotChartsProps {
@@ -76,8 +78,9 @@ function SingleLineChart({
   return (
     <div className="rounded-xl border border-slate-700/70 bg-slate-900/70 p-2.5">
       <div className="mb-1 flex items-center justify-between gap-2">
-        <span className="text-[11px] font-semibold text-slate-200">
+        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-200">
           {metric.title} <span className="font-normal text-slate-400">({metric.unit})</span>
+          {metric.termKey && <TermTooltip term={metric.termKey} />}
         </span>
         <div className="flex flex-wrap items-center gap-1.5 text-[10px] tabular-nums">
           {conditions.map((c, idx) => (

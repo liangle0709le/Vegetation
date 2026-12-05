@@ -18,6 +18,36 @@ body,
   width: 5px;
   height: 5px;
 }
+
+/* 高对比度教学/新手引导脉冲高亮（亮洋红-珊瑚橙霓虹，避开农田绿与深蓝 UI，视觉一眼锁定） */
+@keyframes guide-pulse-halo {
+  0%, 100% {
+    box-shadow: 0 0 0 3px rgba(255, 61, 139, 0.92), 0 0 26px rgba(255, 61, 139, 0.72), 0 0 48px rgba(255, 122, 69, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(255, 122, 69, 0.95), 0 0 38px rgba(255, 61, 139, 0.9), 0 0 64px rgba(255, 122, 69, 0.65);
+  }
+}
+
+.guide-highlight-zone {
+  outline: 3px solid #ff3d8b !important;
+  outline-offset: 2px;
+  animation: guide-pulse-halo 1.45s ease-in-out infinite;
+  position: relative;
+  z-index: 45 !important;
+}
+
+.guide-spotlight-item {
+  outline: 3px solid #ff3d8b !important;
+  outline-offset: 2px;
+  background: linear-gradient(135deg, rgba(255, 61, 139, 0.22), rgba(255, 122, 69, 0.16)) !important;
+  border-radius: 0.75rem;
+  padding: 0.5rem;
+  margin-left: -0.25rem;
+  margin-right: -0.25rem;
+  animation: guide-pulse-halo 1.45s ease-in-out infinite;
+  transition: all 0.2s ease;
+}
 ::-webkit-scrollbar-track {
   background: rgba(15, 23, 42, 0.3);
 }

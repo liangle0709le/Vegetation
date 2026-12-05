@@ -2,6 +2,7 @@ import React from 'react';
 import { Download, RotateCcw, Trophy, X } from 'lucide-react';
 import type { TrialResult } from '../../engine/trialEngine';
 import type { TeachingCropPreset } from './teachingPresets';
+import { TermTooltip } from './TermTooltip';
 
 interface TeachingSummaryModalProps {
   open: boolean;
@@ -99,9 +100,15 @@ export const TeachingSummaryModal: React.FC<TeachingSummaryModalProps> = ({
               <tr>
                 <th className="px-3 py-2.5 font-semibold">农田条件</th>
                 <th className="px-2.5 py-2.5 font-semibold">抽穗天数</th>
-                <th className="px-2.5 py-2.5 font-semibold">PVT / GDD</th>
-                <th className="px-2.5 py-2.5 font-semibold">峰值 LAI</th>
-                <th className="px-2.5 py-2.5 font-semibold">穗数 ({preset.panicleUnit})</th>
+                <th className="px-2.5 py-2.5 font-semibold">
+                  <TermTooltip term="pvt" label="PVT / GDD" />
+                </th>
+                <th className="px-2.5 py-2.5 font-semibold">
+                  <TermTooltip term="lai" label="峰值 LAI" />
+                </th>
+                <th className="px-2.5 py-2.5 font-semibold">
+                  <TermTooltip term="yield3" label={`穗数 (${preset.panicleUnit})`} />
+                </th>
                 <th className="px-2.5 py-2.5 font-semibold">粒数 ({preset.grainUnit})</th>
                 <th className="px-2.5 py-2.5 font-semibold">千粒重 (g)</th>
                 <th className="px-3 py-2.5 font-semibold">最终亩产</th>
