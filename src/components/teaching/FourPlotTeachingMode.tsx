@@ -4,6 +4,8 @@ import {
   ChevronDown,
   ChevronUp,
   ClipboardList,
+  Eye,
+  LineChart,
   Pause,
   Play,
   RotateCcw,
@@ -39,7 +41,7 @@ interface FourPlotTeachingModeProps {
 const CROP_TABS: Array<{ crop: CropType; label: string; icon: string }> = [
   { crop: 'wheat', label: '冬小麦', icon: '🌾' },
   { crop: 'rice', label: '水稻', icon: '🌱' },
-  { crop: 'rapeseed', label: '甘蓝型油菜', icon: '🌼' },
+  { crop: 'rapeseed', label: '油菜', icon: '🌼' },
   { crop: 'maize', label: '夏玉米', icon: '🌽' },
 ];
 
@@ -57,13 +59,13 @@ export const FourPlotTeachingMode: React.FC<FourPlotTeachingModeProps> = ({
   const [speed, setSpeed] = useState<(typeof SPEEDS)[number]>(1);
   const [autoPauseKeyTerm, setAutoPauseKeyTerm] = useState<boolean>(true);
   const [folded, setFolded] = useState<boolean>(false);
+  const [dockTab, setDockTab] = useState<'charts' | 'prescription'>('charts');
   const [showSummary, setShowSummary] = useState<boolean>(false);
   const [activeKeyNoteIdx, setActiveKeyNoteIdx] = useState<number | null>(null);
   const visitedKeyTermsRef = useRef<Set<number>>(new Set());
 
   const preset = TEACHING_CROP_PRESETS[crop];
 
-  // 基于 CropGrow 逐日引擎为当前作物的 4 块田生成完整全周期对照数据
   const { results, termDayMap } = useMemo(() => {
     const startDoy = SOLAR_TERMS[preset.sowTermIndex].dayOfYear;
     const weather = generateWeatherSeries(startDoy, preset.durationDays, preset.weatherControl, preset.seed);
@@ -71,7 +73,6 @@ export const FourPlotTeachingMode: React.FC<FourPlotTeachingModeProps> = ({
       simulateTrial(cond.config, weather, preset.seed + idx * 17)
     );
 
-    // 建立每个节气对应的首日索引，供时间轴高亮与点击跳转
     const map = new Map<number, number>();
     const recs = res[0]?.records ?? [];
     for (const termIdx of preset.termIndices) {
@@ -84,7 +85,6 @@ export const FourPlotTeachingMode: React.FC<FourPlotTeachingModeProps> = ({
 
   const totalDays = results[0]?.records.length ?? preset.durationDays;
 
-  // 切换作物或首次打开时重置
   useEffect(() => {
     if (!open) return;
     setCurrentDay(0);
@@ -95,14 +95,12 @@ export const FourPlotTeachingMode: React.FC<FourPlotTeachingModeProps> = ({
     setActiveKeyNoteIdx(firstKey ? firstKey.termIndex : null);
   }, [open, crop, preset]);
 
-  // 当前天对应的节气索引
   const currentRecord0 = results[0]?.records[Math.min(currentDay, totalDays - 1)];
   const currentTermObj = useMemo(() => {
     const name = currentRecord0?.solarTerm ?? SOLAR_TERMS[preset.sowTermIndex].name;
     return SOLAR_TERMS.find((t) => t.name === name) ?? SOLAR_TERMS[preset.sowTermIndex];
   }, [currentRecord0, preset.sowTermIndex]);
 
-  // 播放定时器（按倍速推进，到达关键节气自动暂停讲解，结束自动弹出总结表）
   useEffect(() => {
     if (!open || !playing) return;
     const stepMs = Math.max(45, Math.round(180 / speed));
@@ -132,7 +130,6 @@ export const FourPlotTeachingMode: React.FC<FourPlotTeachingModeProps> = ({
     return () => window.clearInterval(timer);
   }, [open, playing, speed, totalDays, results, autoPauseKeyTerm, preset.keyTerms]);
 
-  // 实时同步 4 块 3D 农田与全局二十四节气环境
   useEffect(() => {
     if (!open || results.length < 4) return;
     const dayIdx = Math.min(currentDay, totalDays - 1);
@@ -216,134 +213,161 @@ export const FourPlotTeachingMode: React.FC<FourPlotTeachingModeProps> = ({
 
   return (
     <>
-      <div
-        className={`pointer-events-auto fixed left-3 right-3 bottom-3 z-40 mx-auto max-w-6xl rounded-2xl border border-emerald-400/40 bg-slate-950/90 text-slate-100 shadow-2xl backdrop-blur-md transition-all ${
-          folded ? 'max-h-[3.5rem] overflow-hidden' : 'max-h-[74vh] overflow-y-auto'
+      {/* 左侧竖排四田实时 HUD（完全让开中间四块 3D 农田） */}
+      <aside className="pointer-events-auto fixed left-3 top-[8.2rem] z-20 hidden xl:flex w-52 flex-col gap-1.5">
+        <div className="rounded-xl border border-slate-700/70 bg-slate-950/75 px-2.5 py-1.5 backdrop-blur-md">
+          <div className="text-[11px] font-bold text-amber-300">
+            {currentTermObj.name} · 第 {currentDay + 1}/{totalDays} 天
+          </div>
+          <div className="mt-0.5 text-[10px] text-slate-300">
+            均温 {currentRecord0?.tMean ?? currentTermObj.defaultTemp}℃ · 降水 {currentRecord0?.rainMm ?? 0} mm
+          </div>
+        </div>
+        {preset.conditions.map((cond, idx) => {
+          const rec = dayRecords[idx];
+          return (
+            <div
+              key={cond.plotIndex}
+              className="rounded-xl border border-slate-700/70 bg-slate-950/72 px-2.5 py-2 backdrop-blur-md"
+            >
+              <div className="flex items-center justify-between gap-1 text-[11px]">
+                <span className="flex items-center gap-1.5 font-bold text-white truncate">
+                  <span className="h-2 w-2 rounded-full shrink-0" style={{ backgroundColor: cond.color }} />
+                  {idx + 1}号·{cond.shortName}
+                </span>
+                <span className="rounded bg-slate-800/90 px-1.5 py-0.5 text-[9px] text-slate-300 shrink-0">
+                  {rec?.stageName ?? '播种'}
+                </span>
+              </div>
+              <div className="mt-1 grid grid-cols-2 gap-x-2 gap-y-0.5 text-[10px] tabular-nums text-slate-300">
+                <span>LAI <strong className="text-sky-300">{rec?.lai.toFixed(2) ?? '0.00'}</strong></span>
+                <span>PVT <strong className="text-emerald-300">{rec?.pvt.toFixed(0) ?? '0'}%</strong></span>
+                <span>健康 <strong className={(rec?.health ?? 90) < 60 ? 'text-rose-400' : 'text-emerald-300'}>{rec?.health ?? 90}</strong></span>
+                <span>产 <strong className="text-amber-300">{rec?.estimatedYieldNow ?? 0}kg</strong></span>
+              </div>
+            </div>
+          );
+        })}
+      </aside>
+
+      {/* 右侧贴边停靠栏（中间 3D 四块农田 100% 无遮挡！） */}
+      <aside
+        className={`pointer-events-auto fixed right-3 z-30 flex flex-col rounded-2xl border border-emerald-400/40 bg-slate-950/90 text-slate-100 shadow-2xl backdrop-blur-md transition-all ${
+          folded
+            ? 'bottom-3 w-auto max-w-[22rem]'
+            : 'top-[5.2rem] bottom-3 w-[min(25.5rem,calc(100vw-1.5rem))]'
         }`}
       >
-        {/* 顶栏：标题 + 作物选择 + 播放倍速控制 */}
-        <div className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-slate-950/95 px-3.5 py-2.5">
-          <div className="flex items-center gap-2">
+        <div className="flex items-center justify-between gap-2 border-b border-slate-800 bg-slate-950/95 px-3 py-2 rounded-t-2xl shrink-0">
+          <div className="flex items-center gap-1.5 min-w-0">
             <BookOpen className="h-4 w-4 text-emerald-400 shrink-0" />
-            <span className="text-sm font-bold text-white">📚 四田平行对比·全周期教学模式</span>
-            <span className="hidden md:inline-block rounded-full bg-emerald-500/15 border border-emerald-400/30 px-2 py-0.5 text-[10px] text-emerald-300">
-              南农 CropGrow 引擎 · 实时联动 3D 四田
-            </span>
+            <span className="text-xs font-bold text-white truncate">📚 四田平行对比·全周期</span>
           </div>
-
-          {/* 4 种作物一键切换 */}
-          <div className="flex flex-wrap items-center gap-1">
-            {CROP_TABS.map((tab) => (
-              <button
-                key={tab.crop}
-                onClick={() => setCrop(tab.crop)}
-                className={`rounded-lg px-2.5 py-1 text-xs font-medium transition ${
-                  crop === tab.crop
-                    ? 'bg-emerald-500 text-slate-950 shadow'
-                    : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700'
-                }`}
-              >
-                {tab.icon} {tab.label}
-              </button>
-            ))}
-          </div>
-
-          {/* 播放控制与工具按钮 */}
-          <div className="flex flex-wrap items-center gap-1.5">
-            <button
-              onClick={() => {
-                if (currentDay >= totalDays - 1) handleReset();
-                setActiveKeyNoteIdx(null);
-                setPlaying((p) => !p);
-              }}
-              className="inline-flex items-center gap-1 rounded-lg bg-amber-400 px-2.5 py-1 text-xs font-bold text-slate-950 hover:bg-amber-300"
-            >
-              {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
-              {playing ? '暂停' : currentDay >= totalDays - 1 ? '重播' : '推演'}
-            </button>
-
-            <button
-              onClick={handleReset}
-              className="rounded-lg bg-slate-800 p-1.5 text-slate-300 hover:bg-slate-700 hover:text-white"
-              title="重置到播种节气"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-            </button>
-
-            <div className="flex items-center rounded-lg border border-slate-700 bg-slate-900 p-0.5 text-[10px]">
-              {SPEEDS.map((s) => (
-                <button
-                  key={s}
-                  onClick={() => setSpeed(s)}
-                  className={`rounded px-1.5 py-0.5 font-mono transition ${
-                    speed === s ? 'bg-sky-500 text-slate-950 font-bold' : 'text-slate-400 hover:text-white'
-                  }`}
-                >
-                  {s}x
-                </button>
-              ))}
-            </div>
-
-            <label className="hidden sm:inline-flex items-center gap-1 rounded-lg border border-slate-700/80 bg-slate-900 px-2 py-1 text-[11px] text-slate-300 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={autoPauseKeyTerm}
-                onChange={(e) => setAutoPauseKeyTerm(e.target.checked)}
-                className="accent-emerald-400"
-              />
-              关键节气暂停讲解
-            </label>
-
+          <div className="flex items-center gap-1 shrink-0">
             <button
               onClick={() => setShowSummary(true)}
-              className="inline-flex items-center gap-1 rounded-lg border border-amber-400/40 bg-amber-500/15 px-2.5 py-1 text-xs font-medium text-amber-200 hover:bg-amber-500/25"
+              className="inline-flex items-center gap-1 rounded-lg border border-amber-400/40 bg-amber-500/15 px-2 py-1 text-[11px] font-medium text-amber-200 hover:bg-amber-500/25"
             >
-              <Table2 className="h-3.5 w-3.5" />
+              <Table2 className="h-3 w-3" />
               总结表
             </button>
-
-            <button
-              onClick={onOpenAcademicModal}
-              className="hidden lg:inline-flex items-center gap-1 rounded-lg border border-violet-400/40 bg-violet-500/15 px-2 py-1 text-xs text-violet-200 hover:bg-violet-500/25"
-            >
-              🎓 公式与文献
-            </button>
-
             <button
               onClick={() => setFolded((f) => !f)}
-              className="rounded-lg bg-slate-800 p-1.5 text-slate-300 hover:bg-slate-700 hover:text-white"
-              title={folded ? '展开教学面板' : '折叠欣赏3D农田'}
+              className="inline-flex items-center gap-1 rounded-lg border border-emerald-400/40 bg-emerald-500/15 px-2 py-1 text-[11px] font-semibold text-emerald-200 hover:bg-emerald-500/25"
             >
-              {folded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+              <Eye className="h-3 w-3" />
+              {folded ? '展开' : '净视'}
+              {folded ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
             </button>
-
             <button
               onClick={handleClose}
-              className="rounded-lg bg-slate-800 p-1.5 text-slate-400 hover:bg-rose-500/30 hover:text-rose-200"
-              title="退出教学模式"
+              className="rounded-lg bg-slate-800 p-1 text-slate-400 hover:bg-rose-500/30 hover:text-rose-200"
+              title="返回课程演示中心"
             >
-              <X className="h-4 w-4" />
+              <X className="h-3.5 w-3.5" />
             </button>
           </div>
         </div>
 
         {!folded && (
-          <div className="space-y-3 p-3.5">
-            {/* 二十四节气全周期时间轴 */}
-            <div className="rounded-xl border border-slate-800 bg-slate-900/75 p-2.5">
-              <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-                <div className="flex items-center gap-2">
-                  <span className="font-semibold text-amber-300">
-                    当前节气：{currentTermObj.name}
-                  </span>
-                  <span className="text-slate-400">
-                    第 {currentDay + 1} / {totalDays} 天 · 日均温 {currentRecord0?.tMean ?? currentTermObj.defaultTemp}℃ · 降水 {currentRecord0?.rainMm ?? 0} mm
-                  </span>
-                </div>
-                <span className="text-[11px] text-slate-400">{preset.subtitle}</span>
-              </div>
+          <div className="flex-1 min-h-0 overflow-y-auto p-3 space-y-2.5">
+            {/* 4 种作物切换 */}
+            <div className="grid grid-cols-4 gap-1">
+              {CROP_TABS.map((tab) => (
+                <button
+                  key={tab.crop}
+                  onClick={() => setCrop(tab.crop)}
+                  className={`rounded-lg py-1.5 text-[11px] font-semibold transition ${
+                    crop === tab.crop
+                      ? 'bg-emerald-500 text-slate-950 shadow'
+                      : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700'
+                  }`}
+                >
+                  {tab.icon} {tab.label}
+                </button>
+              ))}
+            </div>
 
-              <div className="flex items-center gap-1 overflow-x-auto pb-1">
+            {/* 播放控制 */}
+            <div className="flex flex-wrap items-center justify-between gap-1.5 rounded-xl border border-slate-800 bg-slate-900/75 p-2">
+              <div className="flex items-center gap-1.5">
+                <button
+                  onClick={() => {
+                    if (currentDay >= totalDays - 1) handleReset();
+                    setActiveKeyNoteIdx(null);
+                    setPlaying((p) => !p);
+                  }}
+                  className="inline-flex items-center gap-1 rounded-lg bg-amber-400 px-2.5 py-1 text-xs font-bold text-slate-950 hover:bg-amber-300"
+                >
+                  {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+                  {playing ? '暂停' : currentDay >= totalDays - 1 ? '重播' : '推演'}
+                </button>
+                <button
+                  onClick={handleReset}
+                  className="rounded-lg bg-slate-800 p-1.5 text-slate-300 hover:bg-slate-700 hover:text-white"
+                  title="重置到播种节气"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                </button>
+                <div className="flex items-center rounded-lg border border-slate-700 bg-slate-950 p-0.5 text-[10px]">
+                  {SPEEDS.map((s) => (
+                    <button
+                      key={s}
+                      onClick={() => setSpeed(s)}
+                      className={`rounded px-1.5 py-0.5 font-mono transition ${
+                        speed === s ? 'bg-sky-500 text-slate-950 font-bold' : 'text-slate-400 hover:text-white'
+                      }`}
+                    >
+                      {s}x
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <label className="inline-flex items-center gap-1 text-[10px] text-slate-300 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={autoPauseKeyTerm}
+                  onChange={(e) => setAutoPauseKeyTerm(e.target.checked)}
+                  className="accent-emerald-400"
+                />
+                关键节气停顿
+              </label>
+            </div>
+
+            {/* 二十四节气时间轴 */}
+            <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-2">
+              <div className="mb-1.5 flex items-center justify-between text-[11px]">
+                <span className="font-semibold text-amber-300">
+                  {currentTermObj.name} · 第 {currentDay + 1}/{totalDays} 天
+                </span>
+                <button
+                  onClick={onOpenAcademicModal}
+                  className="text-[10px] text-violet-300 hover:text-violet-200 underline underline-offset-2"
+                >
+                  🎓 公式与文献
+                </button>
+              </div>
+              <div className="flex flex-wrap gap-1">
                 {preset.termIndices.map((tIdx) => {
                   const t = SOLAR_TERMS[tIdx];
                   const isCurrent = tIdx === currentTermObj.index;
@@ -354,21 +378,16 @@ export const FourPlotTeachingMode: React.FC<FourPlotTeachingModeProps> = ({
                     <button
                       key={tIdx}
                       onClick={() => handleJumpToTerm(tIdx)}
-                      className={`relative shrink-0 rounded-lg border px-2 py-1 text-[11px] font-medium transition ${
+                      className={`rounded-md border px-1.5 py-0.5 text-[10px] font-medium transition ${
                         isCurrent
-                          ? 'border-amber-400 bg-amber-400/25 text-amber-200 shadow'
+                          ? 'border-amber-400 bg-amber-400/25 text-amber-200'
                           : isPassed
-                          ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-200 hover:bg-emerald-500/20'
+                          ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-200'
                           : 'border-slate-700/70 bg-slate-800/60 text-slate-400 hover:text-slate-200'
                       }`}
                     >
                       {t.name}
-                      {isKey && (
-                        <span
-                          className="ml-1 inline-block h-1.5 w-1.5 rounded-full bg-amber-400 align-middle"
-                          title="关键农事节气（自动暂停讲解）"
-                        />
-                      )}
+                      {isKey && <span className="ml-0.5 inline-block h-1.5 w-1.5 rounded-full bg-amber-400 align-middle" />}
                     </button>
                   );
                 })}
@@ -377,108 +396,103 @@ export const FourPlotTeachingMode: React.FC<FourPlotTeachingModeProps> = ({
 
             {/* 关键节气暂停讲解卡 */}
             {activeKeyNote && (
-              <div className="rounded-xl border border-amber-400/50 bg-gradient-to-r from-amber-500/15 via-slate-900/90 to-emerald-500/10 p-3 shadow-lg">
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div className="space-y-1 max-w-4xl">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Sparkles className="h-4 w-4 text-amber-300 shrink-0" />
-                      <span className="text-sm font-bold text-amber-200">{activeKeyNote.title}</span>
-                      <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] text-amber-200">
-                        「{activeKeyNote.proverb}」
-                      </span>
-                    </div>
-                    <p className="text-xs leading-relaxed text-slate-200">
-                      <strong className="text-emerald-300">物候机理：</strong>
-                      {activeKeyNote.mechanism}
-                    </p>
-                    <p className="text-xs leading-relaxed text-sky-200">
-                      <strong className="text-sky-300">四田对比看点：</strong>
-                      {activeKeyNote.compareTip}
-                    </p>
+              <div className="rounded-xl border border-amber-400/50 bg-gradient-to-br from-amber-500/15 via-slate-900/90 to-emerald-500/10 p-2.5 space-y-1.5">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-center gap-1.5">
+                    <Sparkles className="h-3.5 w-3.5 text-amber-300 shrink-0" />
+                    <span className="text-xs font-bold text-amber-200">{activeKeyNote.title}</span>
                   </div>
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <button
-                      onClick={() => {
-                        setActiveKeyNoteIdx(null);
-                        if (currentDay < totalDays - 1) setPlaying(true);
-                      }}
-                      className="inline-flex items-center gap-1 rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-bold text-slate-950 hover:bg-emerald-400"
-                    >
-                      <Play className="h-3.5 w-3.5" />
-                      继续推演
-                    </button>
-                    <button
-                      onClick={() => setActiveKeyNoteIdx(null)}
-                      className="rounded-lg bg-slate-800 px-2 py-1.5 text-xs text-slate-300 hover:bg-slate-700"
-                    >
-                      收起
-                    </button>
-                  </div>
+                  <button
+                    onClick={() => {
+                      setActiveKeyNoteIdx(null);
+                      if (currentDay < totalDays - 1) setPlaying(true);
+                    }}
+                    className="shrink-0 rounded-md bg-emerald-500 px-2 py-0.5 text-[10px] font-bold text-slate-950 hover:bg-emerald-400"
+                  >
+                    继续
+                  </button>
                 </div>
+                <p className="text-[11px] text-slate-200 leading-relaxed">
+                  <strong className="text-emerald-300">机理：</strong>{activeKeyNote.mechanism}
+                </p>
+                <p className="text-[11px] text-sky-200 leading-relaxed">
+                  <strong className="text-sky-300">看点：</strong>{activeKeyNote.compareTip}
+                </p>
               </div>
             )}
 
-            {/* 主体两栏：左/上为四田动态对比折线图，右/下为实时农事指导处方笺 */}
-            <div className="grid grid-cols-1 gap-3 xl:grid-cols-12">
-              <div className="xl:col-span-8">
-                <FourPlotCharts
-                  results={results}
-                  conditions={preset.conditions}
-                  currentDay={currentDay}
-                  totalDays={totalDays}
-                />
-              </div>
+            {/* 侧边栏双 Tab：折线图 / 农事处方笺 */}
+            <div className="grid grid-cols-2 gap-1 rounded-xl border border-slate-800 bg-slate-900/80 p-1">
+              <button
+                onClick={() => setDockTab('charts')}
+                className={`inline-flex items-center justify-center gap-1 rounded-lg py-1.5 text-xs font-semibold transition ${
+                  dockTab === 'charts' ? 'bg-sky-500/25 text-sky-200 border border-sky-400/40' : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                <LineChart className="h-3.5 w-3.5" />
+                四田动态折线图
+              </button>
+              <button
+                onClick={() => setDockTab('prescription')}
+                className={`inline-flex items-center justify-center gap-1 rounded-lg py-1.5 text-xs font-semibold transition ${
+                  dockTab === 'prescription' ? 'bg-teal-500/25 text-teal-200 border border-teal-400/40' : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                <ClipboardList className="h-3.5 w-3.5" />
+                实时农事处方笺
+              </button>
+            </div>
 
-              {/* 实时农事指导处方笺 */}
-              <div className="xl:col-span-4 rounded-xl border border-teal-500/35 bg-slate-900/80 p-3 flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between gap-2 border-b border-slate-700/70 pb-2">
-                    <div className="flex items-center gap-1.5">
-                      <ClipboardList className="h-4 w-4 text-teal-400" />
-                      <h3 className="text-xs font-bold text-teal-200">📋 实时农事指导处方笺</h3>
-                    </div>
-                    <span className="rounded bg-teal-500/15 px-1.5 py-0.5 text-[10px] text-teal-300">
-                      {prescription.solarTermName}
-                    </span>
-                  </div>
-                  <div className="mt-2 rounded-lg bg-slate-800/70 px-2.5 py-1.5 text-[11px] font-medium text-amber-200">
-                    {prescription.headline}
-                  </div>
-                  <p className="mt-1.5 text-[11px] leading-relaxed text-slate-400">
-                    {prescription.agronomyTip}
-                  </p>
-
-                  <div className="mt-2.5 space-y-1.5">
-                    {prescription.items.map((item) => {
-                      const badgeCls =
-                        item.level === 'danger'
-                          ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
-                          : item.level === 'warn'
-                          ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
-                          : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
-                      return (
-                        <div key={item.plotIndex} className="rounded-lg border border-slate-700/60 bg-slate-950/60 p-2 text-[11px]">
-                          <div className="flex items-center justify-between gap-1">
-                            <span className="flex items-center gap-1.5 font-semibold text-slate-100">
-                              <span className="h-2 w-2 rounded-full" style={{ backgroundColor: item.color }} />
-                              {item.plotIndex + 1}号·{item.plotName}
-                            </span>
-                            <span className={`rounded border px-1.5 py-0.5 text-[10px] font-medium ${badgeCls}`}>
-                              {item.levelLabel}
-                            </span>
-                          </div>
-                          <div className="mt-1 text-slate-400">{item.diagnosis}</div>
-                          <div className="mt-0.5 text-teal-200">💊 处方：{item.action}</div>
+            {dockTab === 'charts' ? (
+              <FourPlotCharts
+                results={results}
+                conditions={preset.conditions}
+                currentDay={currentDay}
+                totalDays={totalDays}
+                compact
+              />
+            ) : (
+              <div className="rounded-xl border border-teal-500/35 bg-slate-900/80 p-2.5">
+                <div className="flex items-center justify-between gap-2 border-b border-slate-700/70 pb-1.5">
+                  <span className="text-xs font-bold text-teal-200">📋 实时农事指导处方笺</span>
+                  <span className="rounded bg-teal-500/15 px-1.5 py-0.5 text-[10px] text-teal-300">
+                    {prescription.solarTermName}
+                  </span>
+                </div>
+                <div className="mt-1.5 rounded-lg bg-slate-800/70 px-2 py-1 text-[11px] font-medium text-amber-200">
+                  {prescription.headline}
+                </div>
+                <p className="mt-1 text-[11px] text-slate-400 leading-relaxed">{prescription.agronomyTip}</p>
+                <div className="mt-2 space-y-1.5">
+                  {prescription.items.map((item) => {
+                    const badgeCls =
+                      item.level === 'danger'
+                        ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
+                        : item.level === 'warn'
+                        ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+                        : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
+                    return (
+                      <div key={item.plotIndex} className="rounded-lg border border-slate-700/60 bg-slate-950/60 p-2 text-[11px]">
+                        <div className="flex items-center justify-between gap-1">
+                          <span className="flex items-center gap-1.5 font-semibold text-slate-100">
+                            <span className="h-2 w-2 rounded-full" style={{ backgroundColor: item.color }} />
+                            {item.plotIndex + 1}号·{item.plotName}
+                          </span>
+                          <span className={`rounded border px-1.5 py-0.2 text-[10px] font-medium ${badgeCls}`}>
+                            {item.levelLabel}
+                          </span>
                         </div>
-                      );
-                    })}
-                  </div>
+                        <div className="mt-0.5 text-slate-400">{item.diagnosis}</div>
+                        <div className="mt-0.5 text-teal-200">💊 处方：{item.action}</div>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
-            </div>
+            )}
           </div>
         )}
-      </div>
+      </aside>
 
       <TeachingSummaryModal
         open={showSummary}

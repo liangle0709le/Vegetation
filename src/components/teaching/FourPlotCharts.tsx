@@ -27,6 +27,7 @@ interface FourPlotChartsProps {
   conditions: FourPlotCondition[];
   currentDay: number;
   totalDays: number;
+  compact?: boolean;
 }
 
 function SingleLineChart({
@@ -154,7 +155,7 @@ function SingleLineChart({
   );
 }
 
-export const FourPlotCharts: React.FC<FourPlotChartsProps> = ({ results, conditions, currentDay, totalDays }) => {
+export const FourPlotCharts: React.FC<FourPlotChartsProps> = ({ results, conditions, currentDay, totalDays, compact = false }) => {
   const [focusKey, setFocusKey] = useState<'grid' | MetricKey>('grid');
 
   const focusedMetric = focusKey === 'grid' ? null : METRICS.find((m) => m.key === focusKey) ?? null;
@@ -206,7 +207,7 @@ export const FourPlotCharts: React.FC<FourPlotChartsProps> = ({ results, conditi
           tall
         />
       ) : (
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        <div className={compact ? 'grid grid-cols-1 gap-2' : 'grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3'}>
           {METRICS.map((m) => (
             <SingleLineChart
               key={m.key}

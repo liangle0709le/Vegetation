@@ -180,15 +180,20 @@ export function ExperimentLab({ open, folded, onFoldChange, onClose, onSyncPlots
 
   return (
     <>
-    {folded && <section className="lab-resume" aria-label="已收起的实验任务">
-      <div><strong>{template?.title ?? '探究实验室'}</strong>
-        <small>{step === 'run' ? `第 ${playDay + 1} / ${duration} 天` : stepNames[step]}</small></div>
-      {step === 'run' && !finished && <button type="button" onClick={() => setPlaying(p => !p)}>{playing ? '暂停' : '播放'}</button>}
+    {folded && <section className="fixed right-3 bottom-3 z-[85] flex items-center gap-2.5 rounded-2xl border border-emerald-400/50 bg-slate-900/95 px-3.5 py-2 text-xs text-slate-100 shadow-2xl backdrop-blur-md" aria-label="已收起的实验任务">
+      <div><strong className="text-emerald-300">{template?.title ?? '探究实验室'}</strong>
+        <small className="ml-2 text-slate-400">{step === 'run' ? `第 ${playDay + 1} / ${duration} 天` : stepNames[step]}</small></div>
+      {step === 'run' && !finished && <button type="button" className="rounded-lg bg-amber-400 px-2 py-1 font-bold text-slate-950" onClick={() => setPlaying(p => !p)}>{playing ? '暂停' : '播放'}</button>}
       <button ref={restoreButton} type="button" aria-controls="experiment-panel" aria-expanded={false}
-        onClick={() => changeFold(false)}>展开任务</button>
+        className="rounded-lg bg-emerald-500/20 border border-emerald-400/50 px-2.5 py-1 font-semibold text-emerald-200 hover:bg-emerald-500/35"
+        onClick={() => changeFold(false)}>展开实验栏</button>
     </section>}
     <section id="experiment-panel" aria-label="探究实验室" data-folded={folded}
-      className="lab-sheet fixed inset-0 z-[80] bg-slate-950 backdrop-blur flex flex-col">
+      className={`lab-sheet fixed z-[80] bg-slate-950/92 backdrop-blur-md flex flex-col transition-all ${
+        folded ? 'hidden' : step === 'run'
+          ? 'inset-y-0 right-0 w-full lg:w-[min(31rem,40vw)] lg:border-l lg:border-slate-700/80 shadow-2xl'
+          : 'inset-0'
+      }`}>
       {/* 顶栏 */}
       <div className="lab-header flex items-center justify-between px-5 py-3 border-b border-slate-700/60 bg-slate-900/80">
         <div className="flex items-center gap-3">
@@ -205,8 +210,8 @@ export function ExperimentLab({ open, folded, onFoldChange, onClose, onSyncPlots
               {i + 1}.{stepNames[s]}
             </div>
           ))}
-          <button ref={foldButton} type="button" className="mobile-fold" aria-expanded={true}
-            aria-controls="experiment-panel" onClick={() => changeFold(true)}>收起看田</button>
+          <button ref={foldButton} type="button" className="text-xs bg-teal-500/20 hover:bg-teal-500/35 text-teal-200 px-2.5 py-1.5 rounded-lg border border-teal-400/40 font-medium" aria-expanded={true}
+            aria-controls="experiment-panel" onClick={() => changeFold(true)}>👁️ 收起看田</button>
           <button onClick={onOpenReferences} className="text-xs bg-slate-800 hover:bg-slate-700 text-amber-300 px-3 py-1.5 rounded-lg border border-slate-600/60">
             📚 参考文献
           </button>
