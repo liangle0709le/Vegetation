@@ -11,6 +11,7 @@ import { WeatherParticles } from './WeatherParticles';
 import { CameraRig } from './CameraRig';
 import { InsectWorld } from './InsectWorld';
 import { OrchardBand } from './OrchardBand';
+import { FarmlandLandscape } from './FarmlandLandscape';
 import { CameraPreset, PlotId, SimulationState, WeatherType } from '../types/simulation';
 
 interface WindTickerProps {
@@ -101,6 +102,7 @@ export const FarmlandCanvas: React.FC<FarmlandCanvasProps> = ({
 
         <InsectWorld timeOfDay={state.timeOfDay} dayOfYear={state.dayOfYear} weather={state.weather} plots={state.plots} />
         <OrchardBand />
+        <FarmlandLandscape dayOfYear={state.dayOfYear} />
       </Suspense>
     </Canvas>
   );
