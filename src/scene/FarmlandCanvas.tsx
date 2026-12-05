@@ -30,7 +30,7 @@ const WindShaderClock: React.FC<WindTickerProps> = ({ weather }) => {
 };
 
 const LoadingOverlay: React.FC = () => (
-  <Html center>
+  <Html center zIndexRange={[5, 0]}>
     <div className="px-6 py-4 rounded-2xl bg-slate-900/90 border border-emerald-500/40 text-emerald-200 shadow-2xl backdrop-blur-md flex flex-col items-center gap-2 min-w-[240px]">
       <div className="w-7 h-7 border-2 border-emerald-400 border-t-transparent rounded-full animate-spin" />
       <div className="text-sm font-medium">正在加载 3D 数字农田与乡村沙盘...</div>

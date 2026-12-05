@@ -199,7 +199,7 @@ export const WorldEnvironment: React.FC<Props> = ({
       >
         <primitive object={wsClone} />
         {hoveredItem === 'ws' && (
-          <Html position={[0, 1.9, 0]} center distanceFactor={18}>
+          <Html position={[0, 1.9, 0]} center zIndexRange={[5, 0]}>
             <div className="px-2.5 py-1 rounded-full bg-slate-900/90 border border-sky-400/60 text-xs text-sky-200 whitespace-nowrap shadow-lg pointer-events-none">
               农田自动气象站 · 点击调节全局节气气象
             </div>
@@ -229,13 +229,13 @@ export const WorldEnvironment: React.FC<Props> = ({
           >
             <primitive object={signClones[idx]} />
             {(hoveredItem === `sign_${spec.plotId}` || isSelected) && (
-              <Html position={[0, 1.32, 0]} center distanceFactor={22}>
+              <Html position={[0, 1.32, 0]} center zIndexRange={[5, 0]}>
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
                     onSelectPlot(spec.plotId, true);
                   }}
-                  className={`px-2.5 py-1 rounded-lg text-[11px] font-medium whitespace-nowrap shadow-md transition border ${
+                  className={`px-2 py-0.5 rounded-lg text-[11px] font-medium whitespace-nowrap shadow-md transition border ${
                     plot.healthScore < 45 || plot.terrainMismatchWarning
                       ? 'bg-amber-950/90 border-amber-400 text-amber-200'
                       : isSelected

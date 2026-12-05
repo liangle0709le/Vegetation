@@ -465,8 +465,8 @@ export const App: React.FC = () => {
       data-teaching-mode={appMode === 'teaching'}
       data-console-folded={consoleFolded}
     >
-      {/* Fullscreen Web 3D Canvas */}
-      <div className="absolute inset-0">
+      {/* Fullscreen Web 3D Canvas (isolated at z-0 so 3D Html labels never overlap UI panels/modals) */}
+      <div className="absolute inset-0 z-0 isolate">
         <FarmlandCanvas
           state={simState}
           activePlotId={activePlotId}
