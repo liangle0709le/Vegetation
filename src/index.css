@@ -33,7 +33,6 @@ body,
   outline: 3px solid #ff3d8b !important;
   outline-offset: 2px;
   animation: guide-pulse-halo 1.45s ease-in-out infinite;
-  position: relative;
   z-index: 45 !important;
 }
 

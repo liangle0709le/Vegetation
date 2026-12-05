@@ -6,6 +6,7 @@ import {
   ChevronUp,
   ClipboardList,
   Eye,
+  FlaskConical,
   LineChart,
   Pause,
   Play,
@@ -13,9 +14,10 @@ import {
   RotateCcw,
   Sparkles,
   Table2,
+  Wand2,
 } from 'lucide-react';
 import { SOLAR_TERMS } from '../../engine/phenologyEngine';
-import { generateWeatherSeries, simulateTrial } from '../../engine/trialEngine';
+import { generateWeatherSeries, simulateTrial, TrialConfig, TrialTerrain } from '../../engine/trialEngine';
 import type { CameraPreset, WeatherType } from '../../types/simulation';
 import type { PlotSync } from '../lab/ExperimentLab';
 import { FourPlotCharts } from './FourPlotCharts';
@@ -53,9 +55,11 @@ export const CourseDemoCenter: React.FC<CourseDemoCenterProps> = ({
   const [speed, setSpeed] = useState<(typeof SPEEDS)[number]>(1);
   const [autoPauseKeyTerm, setAutoPauseKeyTerm] = useState<boolean>(true);
   const [folded, setFolded] = useState<boolean>(false);
-  const [dockTab, setDockTab] = useState<'guide' | 'events' | 'charts'>('guide');
+  const [dockTab, setDockTab] = useState<'guide' | 'whatif' | 'events' | 'charts'>('guide');
   const [showSummary, setShowSummary] = useState<boolean>(false);
   const [activeKeyNoteIdx, setActiveKeyNoteIdx] = useState<number | null>(null);
+  const [selectedEditPlot, setSelectedEditPlot] = useState<number>(2);
+  const [plotOverrides, setPlotOverrides] = useState<Record<number, Partial<Pick<TrialConfig, 'terrain' | 'fertilizer' | 'irrigated'>>>>({});
   const visitedKeyTermsRef = useRef<Set<number>>(new Set());
 
   const demo = useMemo(
@@ -64,10 +68,36 @@ export const CourseDemoCenter: React.FC<CourseDemoCenterProps> = ({
   );
   const preset = demo.teachingPreset;
 
-  const { results, termDayMap } = useMemo(() => {
+  // 原始预设基线结果（用于计算 What-If 处方干预前后的精准增减产对比）
+  const baselineResults = useMemo(() => {
     const startDoy = SOLAR_TERMS[preset.sowTermIndex].dayOfYear;
     const baseWeather = generateWeatherSeries(startDoy, preset.durationDays, preset.weatherControl, preset.seed);
-    const res = preset.conditions.map((cond, idx) => {
+    return preset.conditions.map((cond, idx) => {
+      const plotWeather = cond.config.weatherOverride
+        ? generateWeatherSeries(
+            startDoy,
+            preset.durationDays,
+            { ...preset.weatherControl, ...cond.config.weatherOverride },
+            preset.seed
+          )
+        : baseWeather;
+      return simulateTrial(cond.config, plotWeather, preset.seed + idx * 17);
+    });
+  }, [preset]);
+
+  // 结合学生/老师在「处方干预」中的自定义参数实时重算 4 块田
+  const { results, termDayMap, effectiveConditions } = useMemo(() => {
+    const startDoy = SOLAR_TERMS[preset.sowTermIndex].dayOfYear;
+    const baseWeather = generateWeatherSeries(startDoy, preset.durationDays, preset.weatherControl, preset.seed);
+    const effConds = preset.conditions.map((cond, idx) => {
+      const ov = plotOverrides[idx];
+      if (!ov) return cond;
+      return {
+        ...cond,
+        config: { ...cond.config, ...ov },
+      };
+    });
+    const res = effConds.map((cond, idx) => {
       const plotWeather = cond.config.weatherOverride
         ? generateWeatherSeries(
             startDoy,
@@ -86,8 +116,8 @@ export const CourseDemoCenter: React.FC<CourseDemoCenterProps> = ({
       const found = recs.findIndex((r) => r.solarTerm === termName);
       map.set(termIdx, found >= 0 ? found : 0);
     }
-    return { results: res, termDayMap: map };
-  }, [preset]);
+    return { results: res, termDayMap: map, effectiveConditions: effConds };
+  }, [preset, plotOverrides]);
 
   const totalDays = results[0]?.records.length ?? preset.durationDays;
 
@@ -96,6 +126,8 @@ export const CourseDemoCenter: React.FC<CourseDemoCenterProps> = ({
     setCurrentDay(0);
     setPlaying(false);
     setShowSummary(false);
+    setPlotOverrides({});
+    setSelectedEditPlot(collegeId === 'agronomy' ? 2 : collegeId === 'plant-protection' ? 1 : 3);
     visitedKeyTermsRef.current = new Set([preset.sowTermIndex]);
     const firstKey = preset.keyTerms.find((k) => k.termIndex === preset.sowTermIndex);
     setActiveKeyNoteIdx(firstKey ? firstKey.termIndex : null);
@@ -143,7 +175,7 @@ export const CourseDemoCenter: React.FC<CourseDemoCenterProps> = ({
     const dayIdx = Math.min(currentDay, totalDays - 1);
     const syncPlots: PlotSync[] = results.map((res, idx) => {
       const rec = res.records[dayIdx] ?? res.records[res.records.length - 1];
-      const cond = preset.conditions[idx];
+      const cond = effectiveConditions[idx];
       return {
         plotIndex: idx,
         cropType: cond.config.crop,
@@ -178,7 +210,7 @@ export const CourseDemoCenter: React.FC<CourseDemoCenterProps> = ({
       sunlight: currentTermObj.defaultSunlight,
       weather: weatherType,
     });
-  }, [open, currentDay, totalDays, results, preset.conditions, currentRecord0, currentTermObj, onSyncPlots]);
+  }, [open, currentDay, totalDays, results, effectiveConditions, currentRecord0, currentTermObj, onSyncPlots]);
 
   const dayRecords = useMemo(
     () => results.map((res) => res.records[Math.min(currentDay, res.records.length - 1)]),
@@ -247,7 +279,7 @@ export const CourseDemoCenter: React.FC<CourseDemoCenterProps> = ({
   return (
     <>
       {/* 左侧竖排四田实时对照 HUD（位于顶栏与时间条下方，完全不遮挡中间四块农田） */}
-      <aside className={`pointer-events-auto fixed left-3 top-[8.2rem] z-20 hidden xl:flex w-52 flex-col gap-1.5 rounded-2xl p-1 transition ${highlightZone === 'left-hud' ? 'guide-highlight-zone' : ''}`}>
+      <aside className={`pointer-events-auto fixed left-3 top-[8.2rem] z-20 hidden md:flex w-48 lg:w-52 flex-col gap-1.5 rounded-2xl p-1 transition ${highlightZone === 'left-hud' ? 'guide-highlight-zone' : ''}`}>
         <div className="rounded-xl border border-slate-700/70 bg-slate-950/75 px-2.5 py-1.5 backdrop-blur-md">
           <div className="flex items-center justify-between text-[11px] font-bold text-amber-300">
             <span>{currentTermObj.name} · 第 {currentDay + 1}/{totalDays} 天</span>
@@ -476,34 +508,43 @@ export const CourseDemoCenter: React.FC<CourseDemoCenterProps> = ({
               </div>
             )}
 
-            {/* 侧边栏三 Tab：教案与处方 / 农情事件流 / 四田折线图 */}
-            <div className="grid grid-cols-3 gap-1 rounded-xl border border-slate-800 bg-slate-900/80 p-1">
+            {/* 侧边栏四 Tab：教案处方 / 处方干预 / 事件轴 / 对比折线 */}
+            <div className="grid grid-cols-4 gap-1 rounded-xl border border-slate-800 bg-slate-900/80 p-1">
               <button
                 onClick={() => setDockTab('guide')}
-                className={`inline-flex items-center justify-center gap-1 rounded-lg py-1.5 text-[11px] font-semibold transition ${
+                className={`inline-flex items-center justify-center gap-0.5 rounded-lg py-1.5 text-[10px] font-semibold transition ${
                   dockTab === 'guide' ? 'bg-teal-500/25 text-teal-200 border border-teal-400/40' : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
-                <ClipboardList className="h-3.5 w-3.5" />
+                <ClipboardList className="h-3 w-3 shrink-0" />
                 教案处方
               </button>
               <button
+                onClick={() => setDockTab('whatif')}
+                className={`inline-flex items-center justify-center gap-0.5 rounded-lg py-1.5 text-[10px] font-semibold transition ${
+                  dockTab === 'whatif' ? 'bg-pink-500/25 text-pink-200 border border-pink-400/50' : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                <FlaskConical className="h-3 w-3 shrink-0" />
+                处方干预{Object.keys(plotOverrides).length > 0 ? '●' : ''}
+              </button>
+              <button
                 onClick={() => setDockTab('events')}
-                className={`inline-flex items-center justify-center gap-1 rounded-lg py-1.5 text-[11px] font-semibold transition ${
+                className={`inline-flex items-center justify-center gap-0.5 rounded-lg py-1.5 text-[10px] font-semibold transition ${
                   dockTab === 'events' ? 'bg-amber-500/25 text-amber-200 border border-amber-400/40' : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
-                <Activity className="h-3.5 w-3.5" />
-                事件轴({timelineEvents.length})
+                <Activity className="h-3 w-3 shrink-0" />
+                事件({timelineEvents.length})
               </button>
               <button
                 onClick={() => setDockTab('charts')}
-                className={`inline-flex items-center justify-center gap-1 rounded-lg py-1.5 text-[11px] font-semibold transition ${
+                className={`inline-flex items-center justify-center gap-0.5 rounded-lg py-1.5 text-[10px] font-semibold transition ${
                   dockTab === 'charts' ? 'bg-sky-500/25 text-sky-200 border border-sky-400/40' : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
-                <LineChart className="h-3.5 w-3.5" />
-                对比折线
+                <LineChart className="h-3 w-3 shrink-0" />
+                折线图
               </button>
             </div>
 
@@ -595,6 +636,183 @@ export const CourseDemoCenter: React.FC<CourseDemoCenterProps> = ({
                   </div>
                 </div>
               </div>
+            ) : dockTab === 'whatif' ? (
+              (() => {
+                const idx = selectedEditPlot;
+                const eff = effectiveConditions[idx];
+                const baseRes = baselineResults[idx];
+                const nowRes = results[idx];
+                const yieldDiff = nowRes.estimatedYield - baseRes.estimatedYield;
+                const healthDiff = nowRes.finalHealth - baseRes.finalHealth;
+                const hasOverride = Boolean(plotOverrides[idx]);
+                const updatePlotOverride = (patch: Partial<Pick<TrialConfig, 'terrain' | 'fertilizer' | 'irrigated'>>) => {
+                  setPlotOverrides((prev) => ({
+                    ...prev,
+                    [idx]: { ...(prev[idx] ?? {}), ...patch },
+                  }));
+                };
+                return (
+                  <div className="space-y-2.5 rounded-xl border border-pink-500/35 bg-slate-900/85 p-2.5">
+                    <div className="flex items-center justify-between gap-2 border-b border-slate-800 pb-1.5">
+                      <span className="text-xs font-bold text-pink-200 flex items-center gap-1">
+                        <FlaskConical className="h-3.5 w-3.5 text-pink-400" />
+                        课堂假设干预（What-If 试错）
+                      </span>
+                      {Object.keys(plotOverrides).length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => setPlotOverrides({})}
+                          className="rounded bg-slate-800 px-2 py-0.5 text-[10px] text-slate-300 hover:bg-slate-700"
+                        >
+                          全部还原
+                        </button>
+                      )}
+                    </div>
+                    <p className="text-[11px] text-slate-400 leading-relaxed">
+                      选定任意一块受灾/对照田，尝试修改它的板块、施肥或灌溉，3D 农田与全周期曲线将实时重算，直观验证农艺处方能救回多少产量！
+                    </p>
+
+                    {/* 选择要干预的田块 */}
+                    <div className="grid grid-cols-2 gap-1">
+                      {preset.conditions.map((c, i) => (
+                        <button
+                          key={c.plotIndex}
+                          type="button"
+                          onClick={() => {
+                            setSelectedEditPlot(i);
+                            onCameraChange(`plot_${i}` as CameraPreset);
+                          }}
+                          className={`rounded-lg border px-2 py-1.5 text-left text-[11px] font-medium transition ${
+                            selectedEditPlot === i
+                              ? 'border-pink-400 bg-pink-500/20 text-white'
+                              : 'border-slate-700/70 bg-slate-950/60 text-slate-300 hover:border-slate-500'
+                          }`}
+                        >
+                          <span className="inline-block h-2 w-2 rounded-full mr-1" style={{ backgroundColor: c.color }} />
+                          {i + 1}号·{c.shortName}
+                          {plotOverrides[i] && <span className="ml-1 text-[9px] text-pink-300">(已改)</span>}
+                        </button>
+                      ))}
+                    </div>
+
+                    {/* 干预参数控件 */}
+                    <div className="space-y-2 rounded-xl border border-slate-800 bg-slate-950/70 p-2.5 text-[11px]">
+                      <div>
+                        <div className="mb-1 text-slate-300 font-medium">农田板块样式</div>
+                        <div className="grid grid-cols-4 gap-1">
+                          {(
+                            [
+                              { id: 'dryland', label: '旱地高畦' },
+                              { id: 'paddy', label: '水田' },
+                              { id: 'mulch', label: '地膜滴灌' },
+                              { id: 'greenhouse', label: '小拱棚' },
+                            ] as Array<{ id: TrialTerrain; label: string }>
+                          ).map((t) => (
+                            <button
+                              key={t.id}
+                              type="button"
+                              onClick={() => updatePlotOverride({ terrain: t.id })}
+                              className={`rounded-md py-1 text-[10px] font-semibold transition ${
+                                eff.config.terrain === t.id
+                                  ? 'bg-emerald-500 text-slate-950'
+                                  : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                              }`}
+                            >
+                              {t.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div>
+                        <div className="mb-1 flex items-center justify-between text-slate-300">
+                          <span className="font-medium">施肥量调控</span>
+                          <span className="font-mono font-bold text-amber-300">{eff.config.fertilizer}%</span>
+                        </div>
+                        <input
+                          type="range"
+                          min={10}
+                          max={100}
+                          step={5}
+                          value={eff.config.fertilizer}
+                          onChange={(e) => updatePlotOverride({ fertilizer: Number(e.target.value) })}
+                          className="w-full accent-pink-400"
+                        />
+                        <div className="flex justify-between text-[9px] text-slate-500">
+                          <span>10% 缺肥</span>
+                          <span>65–75% 均衡高产</span>
+                          <span>100% 过量徒长</span>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between gap-2 pt-0.5">
+                        <label className="inline-flex items-center gap-1.5 text-slate-200 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={eff.config.irrigated}
+                            onChange={(e) => updatePlotOverride({ irrigated: e.target.checked })}
+                            className="accent-emerald-400"
+                          />
+                          开启按需灌溉
+                        </label>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            updatePlotOverride({
+                              terrain: preset.crop === 'rice' ? 'paddy' : 'dryland',
+                              fertilizer: 70,
+                              irrigated: true,
+                            })
+                          }
+                          className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/20 border border-emerald-400/50 px-2 py-1 text-[10px] font-bold text-emerald-200 hover:bg-emerald-500/35"
+                        >
+                          <Wand2 className="h-3 w-3" />
+                          一键套用推荐处方
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* 干预前后量化对比结果卡 */}
+                    <div className="rounded-xl border border-emerald-500/35 bg-gradient-to-br from-slate-950/90 to-emerald-950/30 p-2.5 space-y-1.5">
+                      <div className="flex items-center justify-between text-[11px]">
+                        <span className="font-bold text-emerald-200">
+                          📊 {idx + 1}号田全周期干预收益对比
+                        </span>
+                        {hasOverride && (
+                          <span className="rounded bg-pink-500/20 px-1.5 py-0.5 text-[10px] text-pink-200">
+                            已生效
+                          </span>
+                        )}
+                      </div>
+                      <div className="grid grid-cols-2 gap-2 text-[11px] tabular-nums">
+                        <div className="rounded-lg bg-slate-900/80 p-2">
+                          <div className="text-[10px] text-slate-400">最终预估亩产</div>
+                          <div className="mt-0.5 flex items-baseline gap-1.5">
+                            <span className="text-slate-400 line-through text-[10px]">{baseRes.estimatedYield}kg</span>
+                            <span className="text-sm font-bold text-amber-300">{nowRes.estimatedYield}kg</span>
+                          </div>
+                          <div className={`text-[10px] font-semibold ${yieldDiff >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
+                            {yieldDiff === 0 ? '无变化' : `${yieldDiff > 0 ? '+' : ''}${yieldDiff} kg (${baseRes.estimatedYield > 0 ? `${yieldDiff > 0 ? '+' : ''}${Math.round((yieldDiff / baseRes.estimatedYield) * 100)}%` : '—'})`}
+                          </div>
+                        </div>
+                        <div className="rounded-lg bg-slate-900/80 p-2">
+                          <div className="text-[10px] text-slate-400">收获期健康度</div>
+                          <div className="mt-0.5 flex items-baseline gap-1.5">
+                            <span className="text-slate-400 line-through text-[10px]">{baseRes.finalHealth}</span>
+                            <span className="text-sm font-bold text-emerald-300">{nowRes.finalHealth} 分</span>
+                          </div>
+                          <div className={`text-[10px] font-semibold ${healthDiff >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
+                            {healthDiff === 0 ? '无变化' : `${healthDiff > 0 ? '+' : ''}${healthDiff} 分`}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="text-[10px] text-slate-300 tabular-nums">
+                        三要素变化：穗数 {baseRes.yieldComponents.paniclesPerMu}→<strong className="text-white">{nowRes.yieldComponents.paniclesPerMu}</strong> · 粒数 {baseRes.yieldComponents.grainsPerPanicle}→<strong className="text-white">{nowRes.yieldComponents.grainsPerPanicle}</strong> · 千粒重 {baseRes.yieldComponents.thousandGrainWeight}→<strong className="text-white">{nowRes.yieldComponents.thousandGrainWeight}g</strong>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })()
             ) : dockTab === 'events' ? (
               <div className="space-y-1.5 rounded-xl border border-amber-500/30 bg-slate-900/80 p-2.5">
                 <div className="flex items-center justify-between text-[11px] border-b border-slate-800 pb-1.5">

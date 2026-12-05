@@ -97,7 +97,7 @@ export const OnboardingGuide: React.FC<OnboardingProps> = ({
     <>
     {folded && <button type="button" className="guide-resume" aria-expanded={false} aria-controls="beginner-guide"
       onClick={() => setFolded(false)}>展开指引 · {step + 1}/6</button>}
-    <div id="beginner-guide" data-folded={folded} className="fixed inset-0 z-50 pointer-events-none flex items-center justify-center p-4">
+    <div id="beginner-guide" data-folded={folded} className="fixed inset-0 z-[92] pointer-events-none flex items-center justify-center p-4">
       {/* Soft backdrop only on step 0 & final step so steps 1-4 let users see live 3D changes clearly! */}
       {(step === 0 || step === 5) && (
         <div

@@ -241,7 +241,7 @@ export const FourPlotTeachingMode: React.FC<FourPlotTeachingModeProps> = ({
   return (
     <>
       {/* 左侧竖排四田实时 HUD（完全让开中间四块 3D 农田） */}
-      <aside className={`pointer-events-auto fixed left-3 top-[8.2rem] z-20 hidden xl:flex w-52 flex-col gap-1.5 rounded-2xl p-1 transition ${highlightZone === 'left-hud' ? 'guide-highlight-zone' : ''}`}>
+      <aside className={`pointer-events-auto fixed left-3 top-[8.2rem] z-20 hidden md:flex w-48 lg:w-52 flex-col gap-1.5 rounded-2xl p-1 transition ${highlightZone === 'left-hud' ? 'guide-highlight-zone' : ''}`}>
         <div className="rounded-xl border border-slate-700/70 bg-slate-950/75 px-2.5 py-1.5 backdrop-blur-md">
           <div className="text-[11px] font-bold text-amber-300">
             {currentTermObj.name} · 第 {currentDay + 1}/{totalDays} 天
