@@ -6,6 +6,7 @@
 // ============================================================================
 
 import { AGRO_PROFILES, TERRAIN_AGRO, CropAgroProfile } from './agronomyData';
+import { diseasesOfCrop, pestsOfCrop, createDiseaseState, createInsectState, stepDisease, stepInsect, DayWeather as EpiWeather } from './bio/epidemiology';
 import { SOLAR_TERMS } from './phenologyEngine';
 
 export type TrialCrop = keyof typeof AGRO_PROFILES;
@@ -184,7 +185,7 @@ function stageClass(stage: number): 0 | 1 | 2 {
 }
 
 // 株高 logistic 代理（成熟株高：水稻100cm 小麦90 油菜150 玉米220）
-const MAX_HEIGHT: Record<string, number> = { rice: 100, wheat: 90, rapeseed: 150, maize: 220 };
+const MAX_HEIGHT: Record<string, number> = { rice: 100, wheat: 90, rapeseed: 150, maize: 220, cotton: 110, soybean: 70, eggplant: 80, pear: 350, apple: 380, peach: 320 };
 
 // ============================================================================
 // 核心：逐日模拟
@@ -231,6 +232,12 @@ export function simulateTrial(
   let lastWaterlogDamageDay = -99;
   let daysToHeading: number | null = null;
   const rnd = mulberry32(seed * 7919 + 13);
+
+  // ── 病虫害库驱动：选出该作物在本季节窗口内的具体病害/害虫 ──
+  const cropDiseases = diseasesOfCrop(config.crop).slice(0, 3).map((d) => ({ spec: d, st: createDiseaseState(d.key) }));
+  const cropPests = pestsOfCrop(config.crop).filter((pp) => pp.type === 'pest').slice(0, 2).map((pp) => ({ spec: pp, st: createInsectState(pp.key) }));
+  const pestDamageCap = 18;
+  let pestDamageAcc = 0;
 
   const needOf = (st: number) => agro.waterNeedPct[Math.min(4, st)];
   const kcOf = (st: number) => agro.kc[stageClass(st)];
@@ -394,6 +401,38 @@ export function simulateTrial(
       events.push({ day, doy, type: 'disease', message: `病害暴发！连续高湿诱发流行性病斑，光合面积受损 [7]`, refIds: [7] });
     }
     if (diseaseRisk < 38) diseaseOutbreakCooldown = false;
+
+    // ---- 7b. 具体病虫害（库驱动，事件级溯源）[15-34] ----
+    const rhEst = Math.max(35, Math.min(98, 42 + (w.rainMm > 0.5 ? 30 + Math.min(20, w.rainMm * 1.5) : 0) + (100 - w.sunlightPct) * 0.18 + humidMemory * 9));
+    const epiW: EpiWeather = { tMean: effTmean, tMax: effTmax, tMin: effTmin, rainMm: w.rainMm, rainHours: w.rainMm > 0.5 ? Math.min(14, w.rainMm * 0.55) : 0, sunlightPct: w.sunlightPct, rhPct: rhEst };
+    for (const cd of cropDiseases) {
+      const r = stepDisease(cd.st, cd.spec, epiW, stage, day);
+      if (r.outbreak) {
+        addDmg('disease', 6 + cd.spec.yieldLossPct * 0.08);
+        events.push({
+          day, doy, type: 'disease',
+          message: `${cd.spec.name}（${cd.spec.latin}）发病：${cd.spec.symptoms.split('，')[0]}。适温${cd.spec.temp[1]}℃/RH≥${cd.spec.rhMin}%条件满足，病情指数${Math.round(r.severity)} [${cd.spec.citeKeys.join('][')}]`,
+          refIds: cd.spec.citeKeys,
+        });
+      }
+    }
+    for (const cp of cropPests) {
+      const month = ((doy - 1) / 30.4) + 1;
+      const inSeason = cp.spec.peakMonths.split(',').some((part) => {
+        const [x, y] = part.split('-').map(Number);
+        return x && y ? (x <= y ? month >= x - 1 && month <= y + 0.5 : month >= x - 1 || month <= y + 0.5) : false;
+      });
+      const hostOk = stage >= 1 && inSeason;
+      const r = stepInsect(cp.st, cp.spec, epiW, true, hostOk, day);
+      if (r.event) events.push({ day, doy, type: 'info', message: `虫情：${r.event}（${cp.spec.latin}，${cp.spec.metamorphosis === 'complete' ? '完全变态' : '不完全变态'}）[${cp.spec.citeKeys.join('][')}]`, refIds: cp.spec.citeKeys });
+      if (r.damage > 0.55 && day % 9 === 0) {
+        const room = Math.max(0, pestDamageCap - pestDamageAcc);
+        const a2 = Math.min(room, 3 + cp.st.population * 0.04);
+        pestDamageAcc += a2;
+        permanentDamage += a2;
+        events.push({ day, doy, type: 'disease', message: `${cp.spec.name}危害：虫口密度${Math.round(cp.st.population)}，${cp.spec.detail.split('；')[0].slice(0, 40)}… [${cp.spec.citeKeys.join('][')}]`, refIds: cp.spec.citeKeys });
+      }
+    }
 
     // ---- 8. 健康 = 基准 − 可逆胁迫 − 不可逆灾害损伤 ----
     // 可逆胁迫（缺水/温度不适/病压）环境好转即恢复；灾害事件则留下永久疤痕——
