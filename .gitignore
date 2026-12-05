@@ -5,3 +5,8 @@ dist/
 *.blend2
 *.tsbuildinfo
 __pycache__/
+renders/*.webm
+renders/clips/
+renders/frame_*.png
+renders/demo_check*.png
+vite*.log

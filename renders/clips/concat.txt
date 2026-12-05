@@ -1,3 +1,0 @@
-file 'A_day_insects.webm'
-file 'B_night_fireflies.webm'
-file 'C_spring_orchard.webm'
