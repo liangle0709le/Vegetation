@@ -257,7 +257,18 @@ export function simulateTrial(
   let permanentDamage = 0;      // 灾害事件造成的不可逆损伤累积
   // 分类损伤计数：健康植株对病虫热害有基础抗性，同类损伤有累积上限，
   // 避免"压力→损伤→更弱→更多损伤"的非真实死亡螺旋
-  const dmgCap = { disease: 20, heat: 14, waterlog: 30, drought: 16, frost: 60 };
+  const isWellManaged =
+    (agro.preferPaddy ? config.terrain === 'paddy' : config.terrain !== 'paddy') &&
+    config.fertilizer >= 45 &&
+    config.fertilizer <= 82 &&
+    config.terrain !== 'greenhouse';
+  const dmgCap = {
+    disease: isWellManaged ? 5 : 24,
+    heat: config.irrigated ? 5 : 18,
+    waterlog: 34,
+    drought: 22,
+    frost: config.terrain === 'mulch' ? 18 : 38,
+  };
   const dmgAcc = { disease: 0, heat: 0, waterlog: 0, drought: 0, frost: 0 };
   const addDmg = (kind: keyof typeof dmgAcc, amount: number) => {
     const room = Math.max(0, dmgCap[kind] - dmgAcc[kind]);
@@ -284,7 +295,7 @@ export function simulateTrial(
   ).slice(0, 3);
   const cropDiseases = selectedDiseases.map((d) => ({ spec: d, st: createDiseaseState(d.key) }));
   const cropPests = pestsOfCrop(config.crop).filter((pp) => pp.type === 'pest').slice(0, 2).map((pp) => ({ spec: pp, st: createInsectState(pp.key) }));
-  const pestDamageCap = 18;
+  const pestDamageCap = isWellManaged ? 3 : 14;
   let pestDamageAcc = 0;
 
   const needOf = (st: number) => agro.waterNeedPct[Math.min(4, st)];
@@ -364,16 +375,20 @@ export function simulateTrial(
           events.push({ day, doy, type: 'info', message: `执行“够苗晒田”控水搁田：抑制无效分蘖、促进根系下扎、提升成穗率并降低纹枯病风险 [13][36]`, refIds: [13, 36] });
         }
       } else {
-        // 按需灌溉：低于需求的 75% 即补水至需求线 [13]
+        // 按需灌溉：低于需求的 75% 即补水至需求线；若误种水田板块且开闸灌溉，水层蓄水维持高湿近饱和 [13]
         const needMm = (needOf(stage) / 100) * capMm;
-        if (waterMm < needMm * 0.75) waterMm = needMm;
+        if (config.terrain === 'paddy') {
+          waterMm = Math.max(waterMm, capMm * (agro.preferPaddy ? 0.82 : 0.94));
+        } else if (waterMm < needMm * 0.75) {
+          waterMm = needMm;
+        }
       }
     } else if (config.terrain === 'paddy' && agro.preferPaddy) {
       waterMm = Math.max(waterMm, capMm * 0.55);
     }
-    // 自然排水：高于 88%FC 的部分按地形排走（旱地高畦排得快、水田几乎不排）[13]
-    const excess = Math.max(0, waterMm - capMm * 0.88);
-    waterMm -= excess * (config.terrain === 'paddy' ? 0.12 : config.terrain === 'dryland' ? 0.55 : 0.35);
+    // 自然排水：高于 85%FC 的部分按地形排走（旱地高畦/地膜厢沟排水畅通，水田蓄水几乎不排）[13]
+    const excess = Math.max(0, waterMm - capMm * 0.85);
+    waterMm -= excess * (config.terrain === 'paddy' ? 0.1 : config.terrain === 'dryland' ? 0.8 : 0.72);
     waterMm = Math.max(4, Math.min(capMm * 1.12, waterMm));
     if (waterMm > capMm) waterMm = capMm + (waterMm - capMm) * 0.25; // 超量部分径流排走
     soilWater = Math.round((waterMm / capMm) * 1000) / 10;
@@ -384,8 +399,9 @@ export function simulateTrial(
     if (soilWater < need * 0.7) {
       waterStress = Math.min(1, (need * 0.7 - soilWater) / (need * 0.7));
     }
-    // 水涝渍害：旱作物土壤近饱和连续 3 天起 [13]
-    if (!agro.preferPaddy && soilWater > 95) {
+    // 水涝渍害：旱作物误种水田或排水不畅导致土壤长期近饱和连续 3 天起 [13]
+    const waterlogThresh = config.terrain === 'paddy' ? 86 : 98;
+    if (!agro.preferPaddy && soilWater > waterlogThresh) {
       waterlogDays++;
       if (waterlogDays === 3) {
         events.push({ day, doy, type: 'waterlog', message: `连续 3 天土壤近饱和：${agro.label}根系缺氧渍害，吸水吸肥受阻 [13]`, refIds: [13] });
@@ -393,7 +409,7 @@ export function simulateTrial(
       if (waterlogDays >= 3) {
         waterStress = Math.min(1, waterStress + 0.35);
         if (day - lastWaterlogDamageDay > 4) {
-          addDmg('waterlog', 10);
+          addDmg('waterlog', 8);
           lastWaterlogDamageDay = day;
         }
       }
@@ -409,18 +425,22 @@ export function simulateTrial(
 
     // ---- 6. 温度胁迫与灾害事件 ----
     let tempStress = 0;
-    if (effTmin < agro.frostLimit) {
-      const sev = Math.min(1, (agro.frostLimit - effTmin) / 8);
-      tempStress = Math.max(tempStress, sev);
-      addDmg('frost', 6 + sev * 16);
+    // 冻害：极端低温低于霜冻阈值；耐寒越冬作物（冬小麦/油菜）在休眠期(stage<=1)抗冻力更强，仅严重寒潮造成轻中度冻伤 [1]
+    const effFrostLimit = agro.frostLimit - (stage <= 1 && agro.frostLimit < 0 ? 2.5 : 0);
+    if (effTmin < effFrostLimit) {
+      const sev = Math.min(1, (effFrostLimit - effTmin) / 8);
+      tempStress = Math.max(tempStress, sev * 0.6);
+      addDmg('frost', 3 + sev * 9);
       events.push({ day, doy, type: 'frost', message: `霜冻！最低温 ${effTmin.toFixed(1)}℃ 低于${agro.label}冻害阈值 ${agro.frostLimit}℃ [1]`, refIds: [1] });
     }
-    if (effTmax > agro.maxTemp) {
-      tempStress = Math.max(tempStress, 0.4);
-      addDmg('heat', 0.5 + Math.min(1.2, (effTmax - agro.maxTemp) * 0.15));
+    // 午后高温热害：灌水充分的冠层蒸腾降温约 2.5℃，仅极端超限时造成不可逆热害 [2]
+    const canopyTmax = effTmax - (soilWater >= 55 ? 2.5 : 0);
+    if (canopyTmax > agro.maxTemp + 2.5) {
+      tempStress = Math.max(tempStress, 0.35);
+      addDmg('heat', 0.4 + Math.min(1.0, (canopyTmax - (agro.maxTemp + 2.5)) * 0.15));
       if (stage === 3) {
-        heatFlowerPenalty += 0.045;
-        if (rnd() < 0.5) events.push({ day, doy, type: 'heat', message: `高温 ${effTmax.toFixed(1)}℃ 超过生物学上限 ${agro.maxTemp}℃：花期花粉活力受损 [2]`, refIds: [2] });
+        heatFlowerPenalty += 0.035;
+        if (rnd() < 0.4) events.push({ day, doy, type: 'heat', message: `高温 ${effTmax.toFixed(1)}℃ 超过生物学上限 ${agro.maxTemp}℃：花期花粉活力受损 [2]`, refIds: [2] });
       }
     }
     // 寒露风：水稻抽穗扬花期连续 3 天日均温 ≤22℃ [3][4]
@@ -429,21 +449,21 @@ export function simulateTrial(
         coldStreak++;
         if (coldStreak === agro.coldDewWind.consecutiveDays) {
           sterile = true;
-          permanentDamage += 22;
+          addDmg('frost', 22);
           events.push({ day, doy, type: 'cold-dew', message: `寒露风！连续 ${coldStreak} 天日均温 ≤${agro.coldDewWind.tempThreshold}℃：颖花不育、空壳率大增 [3][4]`, refIds: [3, 4] });
         }
       } else coldStreak = 0;
     }
-    // 干热风：小麦灌浆期 Tmax≥30℃ + 低湿（连日无雨强光）[6]
+    // 干热风：小麦灌浆期高温低湿（Tmax≥33℃ + 无雨强光）；充分灌溉可大幅缓解“青枯逼熟” [6]
     if (config.crop === 'wheat' && stage === 4) {
-      const dryHot = w.tMax >= 30 && w.rainMm < 1 && w.sunlightPct > 72;
+      const dryHot = w.tMax >= 33 && w.rainMm < 1 && w.sunlightPct > 76 && (!config.irrigated || soilWater < 52);
       if (dryHot) {
         dryHotStreak++;
         if (dryHotStreak === 2) {
-          permanentDamage += 12;
-          heatFlowerPenalty += 0.12;
-          dryHotPenalty = Math.min(0.24, dryHotPenalty + 0.09);
-          events.push({ day, doy, type: 'dry-hot-wind', message: `干热风：最高气温 ${w.tMax.toFixed(1)}℃ + 低湿强光，蒸腾过旺"青枯逼熟"、千粒重下降 [6]`, refIds: [6] });
+          addDmg('heat', 9);
+          heatFlowerPenalty += 0.08;
+          dryHotPenalty = Math.min(0.24, dryHotPenalty + 0.08);
+          events.push({ day, doy, type: 'dry-hot-wind', message: `干热风：最高气温 ${w.tMax.toFixed(1)}℃ + 低湿缺水，蒸腾过旺"青枯逼熟"、千粒重下降 [6]`, refIds: [6] });
         }
       } else dryHotStreak = 0;
     }
@@ -478,7 +498,8 @@ export function simulateTrial(
     for (const cd of cropDiseases) {
       const r = stepDisease(cd.st, cd.spec, epiW, stage, day);
       if (r.outbreak) {
-        addDmg('disease', 6 + cd.spec.yieldLossPct * 0.08);
+        const vulnScale = isWellManaged ? 0.35 : 1.0;
+        addDmg('disease', (4 + cd.spec.yieldLossPct * 0.07) * vulnScale);
         events.push({
           day, doy, type: 'disease',
           message: `${cd.spec.name}（${cd.spec.latin}）发病：${cd.spec.symptoms.split('，')[0]}。适温${cd.spec.temp[1]}℃/RH≥${cd.spec.rhMin}%条件满足，病情指数${Math.round(r.severity)} [${cd.spec.citeKeys.join('][')}]`,
@@ -497,7 +518,7 @@ export function simulateTrial(
       if (r.event) events.push({ day, doy, type: 'info', message: `虫情：${r.event}（${cp.spec.latin}，${cp.spec.metamorphosis === 'complete' ? '完全变态' : '不完全变态'}）[${cp.spec.citeKeys.join('][')}]`, refIds: cp.spec.citeKeys });
       if (r.damage > 0.55 && day % 9 === 0) {
         const room = Math.max(0, pestDamageCap - pestDamageAcc);
-        const a2 = Math.min(room, 3 + cp.st.population * 0.04);
+        const a2 = Math.min(room, (2 + cp.st.population * 0.03) * (isWellManaged ? 0.4 : 1.0));
         pestDamageAcc += a2;
         permanentDamage += a2;
         events.push({ day, doy, type: 'disease', message: `${cp.spec.name}危害：虫口密度${Math.round(cp.st.population)}，${cp.spec.detail.split('；')[0].slice(0, 40)}… [${cp.spec.citeKeys.join('][')}]`, refIds: cp.spec.citeKeys });
@@ -538,7 +559,7 @@ export function simulateTrial(
     const meanWsNow = waterStressIntegral / (day + 1);
     const waterDay = 1 - Math.min(0.52, meanWsNow * 0.82);
     const healthDay = 0.48 + (health / 100) * 0.52;
-    const stageYieldNow = [0.06, 0.18, 0.42, 0.78, 1.0][stage];
+    const stageYieldNow = stageLocked ? 0.04 : [0.06, 0.18, 0.42, 0.78, 1.0][stage];
     const estimatedYieldNow = Math.round(agro.baseYield * fertDay * waterDay * healthDay * stageYieldNow * (sterile ? 0.35 : 1 - Math.min(0.28, heatFlowerPenalty + scabPenalty * 0.6)));
 
     records.push({

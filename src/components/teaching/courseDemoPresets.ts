@@ -144,12 +144,12 @@ const PLANT_PROTECTION_CONDITIONS: [FourPlotCondition, FourPlotCondition, FourPl
   },
   {
     plotIndex: 3,
-    name: '4号田 · 密闭拱棚高温高湿对照',
-    shortName: '拱棚高湿',
+    name: '4号田 · 地膜高肥早发感病田',
+    shortName: '地膜高肥',
     color: '#38bdf8',
-    badge: '棚内高湿',
-    description: '拱棚增温使抽穗提前，但棚内升温高湿易诱发白粉病/赤霉病，演示农业防治中通风降湿的重要性。',
-    config: { crop: 'wheat', terrain: 'greenhouse', fertilizer: 80, irrigated: true, sowDoy: SOLAR_TERMS[16].dayOfYear, label: '密闭拱棚高湿田' },
+    badge: '早发高湿',
+    description: '地膜增温叠加高氮（92%）使抽穗提前并增大冠层湿度，演示微气候增温高湿对病害流行的叠加效应。',
+    config: { crop: 'wheat', terrain: 'mulch', fertilizer: 92, irrigated: true, sowDoy: SOLAR_TERMS[16].dayOfYear, label: '地膜高肥感病田' },
   },
 ];
 
@@ -326,7 +326,7 @@ export const NJAU_COURSE_DEMOS: CourseDemoPreset[] = [
       harvestTermIndex: 7,
       termIndices: buildTermSequence(16, 7),
       durationDays: spanDays(16, 7),
-      weatherControl: { mode: 'seasonal', tempOffset: -1.4, rainfallScale: 1.15, sunlightPct: 68 },
+      weatherControl: { mode: 'seasonal', tempOffset: -0.6, rainfallScale: 1.05, sunlightPct: 70 },
       seed: 33003,
       panicleUnit: '万角果/亩',
       grainUnit: '粒/角',
