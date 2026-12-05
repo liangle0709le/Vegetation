@@ -33,6 +33,12 @@ export function thermalScore(t: number, range: [number, number, number]): number
 export function infectionSuitability(d: DiseaseSpec, w: DayWeather): number {
   const ts = thermalScore(w.tMean, d.temp);
   if (ts <= 0) return 0;
+  // 虫媒病毒病（rhMin === 0 且 wetHours === 0）不依赖大气水膜，但需温暖干燥利于传毒介体活动，
+  // 且侵染概率远低于真菌暴发，避免只要温度合适就每日直接拉满 100
+  if (d.rhMin === 0 && d.wetHours === 0) {
+    if (ts < 0.65 || w.rainMm > 5) return 0;
+    return ts * 0.42;
+  }
   // 湿度门槛：低于 rhMin 抑制；水膜需求：雨时数不足折减（wet=0 的病如白粉病反而不需要）
   let hs = 1;
   if (d.rhMin > 0) {

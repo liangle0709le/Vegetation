@@ -12,6 +12,12 @@ export type PlotId = 0 | 1 | 2 | 3; // 0:西北(NW), 1:东北(NE), 2:西南(SW),
 
 export type CameraPreset = 'overview' | 'plot_0' | 'plot_1' | 'plot_2' | 'plot_3';
 
+export interface YieldComponents {
+  paniclesPerMu: number;       // 单位面积有效穗数（万穗/亩；油菜为万角果/亩等效）
+  grainsPerPanicle: number;    // 穗粒数（粒/穗；油菜为粒/角）
+  thousandGrainWeight: number; // 千粒重（g）
+}
+
 export interface PlotState {
   plotId: PlotId;
   plotName: string;
@@ -26,12 +32,15 @@ export interface PlotState {
   // 小区作物演算输出（驱动 InstancedMesh 与板块状态）
   growthStage: GrowthStage;
   stageProgress: number;     // 0.0 ~ 1.0
-  accumulatedTemp: number;   // °C·d
+  accumulatedTemp: number;   // °C·d (GDD)
+  pvt: number;               // 0 ~ 100% 生理发育进度 (CropGrow PVT)
+  lai: number;               // 叶面积指数 (LAI, m²/m²)
   shadingPenalty: boolean;
   terrainMismatchWarning: boolean;
   healthScore: number;       // 0 ~ 100
   pestRisk: number;          // 0 ~ 100%
   estimatedYield: number;    // kg/亩
+  yieldComponents: YieldComponents;
 }
 
 export interface SimulationState {

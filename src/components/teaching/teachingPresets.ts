@@ -1,0 +1,582 @@
+import { SOLAR_TERMS } from '../../engine/phenologyEngine';
+import type { DayRecord, TrialConfig, WeatherControl } from '../../engine/trialEngine';
+import type { CropType } from '../../types/simulation';
+
+export interface FourPlotCondition {
+  plotIndex: 0 | 1 | 2 | 3;
+  name: string;
+  shortName: string;
+  color: string;
+  badge: string;
+  description: string;
+  config: TrialConfig;
+}
+
+export interface KeySolarTermNote {
+  termIndex: number;
+  title: string;
+  proverb: string;
+  mechanism: string;
+  compareTip: string;
+}
+
+export interface TeachingCropPreset {
+  crop: CropType;
+  label: string;
+  subtitle: string;
+  sowTermIndex: number;
+  harvestTermIndex: number;
+  termIndices: number[];
+  durationDays: number;
+  weatherControl: WeatherControl;
+  seed: number;
+  panicleUnit: string;
+  grainUnit: string;
+  conditions: [FourPlotCondition, FourPlotCondition, FourPlotCondition, FourPlotCondition];
+  keyTerms: KeySolarTermNote[];
+}
+
+export interface PlotPrescriptionItem {
+  plotIndex: number;
+  plotName: string;
+  color: string;
+  level: 'normal' | 'warn' | 'danger';
+  levelLabel: string;
+  diagnosis: string;
+  action: string;
+}
+
+export interface FarmingPrescription {
+  solarTermName: string;
+  headline: string;
+  agronomyTip: string;
+  items: PlotPrescriptionItem[];
+}
+
+function buildTermSequence(startIdx: number, endIdx: number): number[] {
+  const out: number[] = [];
+  let cur = startIdx;
+  for (let i = 0; i < 24; i++) {
+    out.push(cur);
+    if (cur === endIdx) break;
+    cur = (cur + 1) % 24;
+  }
+  return out;
+}
+
+function spanDays(startIdx: number, endIdx: number): number {
+  const d0 = SOLAR_TERMS[startIdx].dayOfYear;
+  const d1 = SOLAR_TERMS[endIdx].dayOfYear;
+  const diff = d1 >= d0 ? d1 - d0 : 365 - d0 + d1;
+  return Math.max(90, diff + 12);
+}
+
+export const TEACHING_CROP_PRESETS: Record<CropType, TeachingCropPreset> = {
+  wheat: {
+    crop: 'wheat',
+    label: '冬小麦',
+    subtitle: '寒露秋播 → 越冬春化 → 拔节抽穗 → 芒种收获（约 250 天）',
+    sowTermIndex: 16, // 寒露
+    harvestTermIndex: 8, // 芒种
+    termIndices: buildTermSequence(16, 8),
+    durationDays: spanDays(16, 8),
+    weatherControl: { mode: 'seasonal', tempOffset: 0.4, rainfallScale: 1.15, sunlightPct: 72 },
+    seed: 20261,
+    panicleUnit: '万穗/亩',
+    grainUnit: '粒/穗',
+    conditions: [
+      {
+        plotIndex: 0,
+        name: '1号田 · 标准高产示范田',
+        shortName: '标准示范',
+        color: '#34d399',
+        badge: '对照基准',
+        description: '旱地高畦排水畅通 + 按需灌溉 + 均衡施肥（70%），越冬春化充分。',
+        config: { crop: 'wheat', terrain: 'dryland', fertilizer: 70, irrigated: true, sowDoy: SOLAR_TERMS[16].dayOfYear, label: '标准示范田' },
+      },
+      {
+        plotIndex: 1,
+        name: '2号田 · 水田错配渍害田',
+        shortName: '水田渍害',
+        color: '#f87171',
+        badge: '水旱错配',
+        description: '旱粮冬小麦误种于积水水田，根系长期缺氧渍害，LAI 与有效穗数锐减。',
+        config: { crop: 'wheat', terrain: 'paddy', fertilizer: 65, irrigated: true, sowDoy: SOLAR_TERMS[16].dayOfYear, label: '水田渍害田' },
+      },
+      {
+        plotIndex: 2,
+        name: '3号田 · 过量施氮旺长田',
+        shortName: '高氮旺长',
+        color: '#fbbf24',
+        badge: '过量施氮',
+        description: '施肥量拉满（95%），冬前与拔节期冠层郁闭（LAI 偏高），谷雨抽穗期赤霉病风险飙升。',
+        config: { crop: 'wheat', terrain: 'dryland', fertilizer: 95, irrigated: true, sowDoy: SOLAR_TERMS[16].dayOfYear, label: '高氮旺长田' },
+      },
+      {
+        plotIndex: 3,
+        name: '4号田 · 地膜滴灌增温田',
+        shortName: '地膜滴灌',
+        color: '#38bdf8',
+        badge: '增温保墒',
+        description: '地膜覆盖提升地温 +2.2℃ 并保墒，PVT 推进更快、抽穗提前，抗春旱能力强。',
+        config: { crop: 'wheat', terrain: 'mulch', fertilizer: 72, irrigated: true, sowDoy: SOLAR_TERMS[16].dayOfYear, label: '地膜滴灌田' },
+      },
+    ],
+    keyTerms: [
+      {
+        termIndex: 16,
+        title: '寒露 · 适期秋播培育冬前壮苗',
+        proverb: '寒露种麦最当时，错后一旬减一成',
+        mechanism: '冬小麦生物学下限温度 Tb=3℃，寒露播种可利用冬前有效积温形成 3–5 个壮蘖，积累可溶性糖安全越冬。',
+        compareTip: '观察 4 号田（地膜）出苗更快，而 2 号田（水田）土壤湿度过高已开始威胁根系透气。',
+      },
+      {
+        termIndex: 23,
+        title: '大寒 · 低温春化完成的关键节点',
+        proverb: '冬天麦盖三层被，来年枕着馒头睡',
+        mechanism: '半冬性冬小麦需在 0–7℃ 低温下累计 20–30 天完成春化作用（RVE→1.0），获得由营养生长转向拔节抽穗的生理资格。',
+        compareTip: '4 块田均已度过越冬低温期；对比 4 号地膜田因增温 +2.2℃，PVT 进度略快于露地。',
+      },
+      {
+        termIndex: 2,
+        title: '惊蛰 · 返青拔节与有效穗数定型',
+        proverb: '惊蛰麦起身，一刻值千金',
+        mechanism: '气温回升推动 RTE 迅速增大，LAI 进入指数扩展期；此阶段的水肥供应直接决定单位面积有效穗数（万穗/亩）。',
+        compareTip: '对比 3 号高氮田 LAI 快速冲高形成郁闭群体，2 号水田因渍害株矮叶稀。',
+      },
+      {
+        termIndex: 5,
+        title: '谷雨 · 抽穗扬花与赤霉病防控窗口',
+        proverb: '谷雨麦挑旗，连阴防赤霉',
+        mechanism: '抽穗扬花期遇连续降雨高湿（RH≥80%）会打开小麦赤霉病侵染窗口，直接造成瞎穗、穗粒数与千粒重双降。',
+        compareTip: '重点关注 3 号高氮旺长田病害风险折线明显高于 1 号标准田，需立即执行药剂预防。',
+      },
+      {
+        termIndex: 7,
+        title: '小满 · 乳熟灌浆防干热风逼熟',
+        proverb: '小满小满，麦粒渐满',
+        mechanism: '光合产物高速向籽粒转运决定千粒重；若遇 ≥30℃ 低湿强光干热风，蒸腾过旺致叶片早衰、千粒重下滑。',
+        compareTip: '观察 4 块田 LAI 曲线在灌浆期自然衰老回落的斜率差异，以及动态亩产拉开差距。',
+      },
+      {
+        termIndex: 8,
+        title: '芒种 · 完熟收获与产量三要素核算',
+        proverb: '芒种忙忙割，颗粒归满仓',
+        mechanism: '全生育期 PVT 达到 100%，干物质灌浆结束。最终产量由“万穗/亩 × 穗粒数 × 千粒重 ÷ 100”严格合成。',
+        compareTip: '即将弹出「四田对照实验总结表」，对比 4 种农田条件下的三要素差异。',
+      },
+    ],
+  },
+
+  rice: {
+    crop: 'rice',
+    label: '水稻',
+    subtitle: '芒种插秧 → 小暑够苗晒田 → 立秋抽穗 → 秋分收获（约 120 天）',
+    sowTermIndex: 8, // 芒种
+    harvestTermIndex: 15, // 秋分
+    termIndices: buildTermSequence(8, 15),
+    durationDays: spanDays(8, 15),
+    weatherControl: { mode: 'seasonal', tempOffset: 0, rainfallScale: 1.0, sunlightPct: 80 },
+    seed: 20262,
+    panicleUnit: '万穗/亩',
+    grainUnit: '粒/穗',
+    conditions: [
+      {
+        plotIndex: 0,
+        name: '1号田 · 标准水田（够苗晒田）',
+        shortName: '标准晒田',
+        color: '#34d399',
+        badge: '高产示范',
+        description: '浅水插秧、薄水分蘖、分蘖末期执行“够苗晒田”控蘖壮根，成穗率与抗病性最优。',
+        config: { crop: 'rice', terrain: 'paddy', fertilizer: 70, irrigated: true, sunDryPaddy: true, sowDoy: SOLAR_TERMS[8].dayOfYear, label: '标准晒田示范' },
+      },
+      {
+        plotIndex: 1,
+        name: '2号田 · 旱地缺水错配田',
+        shortName: '旱地缺水',
+        color: '#f87171',
+        badge: '水旱错配',
+        description: '喜湿水稻误种于排水快的旱地高畦且不灌溉，水分胁迫持续累积，穗小粒瘪。',
+        config: { crop: 'rice', terrain: 'dryland', fertilizer: 65, irrigated: false, sunDryPaddy: false, sowDoy: SOLAR_TERMS[8].dayOfYear, label: '旱地缺水田' },
+      },
+      {
+        plotIndex: 2,
+        name: '3号田 · 深水高氮不晒田',
+        shortName: '高氮不晒田',
+        color: '#fbbf24',
+        badge: '旺长贪青',
+        description: '施肥 95% 且全程深水不晒田，无效分蘖过多、冠层 LAI 过高，纹枯病/稻瘟病高发。',
+        config: { crop: 'rice', terrain: 'paddy', fertilizer: 95, irrigated: true, sunDryPaddy: false, sowDoy: SOLAR_TERMS[8].dayOfYear, label: '深水高氮不晒田' },
+      },
+      {
+        plotIndex: 3,
+        name: '4号田 · 地膜湿润节水田',
+        shortName: '地膜节水',
+        color: '#38bdf8',
+        badge: '节水增温',
+        description: '地膜覆盖节水栽培 + 按需补水，初期增温促早发，但中后期蓄水缓冲弱于水田。',
+        config: { crop: 'rice', terrain: 'mulch', fertilizer: 72, irrigated: true, sunDryPaddy: false, sowDoy: SOLAR_TERMS[8].dayOfYear, label: '地膜湿润田' },
+      },
+    ],
+    keyTerms: [
+      {
+        termIndex: 8,
+        title: '芒种 · 浅水插秧与寸水返青',
+        proverb: '芒种忙忙栽，夏收连夏种',
+        mechanism: '水稻下限温度 Tb=10℃，芒种气温 28–30℃ 接近最适温，水层热容量大可缓冲昼夜温差护苗返青。',
+        compareTip: '1 号与 3 号水田迅速建立浅水层，2 号旱地土壤含水量偏低、缓苗明显吃力。',
+      },
+      {
+        termIndex: 10,
+        title: '小暑 · 够苗晒田（控蘖壮根核心机理）',
+        proverb: '浅水勤灌，够苗晒田',
+        mechanism: '分蘖末期排水搁田（土壤水分降至 62–70% FC），可抑制无效分蘖、促进根系下扎并显著降低纹枯病风险。',
+        compareTip: '对比 1 号田（主动晒田，水分短暂回落但病害下降、成穗率升）与 3 号田（深水高氮不晒田，病害走高）。',
+      },
+      {
+        termIndex: 12,
+        title: '立秋 · 抽穗扬花与高温/水分敏感期',
+        proverb: '立秋三场雨，秕稻变成米',
+        mechanism: '抽穗扬花期是决定每穗实粒数的关键窗口，既需充足水分又忌 >37℃ 高温灼伤花粉。',
+        compareTip: '此时 4 块田 LAI 接近峰值，观察 2 号旱地田因持续旱胁迫导致冠层明显稀疏。',
+      },
+      {
+        termIndex: 14,
+        title: '白露 · 灌浆结实防寒露风冷害',
+        proverb: '白露白迷迷，秋分稻秀齐',
+        mechanism: '若抽穗偏晚遭遇连续 3 天 ≤22℃ 寒露风将致颖花不育；正常早抽穗田块则趁昼夜温差加速淀粉积累。',
+        compareTip: '观察 1 号与 4 号田千粒重稳步提升，3 号高氮田因后期病害与贪青导致灌浆受阻。',
+      },
+      {
+        termIndex: 15,
+        title: '秋分 · 蜡熟断水与颗粒归仓',
+        proverb: '秋分秋收忙，稻金玉米黄',
+        mechanism: '收前断水干田便于机械收获，综合结算有效穗数、穗粒数与千粒重。',
+        compareTip: '推演完成！打开总结表验证“够苗晒田”相比“深水高氮不晒田”的增产机制。',
+      },
+    ],
+  },
+
+  rapeseed: {
+    crop: 'rapeseed',
+    label: '甘蓝型油菜',
+    subtitle: '寒露育苗 → 越冬莲座 → 春分盛花 → 小满收获（约 235 天）',
+    sowTermIndex: 16, // 寒露
+    harvestTermIndex: 7, // 小满
+    termIndices: buildTermSequence(16, 7),
+    durationDays: spanDays(16, 7),
+    weatherControl: { mode: 'seasonal', tempOffset: 0.2, rainfallScale: 1.05, sunlightPct: 70 },
+    seed: 20263,
+    panicleUnit: '万角果/亩',
+    grainUnit: '粒/角',
+    conditions: [
+      {
+        plotIndex: 0,
+        name: '1号田 · 旱地高畦标准田',
+        shortName: '高畦示范',
+        color: '#34d399',
+        badge: '高产示范',
+        description: '深沟高畦沥水防渍 + 均衡肥水（70%），越冬壮苗，春分盛花角果饱满。',
+        config: { crop: 'rapeseed', terrain: 'dryland', fertilizer: 70, irrigated: true, sowDoy: SOLAR_TERMS[16].dayOfYear, label: '高畦示范田' },
+      },
+      {
+        plotIndex: 1,
+        name: '2号田 · 水田渍害对照田',
+        shortName: '水田渍害',
+        color: '#f87171',
+        badge: '渍害高发',
+        description: '油菜直根系极怕积水，种在水田板块连遇春雨极易烂根并诱发菌核病。',
+        config: { crop: 'rapeseed', terrain: 'paddy', fertilizer: 65, irrigated: true, sowDoy: SOLAR_TERMS[16].dayOfYear, label: '水田渍害田' },
+      },
+      {
+        plotIndex: 2,
+        name: '3号田 · 偏施氮肥郁闭田',
+        shortName: '高氮郁闭',
+        color: '#fbbf24',
+        badge: '旺长感病',
+        description: '施肥 95% 致茎叶柔嫩郁闭，花期高湿下菌核病风险攀升、倒伏减产。',
+        config: { crop: 'rapeseed', terrain: 'dryland', fertilizer: 95, irrigated: true, sowDoy: SOLAR_TERMS[16].dayOfYear, label: '高氮郁闭田' },
+      },
+      {
+        plotIndex: 3,
+        name: '4号田 · 小拱棚越冬保温田',
+        shortName: '小拱棚',
+        color: '#38bdf8',
+        badge: '设施保温',
+        description: '小拱棚增温 +6.5℃ 抵御严寒、花期大幅提前，但春季棚内高湿需注意通风防病。',
+        config: { crop: 'rapeseed', terrain: 'greenhouse', fertilizer: 70, irrigated: true, sowDoy: SOLAR_TERMS[16].dayOfYear, label: '小拱棚设施田' },
+      },
+    ],
+    keyTerms: [
+      {
+        termIndex: 16,
+        title: '寒露 · 育苗移栽开盘壮根',
+        proverb: '寒露种麦最当时，油菜移栽莫迟疑',
+        mechanism: '油菜下限温度 Tb=4℃，秋播后迅速展开莲座叶，储备冬前光合产物。',
+        compareTip: '4 号小拱棚增温显著，PVT 领先露地；2 号水田土壤过湿不利扎根。',
+      },
+      {
+        termIndex: 1,
+        title: '雨水 · 早春抽薹清沟沥水',
+        proverb: '春雨贵如油，清沟防渍莫停留',
+        mechanism: '春季降水增多，高畦厢沟排水决定油菜根系活力与有效分枝/角果数。',
+        compareTip: '观察 2 号水田土壤水分持续高位并触发渍害扣分，1 号高畦保持适宜墒情。',
+      },
+      {
+        termIndex: 3,
+        title: '春分 · 盛花期与菌核病高危窗口',
+        proverb: '春分油菜满田金，花期阴雨防菌核',
+        mechanism: '盛花期是有效角果数与每角粒数形成关键期，高湿郁闭易诱发菌核病侵染花瓣与茎秆。',
+        compareTip: '对比 3 号高氮郁闭田与 4 号密闭拱棚的病害风险上升，1 号标准田群体通风透光佳。',
+      },
+      {
+        termIndex: 6,
+        title: '立夏 · 长角果发育与籽粒充实',
+        proverb: '立夏麦咧嘴，油菜结角籽',
+        mechanism: '花谢后绿色角果皮自身承担主要光合功能，决定菜籽千粒重与含油率。',
+        compareTip: '观察 LAI 回落后各田块的健康度保持与动态产量分化。',
+      },
+      {
+        termIndex: 7,
+        title: '小满 · 成熟收获与角果三要素核算',
+        proverb: '小满动三车，菜籽入仓满',
+        mechanism: '全生育期完成，按“万角果/亩 × 粒/角 × 千粒重 ÷ 100”核算最终菜籽亩产。',
+        compareTip: '查看总结表，重点体会“清沟排水防渍害”和“合理施氮防菌核病”的增产价值。',
+      },
+    ],
+  },
+
+  maize: {
+    crop: 'maize',
+    label: '夏玉米',
+    subtitle: '谷雨抢墒播种 → 夏至大喇叭口 → 立秋抽雄吐丝 → 处暑收获（约 135 天）',
+    sowTermIndex: 5, // 谷雨
+    harvestTermIndex: 13, // 处暑
+    termIndices: buildTermSequence(5, 13),
+    durationDays: spanDays(5, 13),
+    weatherControl: { mode: 'seasonal', tempOffset: 0.5, rainfallScale: 0.9, sunlightPct: 84 },
+    seed: 20264,
+    panicleUnit: '万穗/亩',
+    grainUnit: '粒/穗',
+    conditions: [
+      {
+        plotIndex: 0,
+        name: '1号田 · 旱地高畦水肥一体田',
+        shortName: '标准水肥',
+        color: '#34d399',
+        badge: '高产示范',
+        description: '旱地高畦 + 抽雄灌浆关键期按需灌溉 + 均衡施肥（75%），充分发挥 C4 高光效潜力。',
+        config: { crop: 'maize', terrain: 'dryland', fertilizer: 75, irrigated: true, sowDoy: SOLAR_TERMS[5].dayOfYear, label: '标准水肥示范' },
+      },
+      {
+        plotIndex: 1,
+        name: '2号田 · 望天雨养“卡脖旱”田',
+        shortName: '雨养缺水',
+        color: '#f87171',
+        badge: '伏旱胁迫',
+        description: '旱地无灌溉设施，伏旱大暑—立秋抽雄吐丝期易遭“卡脖旱”，果穗秃尖缺粒严重。',
+        config: { crop: 'maize', terrain: 'dryland', fertilizer: 70, irrigated: false, sowDoy: SOLAR_TERMS[5].dayOfYear, label: '雨养卡脖旱田' },
+      },
+      {
+        plotIndex: 2,
+        name: '3号田 · 低肥贫瘠对照田',
+        shortName: '缺肥瘦田',
+        color: '#fbbf24',
+        badge: '养分不足',
+        description: '仅施底肥 18%（严重缺氮），叶片发黄、LAI 始终低位徘徊，穗小粒轻。',
+        config: { crop: 'maize', terrain: 'dryland', fertilizer: 18, irrigated: true, sowDoy: SOLAR_TERMS[5].dayOfYear, label: '低肥贫瘠田' },
+      },
+      {
+        plotIndex: 3,
+        name: '4号田 · 地膜滴灌高产田',
+        shortName: '地膜滴灌',
+        color: '#38bdf8',
+        badge: '节水增产',
+        description: '银黑地膜保墒增温 + 滴灌水肥一体化，苗齐苗壮、抵御伏旱高温表现优异。',
+        config: { crop: 'maize', terrain: 'mulch', fertilizer: 78, irrigated: true, sowDoy: SOLAR_TERMS[5].dayOfYear, label: '地膜滴灌田' },
+      },
+    ],
+    keyTerms: [
+      {
+        termIndex: 5,
+        title: '谷雨 · 趁墒播种与三基点发芽',
+        proverb: '谷雨前后，种瓜点豆',
+        mechanism: '玉米发芽下限温度 Tb=9℃，谷雨地温稳定通过 15℃ 利于快速齐苗。',
+        compareTip: '4 号地膜田提温保墒出苗最快；3 号低肥田苗期尚不明显，拔节后将迅速拉开差距。',
+      },
+      {
+        termIndex: 9,
+        title: '夏至 · 大喇叭口期高速展叶',
+        proverb: '夏至玉米拔节欢，攻穗重肥莫迟延',
+        mechanism: 'C4 高光效作物进入干物质与 LAI 爆发期，此时肥水供应决定果穗行数与潜在粒数。',
+        compareTip: '观察 3 号低肥田 LAI 显著低于 1 号/4 号田；2 号雨养田土壤水分开始下行。',
+      },
+      {
+        termIndex: 11,
+        title: '大暑 · 伏旱高温与“卡脖旱”预警',
+        proverb: '大暑连晴防伏旱，浇好抽雄救命水',
+        mechanism: '抽雄吐丝前后需水占全生育期高峰（75–80% FC），遇高温缺水将导致花粉败育、吐丝受阻、秃尖缺粒。',
+        compareTip: '重点观察 2 号雨养田土壤水分跌破警戒线，健康度与预估亩产明显下挫。',
+      },
+      {
+        termIndex: 12,
+        title: '立秋 · 吐丝授粉与籽粒建库',
+        proverb: '立秋玉米灌浆忙，水肥跟上棒子长',
+        mechanism: '授粉结实完成后转入灌浆期，充足绿叶面积（LAI）与适温保障高千粒重。',
+        compareTip: '对比 1 号、4 号田维持高 LAI 与高健康度，2 号缺水田与 3 号缺肥田差距已定型。',
+      },
+      {
+        termIndex: 13,
+        title: '处暑 · 昼夜温差增重与成熟收获',
+        proverb: '处暑满地黄，家家修廪仓',
+        mechanism: '白天强光高光合、夜间凉爽低呼吸，加速淀粉干物质沉淀，核算最终三要素产量。',
+        compareTip: '推演结束！在总结表中对比水、肥、地膜对夏玉米穗粒数与千粒重的量化贡献。',
+      },
+    ],
+  },
+};
+
+// ============================================================================
+// 实时农事指导处方笺生成器：结合当前节气与 4 块田实时体检指标动态开方
+// ============================================================================
+export function buildFarmingPrescription(
+  preset: TeachingCropPreset,
+  currentTermIndex: number,
+  records: Array<DayRecord | undefined>
+): FarmingPrescription {
+  const term = SOLAR_TERMS[currentTermIndex] ?? SOLAR_TERMS[0];
+  const valid = records.filter((r): r is DayRecord => Boolean(r));
+  const avgTemp = valid.length ? (valid.reduce((s, r) => s + r.tMean, 0) / valid.length).toFixed(1) : String(term.defaultTemp);
+  const maxRisk = valid.length ? Math.max(...valid.map((r) => r.diseaseRisk)) : 10;
+
+  let headline = `${term.name}农情正常 · 日均温约 ${avgTemp}℃`;
+  if (maxRisk >= 62) {
+    headline = `${term.name}病害预警 · 局部田块流行风险达 ${maxRisk}%`;
+  } else if (valid.some((r) => r.waterStress >= 0.45)) {
+    headline = `${term.name}水分胁迫预警 · 注意及时排灌调控`;
+  } else if (preset.crop === 'rice' && currentTermIndex === 10) {
+    headline = `${term.name}关键农事 · 水稻够苗晒田控蘖窗口`;
+  } else if (preset.crop === 'wheat' && currentTermIndex === 5) {
+    headline = `${term.name}关键农事 · 冬小麦抽穗扬花防赤霉病`;
+  } else if (preset.crop === 'wheat' && currentTermIndex === 7) {
+    headline = `${term.name}关键农事 · 灌浆期“一喷三防”抗干热风`;
+  }
+
+  const items: PlotPrescriptionItem[] = preset.conditions.map((cond, idx) => {
+    const rec = records[idx];
+    if (!rec) {
+      return {
+        plotIndex: idx,
+        plotName: cond.shortName,
+        color: cond.color,
+        level: 'normal',
+        levelLabel: '待播',
+        diagnosis: '等待进入播种节气。',
+        action: '做好整地、清沟与底肥筹备。',
+      };
+    }
+
+    // 针对 4 块田各自当前指标精准诊断开方
+    if (rec.sterile) {
+      return {
+        plotIndex: idx,
+        plotName: cond.shortName,
+        color: cond.color,
+        level: 'danger',
+        levelLabel: '灾害高危',
+        diagnosis: `遭遇低温寒露风致颖花不育，健康 ${rec.health}。`,
+        action: '立即灌深水护胎保温，叶面喷施磷酸二氢钾缓解冷害。',
+      };
+    }
+    if (preset.crop !== 'rice' && rec.soilWaterPct >= 92) {
+      return {
+        plotIndex: idx,
+        plotName: cond.shortName,
+        color: cond.color,
+        level: 'danger',
+        levelLabel: '渍害高危',
+        diagnosis: `土壤含水 ${rec.soilWaterPct}% 近饱和，根系缺氧，LAI 仅 ${rec.lai.toFixed(2)}。`,
+        action: '紧急开挖“三沟”清沟沥水，改旱地高畦并中耕散墒透气。',
+      };
+    }
+    if (rec.waterStress >= 0.4) {
+      return {
+        plotIndex: idx,
+        plotName: cond.shortName,
+        color: cond.color,
+        level: 'danger',
+        levelLabel: '干旱告警',
+        diagnosis: `土壤含水降至 ${rec.soilWaterPct}%，水分胁迫 ${(rec.waterStress * 100).toFixed(0)}%。`,
+        action: preset.crop === 'rice' ? '立即复水建立浅水层，缓解孕穗/抽穗旱害。' : '抢浇关键期救命水（滴灌/喷灌），防卡脖旱秃尖。',
+      };
+    }
+    if (rec.diseaseRisk >= 58) {
+      const diseaseAdvice =
+        preset.crop === 'wheat'
+          ? '抢在扬花初期喷施氰烯菌酯/戊唑醇防赤霉病，控氮降湿。'
+          : preset.crop === 'rice'
+          ? '立即排水搁田降低田间湿度，重点防治纹枯病与稻瘟病。'
+          : preset.crop === 'rapeseed'
+          ? '清沟排湿并喷施咪鲜胺/菌核净防控油菜菌核病。'
+          : '加强通风降湿，及时防治叶斑病与穗腐病。';
+      return {
+        plotIndex: idx,
+        plotName: cond.shortName,
+        color: cond.color,
+        level: 'warn',
+        levelLabel: '病害预警',
+        diagnosis: `群体 LAI=${rec.lai.toFixed(2)}，病害风险升至 ${rec.diseaseRisk}%。`,
+        action: diseaseAdvice,
+      };
+    }
+    if (preset.crop === 'rice' && rec.stage === 2 && cond.config.sunDryPaddy) {
+      return {
+        plotIndex: idx,
+        plotName: cond.shortName,
+        color: cond.color,
+        level: 'normal',
+        levelLabel: '晒田调控',
+        diagnosis: `土壤水分控至 ${rec.soilWaterPct}%，群体稳健（LAI=${rec.lai.toFixed(2)}）。`,
+        action: '继续执行“够苗晒田”至田面微裂、白根上翻后复水孕穗。',
+      };
+    }
+    if (cond.config.fertilizer < 25) {
+      return {
+        plotIndex: idx,
+        plotName: cond.shortName,
+        color: cond.color,
+        level: 'warn',
+        levelLabel: '脱肥预警',
+        diagnosis: `冠层偏弱（LAI=${rec.lai.toFixed(2)}），养分供给不足。`,
+        action: '结合降雨或灌溉及时追施氮钾平衡肥，促苗转壮。',
+      };
+    }
+    if (cond.config.terrain === 'greenhouse' && rec.tMean >= 26) {
+      return {
+        plotIndex: idx,
+        plotName: cond.shortName,
+        color: cond.color,
+        level: 'warn',
+        levelLabel: '棚温偏高',
+        diagnosis: `棚内均温 ${rec.tMean}℃，湿度积聚易诱发病害。`,
+        action: '中午及时揭膜通风降湿降温，避免高温灼花。',
+      };
+    }
+    return {
+      plotIndex: idx,
+      plotName: cond.shortName,
+      color: cond.color,
+      level: 'normal',
+      levelLabel: '长势优良',
+      diagnosis: `PVT ${rec.pvt.toFixed(0)}% · LAI ${rec.lai.toFixed(2)} · 健康 ${rec.health}。`,
+      action: '维持当前水肥节律，按节气巡田监测气象变化即可。',
+    };
+  });
+
+  return {
+    solarTermName: term.name,
+    headline,
+    agronomyTip: term.agronomyPrinciple,
+    items,
+  };
+}

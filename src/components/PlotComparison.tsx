@@ -34,10 +34,10 @@ export function PlotComparison({ open, plots, onClose }: PlotComparisonProps) {
         四块田共享气象。做对照时，把两块田设为相同作物和阶段，再只改一项管理条件。
       </p>
       <div className="overflow-x-auto rounded-xl border border-slate-700">
-        <table className="w-full min-w-[39rem] border-collapse text-left text-xs">
+        <table className="w-full min-w-[52rem] border-collapse text-left text-xs">
           <thead className="bg-slate-800 text-slate-300">
             <tr>
-              {['地块 / 作物', '板块 / 灌溉', '施肥', '土壤湿度', '积温 (°C·d)', '健康', '病虫害风险', '预估亩产 (kg)'].map((label) => (
+              {['地块 / 作物', '板块 / 灌溉', '施肥', '土壤湿度', 'PVT / 积温', '叶面积 LAI', '健康 / 病险', '产量三要素 (穗×粒×千粒重)', '预估亩产 (kg)'].map((label) => (
                 <th key={label} scope="col" className="px-2.5 py-2.5 font-medium">{label}</th>
               ))}
             </tr>
@@ -55,10 +55,19 @@ export function PlotComparison({ open, plots, onClose }: PlotComparisonProps) {
                 </td>
                 <td className="px-2.5 py-3 tabular-nums">{plot.fertilizer}%</td>
                 <td className="px-2.5 py-3 tabular-nums">{plot.soilMoisture}%</td>
-                <td className="px-2.5 py-3 tabular-nums">{plot.accumulatedTemp.toFixed(1)}</td>
-                <td className="px-2.5 py-3 tabular-nums">{plot.healthScore}</td>
-                <td className="px-2.5 py-3 tabular-nums">{plot.pestRisk}%</td>
-                <td className="px-2.5 py-3 tabular-nums">{plot.estimatedYield}</td>
+                <td className="px-2.5 py-3 tabular-nums">
+                  <span className="text-emerald-300 font-medium">{plot.pvt.toFixed(1)}%</span>
+                  <span className="block text-[10px] text-slate-400">{plot.accumulatedTemp.toFixed(0)} ℃·d</span>
+                </td>
+                <td className="px-2.5 py-3 tabular-nums text-sky-300 font-medium">{plot.lai.toFixed(2)}</td>
+                <td className="px-2.5 py-3 tabular-nums">
+                  <span>{plot.healthScore}</span>
+                  <span className="block text-[10px] text-amber-300">病险 {plot.pestRisk}%</span>
+                </td>
+                <td className="px-2.5 py-3 tabular-nums text-[11px] text-slate-300">
+                  {plot.yieldComponents.paniclesPerMu} × {plot.yieldComponents.grainsPerPanicle} × {plot.yieldComponents.thousandGrainWeight}g
+                </td>
+                <td className="px-2.5 py-3 tabular-nums font-semibold text-amber-300">{plot.estimatedYield}</td>
               </tr>
             ))}
           </tbody>

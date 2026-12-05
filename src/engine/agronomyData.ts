@@ -4,6 +4,8 @@
 // 引用编号与 ReferencesPanel 联动，在 UI 中以 [n] 角标呈现。
 // ============================================================================
 
+import { BIO_REFERENCES } from './bio/bioRefs';
+
 export interface Reference {
   id: number;
   key: string;
@@ -125,9 +127,33 @@ export const REFERENCES: Reference[] = [
   },
 ];
 
+export const CROPGROW_REFERENCES: Reference[] = [
+  {
+    id: 35,
+    key: 'njau-cropgrow-book',
+    title: '作物系统模拟及智能管理（CropGrow 模型体系）',
+    source: '曹卫星, 罗卫红 编著. 华文出版社 / 科学出版社, 2003（南京农业大学国家信息农业工程技术中心）',
+    detail: '系统阐述生理发育时间 PVT（基于三基点非线性热效应 RTE、光周期效应 RPE 与春化效应 RVE）、叶面积指数（LAI）动态扩展与衰老、水分/氮素胁迫及产量构成三要素（穗数×粒数×千粒重）机理模型。',
+  },
+  {
+    id: 36,
+    key: 'njau-wheatgrow-ricegrow',
+    title: '基于生理发育时间的小麦/水稻生育期与产量形成动态模拟（WheatGrow / RiceGrow）',
+    source: '曹卫星, 朱艳, 严美春, 刘小军 等. 作物学报 / 中国农业科学（南京农业大学农学院）',
+    detail: '以生理发育时间 PVT 替代单一线性积温预测拔节、抽穗、灌浆成熟期；构建冠层 LAI 动态及干物质分配模块，精准量化水肥管理、晒田控蘖与花期逆境对穗数、穗粒数与千粒重的分解贡献。',
+  },
+];
+
+// 全站统一参考文献目录：[1]-[14] 农学基础 + [15]-[34] 植保昆虫库 + [35]-[36] 南农 CropGrow 模型
+export const ALL_REFERENCES: Reference[] = [
+  ...REFERENCES,
+  ...BIO_REFERENCES,
+  ...CROPGROW_REFERENCES,
+];
+
 // 根据 key 取引用编号（UI 角标用）
 export function refId(key: string): number {
-  return REFERENCES.find((r) => r.key === key)?.id ?? 0;
+  return ALL_REFERENCES.find((r) => r.key === key)?.id ?? 0;
 }
 
 // ============================================================================
@@ -152,6 +178,14 @@ export interface CropAgroProfile {
   kc: [number, number, number];
   preferPaddy: boolean;
   baseYield: number;
+  // CropGrow 扩展参数：峰值 LAI、光周期类型与标准产量构成三要素 [35][36]
+  maxLai: number;
+  photoperiodType: 'short' | 'long' | 'neutral';
+  yieldBaseComponents: {
+    paniclesPerMu: number;       // 万穗/亩（油菜为万角果/亩）
+    grainsPerPanicle: number;    // 粒/穗（油菜为粒/角）
+    thousandGrainWeight: number; // 千粒重 g
+  };
   // 春化（仅冬小麦）[5]
   vernalization?: { tempMin: number; tempMax: number; daysRequired: number };
   // 特殊敏感期灾害
@@ -173,8 +207,11 @@ export const AGRO_PROFILES: Record<string, CropAgroProfile> = {
     kc: [1.05, 1.2, 0.9],               // [12] FAO-56 水稻
     preferPaddy: true,
     baseYield: 650,
+    maxLai: 6.5,
+    photoperiodType: 'short',
+    yieldBaseComponents: { paniclesPerMu: 21.8, grainsPerPanicle: 118, thousandGrainWeight: 25.3 }, // 21.8*118*25.3/100 ≈ 651 kg/亩
     coldDewWind: { tempThreshold: 22, consecutiveDays: 3 }, // [3][4] 籼型杂交稻
-    citeKeys: ['cardinal-temps', 'rice-3point-cma', 'cold-dew-wind', 'crop-cultivation'],
+    citeKeys: ['cardinal-temps', 'rice-3point-cma', 'cold-dew-wind', 'crop-cultivation', 'njau-cropgrow-book', 'njau-wheatgrow-ricegrow'],
   },
   wheat: {
     crop: 'wheat',
@@ -189,8 +226,11 @@ export const AGRO_PROFILES: Record<string, CropAgroProfile> = {
     kc: [0.4, 1.15, 0.4],               // [12] FAO-56 冬小麦
     preferPaddy: false,
     baseYield: 520,
+    maxLai: 5.8,
+    photoperiodType: 'long',
+    yieldBaseComponents: { paniclesPerMu: 40.5, grainsPerPanicle: 32, thousandGrainWeight: 40.2 }, // 40.5*32*40.2/100 ≈ 521 kg/亩
     vernalization: { tempMin: 0, tempMax: 7, daysRequired: 25 }, // [5] 半冬性 0–7℃、20–30 天
-    citeKeys: ['cardinal-temps', 'wheat-vernalization', 'dry-hot-wind', 'fusarium-head-blight', 'wheat-base-temp'],
+    citeKeys: ['cardinal-temps', 'wheat-vernalization', 'dry-hot-wind', 'fusarium-head-blight', 'wheat-base-temp', 'njau-cropgrow-book', 'njau-wheatgrow-ricegrow'],
   },
   rapeseed: {
     crop: 'rapeseed',
@@ -205,7 +245,10 @@ export const AGRO_PROFILES: Record<string, CropAgroProfile> = {
     kc: [0.5, 1.1, 0.5],
     preferPaddy: false,
     baseYield: 210,
-    citeKeys: ['cardinal-temps'],
+    maxLai: 4.8,
+    photoperiodType: 'long',
+    yieldBaseComponents: { paniclesPerMu: 280.0, grainsPerPanicle: 20, thousandGrainWeight: 3.75 }, // 280万角果/亩*20粒/角*3.75g/100 = 210 kg/亩
+    citeKeys: ['cardinal-temps', 'njau-cropgrow-book'],
   },
   maize: {
     crop: 'maize',
@@ -220,7 +263,10 @@ export const AGRO_PROFILES: Record<string, CropAgroProfile> = {
     kc: [0.4, 1.2, 0.6],                // [12] FAO-56 玉米
     preferPaddy: false,
     baseYield: 620,
-    citeKeys: ['cardinal-temps', 'maize-climate'],
+    maxLai: 5.5,
+    photoperiodType: 'short',
+    yieldBaseComponents: { paniclesPerMu: 0.44, grainsPerPanicle: 470, thousandGrainWeight: 300.0 }, // 0.44万穗/亩*470粒/穗*300g/100 ≈ 620 kg/亩
+    citeKeys: ['cardinal-temps', 'maize-climate', 'njau-cropgrow-book'],
   },
   cotton: {
     crop: 'cotton', label: '棉花',
@@ -234,6 +280,9 @@ export const AGRO_PROFILES: Record<string, CropAgroProfile> = {
     kc: [0.4, 1.15, 0.65],
     preferPaddy: false,
     baseYield: 280, // kg/亩 籽棉
+    maxLai: 4.5,
+    photoperiodType: 'neutral',
+    yieldBaseComponents: { paniclesPerMu: 5.0, grainsPerPanicle: 10, thousandGrainWeight: 560 },
     citeKeys: ['cardinal-temps', 'crop-cultivation'],
   },
   soybean: {
@@ -248,6 +297,9 @@ export const AGRO_PROFILES: Record<string, CropAgroProfile> = {
     kc: [0.45, 1.1, 0.55],
     preferPaddy: false,
     baseYield: 180,
+    maxLai: 4.6,
+    photoperiodType: 'short',
+    yieldBaseComponents: { paniclesPerMu: 40.0, grainsPerPanicle: 2.3, thousandGrainWeight: 195 },
     citeKeys: ['cardinal-temps', 'crop-cultivation'],
   },
   eggplant: {
@@ -262,6 +314,9 @@ export const AGRO_PROFILES: Record<string, CropAgroProfile> = {
     kc: [0.55, 1.1, 0.9],
     preferPaddy: false,
     baseYield: 3200, // kg/亩 鲜菜果
+    maxLai: 4.2,
+    photoperiodType: 'neutral',
+    yieldBaseComponents: { paniclesPerMu: 1.6, grainsPerPanicle: 10, thousandGrainWeight: 20000 },
     citeKeys: ['cardinal-temps'],
   },
   pear: {
@@ -276,6 +331,9 @@ export const AGRO_PROFILES: Record<string, CropAgroProfile> = {
     kc: [0.5, 1.0, 0.7],
     preferPaddy: false,
     baseYield: 2200, // kg/亩 鲜果
+    maxLai: 4.5,
+    photoperiodType: 'neutral',
+    yieldBaseComponents: { paniclesPerMu: 1.0, grainsPerPanicle: 10, thousandGrainWeight: 22000 },
     citeKeys: ['cardinal-temps'],
   },
   apple: {
@@ -290,6 +348,9 @@ export const AGRO_PROFILES: Record<string, CropAgroProfile> = {
     kc: [0.5, 1.05, 0.7],
     preferPaddy: false,
     baseYield: 2500,
+    maxLai: 4.6,
+    photoperiodType: 'neutral',
+    yieldBaseComponents: { paniclesPerMu: 1.1, grainsPerPanicle: 10, thousandGrainWeight: 22700 },
     citeKeys: ['cardinal-temps'],
   },
   peach: {
@@ -304,6 +365,9 @@ export const AGRO_PROFILES: Record<string, CropAgroProfile> = {
     kc: [0.5, 1.0, 0.65],
     preferPaddy: false,
     baseYield: 2000,
+    maxLai: 4.3,
+    photoperiodType: 'neutral',
+    yieldBaseComponents: { paniclesPerMu: 1.0, grainsPerPanicle: 10, thousandGrainWeight: 20000 },
     citeKeys: ['cardinal-temps'],
   },
 

@@ -8,6 +8,7 @@
 import { AGRO_PROFILES, TERRAIN_AGRO, CropAgroProfile } from './agronomyData';
 import { diseasesOfCrop, pestsOfCrop, createDiseaseState, createInsectState, stepDisease, stepInsect, DayWeather as EpiWeather } from './bio/epidemiology';
 import { SOLAR_TERMS } from './phenologyEngine';
+import type { YieldComponents } from '../types/simulation';
 
 export type TrialCrop = keyof typeof AGRO_PROFILES;
 export type TrialTerrain = keyof typeof TERRAIN_AGRO;
@@ -18,6 +19,7 @@ export interface TrialConfig {
   fertilizer: number;        // 0~100（相对施肥量）
   irrigated: boolean;        // 是否按需灌溉（保持土壤水分不低于需求的 75%）
   sowDoy: number;            // 播种年积日 1~365
+  sunDryPaddy?: boolean;     // 水稻分蘖末期是否执行“够苗晒田”调控 [13][36]
   label?: string;
   // 组级天气修正：当"自变量"本身是气象因子时使用（如偏冷/偏暖年）。
   // 与实验级 WeatherControl 合并后生成该组专属天气序列。
@@ -59,6 +61,8 @@ export interface DayRecord {
   rainMm: number;
   gddDay: number;
   cumGdd: number;
+  pvt: number;               // 0~100% 生理发育进度 (CropGrow PVT) [35][36]
+  lai: number;               // 叶面积指数 (LAI, m²/m²) [35][36]
   stage: number;             // 0~4（锁定情况下会停滞）
   stageName: string;
   stageLocked: boolean;
@@ -68,6 +72,7 @@ export interface DayRecord {
   diseaseRisk: number;       // 0~100
   health: number;            // 0~100
   heightCm: number;          // 株高代理（logistic 生长）
+  estimatedYieldNow: number; // 当日动态预估亩产 (kg/亩)
   sterile: boolean;          // 是否发生不育/绝收级灾害
 }
 
@@ -77,7 +82,11 @@ export interface TrialResult {
   events: TrialEvent[];
   finalHealth: number;
   finalStage: number;
+  finalPvt: number;          // 最终生理发育进度 0~100%
+  maxLai: number;            // 全生育期峰值叶面积指数 LAI
   estimatedYield: number;    // kg/亩
+  yieldComponents: YieldComponents; // 产量构成三要素（穗数/穗粒数/千粒重）[35][36]
+  sunDried: boolean;         // 是否触发水稻晒田控蘖
   totalGdd: number;
   daysToHeading: number | null;   // stage 3 到达天数（积温法则验证的关键证据）
   vernalizedDays: number;
@@ -187,6 +196,29 @@ function stageClass(stage: number): 0 | 1 | 2 {
 // 株高 logistic 代理（成熟株高：水稻100cm 小麦90 油菜150 玉米220）
 const MAX_HEIGHT: Record<string, number> = { rice: 100, wheat: 90, rapeseed: 150, maize: 220, cotton: 110, soybean: 70, eggplant: 80, pear: 350, apple: 380, peach: 320 };
 
+// ---- CropGrow 相对热效应 RTE(T)：基于三基点温度的非线性响应 [9][35][36] ----
+export function relativeThermalEffect(t: number, tb: number, topt: number, tmax: number): number {
+  if (t <= tb || t >= tmax) return 0;
+  if (t <= topt) {
+    const x = (t - tb) / Math.max(1, topt - tb);
+    return Math.sin((x * Math.PI) / 2);
+  }
+  const x = (tmax - t) / Math.max(1, tmax - topt);
+  return Math.sin((x * Math.PI) / 2);
+}
+
+// ---- CropGrow 相对光周期效应 RPE(doy)：长江中下游约 32°N 昼长近似 [35][36] ----
+export function relativePhotoperiodEffect(doy: number, type: 'short' | 'long' | 'neutral'): number {
+  if (type === 'neutral') return 1.0;
+  const dl = 12 + 2.2 * Math.sin((2 * Math.PI * (doy - 80)) / 365); // ~9.8h ~ 14.2h
+  if (type === 'long') {
+    // 长日照作物（冬小麦/油菜）：白昼越长发育越快
+    return Math.max(0.72, Math.min(1.05, 0.72 + ((dl - 10) / 4.2) * 0.33));
+  }
+  // 短日照作物（水稻/玉米）：白昼缩短促进生殖转化
+  return Math.max(0.75, Math.min(1.05, 1.05 - Math.max(0, dl - 11.5) * 0.09));
+}
+
 // ============================================================================
 // 核心：逐日模拟
 // ============================================================================
@@ -201,10 +233,17 @@ export function simulateTrial(
   const records: DayRecord[] = [];
 
   let cumGdd = 0;
+  let cumPvtRaw = 0;
+  let maxLai = 0;
   let stage = 0;
   let stageLocked = false;
   let vernDays = 0;
   let vernNotified = false;
+  let sunDried = false;
+  let sunDryNotified = false;
+  let sunDryDays = 0;
+  let scabPenalty = 0;          // 冬小麦赤霉病对穗粒数/千粒重的专项折减 [7]
+  let dryHotPenalty = 0;        // 干热风对千粒重的专项折减 [6]
   let soilWater = 62 + terrain.moistureBonus * 0.4;
   let health = 92;
   let diseaseRisk = 10;
@@ -233,8 +272,17 @@ export function simulateTrial(
   let daysToHeading: number | null = null;
   const rnd = mulberry32(seed * 7919 + 13);
 
-  // ── 病虫害库驱动：选出该作物在本季节窗口内的具体病害/害虫 ──
-  const cropDiseases = diseasesOfCrop(config.crop).slice(0, 3).map((d) => ({ spec: d, st: createDiseaseState(d.key) }));
+  // CropGrow 满生育期 PVT 参考基数（按最适日等效发育日标定）[35][36]
+  const pvtTarget = Math.max(45, (agro.gddTotal / Math.max(8, agro.optTemp - agro.baseTemp)) * 0.92);
+
+  // ── 病虫害库驱动：优先匹配以当前作物为核心寄主(hosts[0])的病害，避免跨作物病毒误报 ──
+  const allCropDiseases = diseasesOfCrop(config.crop);
+  const primaryDiseases = allCropDiseases.filter((d) => d.hosts[0] === config.crop);
+  const selectedDiseases = (primaryDiseases.length > 0
+    ? primaryDiseases
+    : allCropDiseases.filter((d) => d.rhMin > 0 || d.wetHours > 0)
+  ).slice(0, 3);
+  const cropDiseases = selectedDiseases.map((d) => ({ spec: d, st: createDiseaseState(d.key) }));
   const cropPests = pestsOfCrop(config.crop).filter((pp) => pp.type === 'pest').slice(0, 2).map((pp) => ({ spec: pp, st: createInsectState(pp.key) }));
   const pestDamageCap = 18;
   let pestDamageAcc = 0;
@@ -245,7 +293,7 @@ export function simulateTrial(
   for (let day = 0; day < weather.length; day++) {
     const w = weather[day];
     const doy = w.doy;
-    // ---- 1. 热时间：设施增温 + 有效积温（超过上限温度部分不计入）[1][9] ----
+    // ---- 1. 热时间与 CropGrow 生理发育时间 PVT（RTE × RPE × RVE）[1][9][35][36] ----
     const effTmean = w.tMean + terrain.tempBonus;
     const effTmax = w.tMax + terrain.tempBonus;
     const effTmin = w.tMin + terrain.tempBonus;
@@ -253,21 +301,28 @@ export function simulateTrial(
     const gddDay = Math.max(0, cappedT - agro.baseTemp);
     cumGdd += gddDay;
 
-    // ---- 2. 春化作用（冬小麦必需低温阶段）[5] ----
+    // ---- 2. 春化作用（冬小麦必需低温阶段）[5][35] ----
+    let rve = 1.0;
     if (agro.vernalization) {
       const v = agro.vernalization;
       if (effTmean >= v.tempMin - 2 && effTmean <= v.tempMax) {
         vernDays += 1;
       }
+      rve = Math.min(1, 0.25 + 0.75 * (vernDays / v.daysRequired));
       if (!vernNotified && vernDays >= v.daysRequired) {
         vernNotified = true;
-        events.push({ day, doy, type: 'vernalization', message: `春化完成：累计 ${vernDays} 天 0~7℃ 低温，麦苗具备拔节抽穗的生理资格 [5]`, refIds: [5] });
+        events.push({ day, doy, type: 'vernalization', message: `春化完成：累计 ${vernDays} 天 0~7℃ 低温，麦苗具备拔节抽穗的生理资格 [5][35]`, refIds: [5, 35] });
       }
     }
 
-    // ---- 3. 发育阶段推进（积温比例；小麦未春化则锁定在分蘖前）[5][9] ----
-    // stageGddFraction 语义：进入该阶段所需的积温占全生育期比例（末位为成熟点）
-    const frac = cumGdd / agro.gddTotal;
+    const rte = relativeThermalEffect(effTmean, agro.baseTemp, agro.optTemp, agro.maxTemp);
+    const rpe = relativePhotoperiodEffect(doy, agro.photoperiodType);
+    const pvtDay = rte * rpe * rve;
+    cumPvtRaw += pvtDay;
+    const pvtPct = Math.min(100, Math.round((cumPvtRaw / pvtTarget) * 1000) / 10);
+
+    // ---- 3. 发育阶段推进（积温/PVT 协同驱动；小麦未春化则锁定在分蘖前）[5][9][35] ----
+    const frac = Math.min(1.05, (cumGdd / agro.gddTotal) * 0.65 + (cumPvtRaw / pvtTarget) * 0.35);
     let targetStage = 0;
     for (let s = 0; s < 5; s++) {
       const enterFrac = s === 0 ? 0 : (agro.stageGddFraction[s - 1] + agro.stageGddFraction[s]) / 2;
@@ -298,9 +353,21 @@ export function simulateTrial(
     const etc = pet * kcOf(stage);
     waterMm -= etc * (soilWater > 30 ? 1 : 0.55);
     if (config.irrigated) {
-      // 按需灌溉：低于需求的 75% 即补水至需求线 [13]
-      const needMm = (needOf(stage) / 100) * capMm;
-      if (waterMm < needMm * 0.75) waterMm = needMm;
+      // 水稻晒田机制：分蘖末期（stage 2 前期）若开启晒田，控水至 62~70% FC 抑制无效分蘖 [13][36]
+      const inSunDryWindow = config.crop === 'rice' && stage === 2 && sunDryDays < 10 && (config.sunDryPaddy ?? config.fertilizer <= 82);
+      if (inSunDryWindow) {
+        sunDryDays++;
+        sunDried = true;
+        waterMm = Math.min(waterMm, capMm * 0.68);
+        if (!sunDryNotified) {
+          sunDryNotified = true;
+          events.push({ day, doy, type: 'info', message: `执行“够苗晒田”控水搁田：抑制无效分蘖、促进根系下扎、提升成穗率并降低纹枯病风险 [13][36]`, refIds: [13, 36] });
+        }
+      } else {
+        // 按需灌溉：低于需求的 75% 即补水至需求线 [13]
+        const needMm = (needOf(stage) / 100) * capMm;
+        if (waterMm < needMm * 0.75) waterMm = needMm;
+      }
     } else if (config.terrain === 'paddy' && agro.preferPaddy) {
       waterMm = Math.max(waterMm, capMm * 0.55);
     }
@@ -374,7 +441,8 @@ export function simulateTrial(
         dryHotStreak++;
         if (dryHotStreak === 2) {
           permanentDamage += 12;
-          heatFlowerPenalty += 0.15;
+          heatFlowerPenalty += 0.12;
+          dryHotPenalty = Math.min(0.24, dryHotPenalty + 0.09);
           events.push({ day, doy, type: 'dry-hot-wind', message: `干热风：最高气温 ${w.tMax.toFixed(1)}℃ + 低湿强光，蒸腾过旺"青枯逼熟"、千粒重下降 [6]`, refIds: [6] });
         }
       } else dryHotStreak = 0;
@@ -386,10 +454,12 @@ export function simulateTrial(
     humidMemory = Math.max(0, humidMemory * 0.72 + (humidDay ? 1 : 0));
     const sensitiveStage = stage === 3 || (config.crop === 'wheat' && stage === 4);
     const fertLush = config.fertilizer > 80 ? 1.35 : config.fertilizer > 55 ? 1.0 : 0.8;
-    let targetRisk = 8 + humidMemory * 15 * fertLush + (sensitiveStage ? 12 : 0) + (config.terrain === 'greenhouse' && effTmean > 24 ? 14 : 0);
-    if (config.crop === 'wheat' && stage === 3 && humidMemory >= 1.8) {
+    const sunDryDiseaseBonus = config.crop === 'rice' && sunDried ? -10 : 0;
+    let targetRisk = Math.max(5, 8 + humidMemory * 15 * fertLush + (sensitiveStage ? 12 : 0) + (config.terrain === 'greenhouse' && effTmean > 24 ? 14 : 0) + sunDryDiseaseBonus);
+    if (config.crop === 'wheat' && stage === 3 && humidMemory >= 1.5) {
       targetRisk += 22; // 抽穗扬花期连阴雨：赤霉病流行窗口 [7]
-      if (rnd() < 0.25) events.push({ day, doy, type: 'disease', message: `抽穗扬花期连续阴雨高湿：赤霉病侵染窗口开启（相对湿度≥80%日数是主控因子）[7]`, refIds: [7] });
+      scabPenalty = Math.min(0.28, scabPenalty + 0.035 * fertLush);
+      if (rnd() < 0.25) events.push({ day, doy, type: 'disease', message: `抽穗扬花期连续阴雨高湿：小麦赤霉病侵染窗口开启（RH≥80%日数为主控因子），穗粒数与千粒重受损 [7]`, refIds: [7] });
     }
     targetRisk = Math.min(96, targetRisk);
     diseaseRisk = diseaseRisk + (targetRisk - diseaseRisk) * 0.25;
@@ -447,10 +517,29 @@ export function simulateTrial(
     const stressNow = waterStress * 18 + tempStress * 20 + (diseaseRisk > 55 ? (diseaseRisk - 55) * 0.22 : 0);
     health = Math.max(5, Math.min(100, 96 - stressNow - permanentDamage));
 
-    // ---- 9. 株高 logistic 代理（积温驱动 + 胁迫折减）----
+    // ---- 9. 株高 logistic 代理 + CropGrow 叶面积指数 LAI 动态模型 [35][36] ----
     const growFrac = Math.min(1, frac);
     const stressCut = 1 - Math.min(0.45, (waterStressIntegral / (day + 1)) * 0.3);
     const heightCm = Math.round((MAX_HEIGHT[config.crop] / (1 + Math.exp(-7 * (growFrac - 0.42)))) * stressCut * 10) / 10;
+
+    // LAI 随发育进程先 S 型扩展至抽穗期峰值(growFrac≈0.68)，灌浆成熟期自然衰老回落
+    const laiCurve = growFrac <= 0.68
+      ? 1 / (1 + Math.exp(-9.5 * (growFrac - 0.34)))
+      : Math.max(0.32, 1 - Math.pow((growFrac - 0.68) / 0.42, 1.65) * 0.65);
+    const fertLaiFactor = 0.68 + Math.min(100, config.fertilizer) * 0.0052; // 高氮冠层郁闭偏高
+    const healthLaiFactor = 0.45 + (health / 100) * 0.55;
+    const sunDryLaiTrim = config.crop === 'rice' && sunDried && stage === 2 ? 0.94 : 1.0;
+    const lai = Math.round(Math.max(0.08, agro.maxLai * laiCurve * fertLaiFactor * stressCut * healthLaiFactor * sunDryLaiTrim) * 100) / 100;
+    if (lai > maxLai) maxLai = lai;
+
+    // 当日动态产量构成三要素与预估亩产（供折线图实时展示）[35][36]
+    const fDay = Math.min(100, config.fertilizer);
+    const fertDay = fDay < 15 ? 0.55 + (fDay / 15) * 0.25 : fDay < 55 ? 0.8 + ((fDay - 15) / 40) * 0.2 : fDay <= 85 ? 1.0 : Math.max(0.82, 1.0 - (fDay - 85) * 0.012);
+    const meanWsNow = waterStressIntegral / (day + 1);
+    const waterDay = 1 - Math.min(0.52, meanWsNow * 0.82);
+    const healthDay = 0.48 + (health / 100) * 0.52;
+    const stageYieldNow = [0.06, 0.18, 0.42, 0.78, 1.0][stage];
+    const estimatedYieldNow = Math.round(agro.baseYield * fertDay * waterDay * healthDay * stageYieldNow * (sterile ? 0.35 : 1 - Math.min(0.28, heatFlowerPenalty + scabPenalty * 0.6)));
 
     records.push({
       day, doy, solarTerm: solarTermOf(doy),
@@ -458,6 +547,8 @@ export function simulateTrial(
       rainMm: w.rainMm,
       gddDay: Math.round(gddDay * 10) / 10,
       cumGdd: Math.round(cumGdd),
+      pvt: stageLocked ? Math.min(45, pvtPct) : pvtPct,
+      lai,
       stage, stageName: STAGE_SHORT[stage], stageLocked,
       soilWaterPct: Math.round(soilWater),
       waterStress: Math.round(waterStress * 100) / 100,
@@ -465,14 +556,13 @@ export function simulateTrial(
       diseaseRisk: Math.round(diseaseRisk),
       health: Math.round(health),
       heightCm,
+      estimatedYieldNow,
       sterile,
     });
   }
 
-  // ---- 产量合成：基础产量 × 养分响应 × 水分响应 × 健康 × 灾害 ----
-  // 养分：报酬递减——过低不足、适量最优、过量徒长倒伏 [13]
+  // ---- CropGrow 产量构成三要素（穗数 × 穗粒数 × 千粒重 / 100 = 亩产 kg/亩）[35][36] ----
   const f = Math.min(100, config.fertilizer);
-  // 养分响应分段平台型：严重缺乏减产 → 适量区(55~85)稳定在高位平台 → 过量徒长回落 [13]
   const fertFactor = f < 15 ? 0.55 + (f / 15) * 0.25
     : f < 55 ? 0.8 + ((f - 15) / 40) * 0.2
     : f <= 85 ? 1.0
@@ -480,18 +570,43 @@ export function simulateTrial(
   const meanWaterStress = waterStressIntegral / Math.max(1, weather.length);
   const waterFactor = 1 - Math.min(0.55, meanWaterStress * 0.85); // FAO：减产与蒸散亏缺近似线性 [12]
   const healthFactor = 0.45 + (health / 100) * 0.55;
-  // 籽粒产量只有在抽穗开花后才存在：未抽穗几乎绝收（春化不足的小麦=只长叶不结穗 [5]）
   const stageFactor = [0, 0.02, 0.08, 0.55, 1][stage];
-  const disasterFactor = sterile ? 0.35 : 1 - Math.min(0.22, heatFlowerPenalty);
-  const estimatedYield = Math.round(agro.baseYield * fertFactor * waterFactor * healthFactor * stageFactor * disasterFactor);
+  const sunDryPanicleFactor = config.crop === 'rice' ? (sunDried ? 1.05 : f > 82 ? 0.88 : 0.96) : 1.0;
+
+  const baseComp = agro.yieldBaseComponents;
+  // 1) 有效穗数（受水肥、渍害、春化、晒田控蘖主导）
+  const panicleFactor = Math.max(0.05, fertFactor * Math.pow(waterFactor, 0.45) * Math.pow(healthFactor, 0.35) * sunDryPanicleFactor * (stageLocked ? 0.04 : stage <= 1 ? 0.12 : stage === 2 ? 0.3 : 1));
+  const paniclesPerMu = Math.round(baseComp.paniclesPerMu * panicleFactor * 100) / 100;
+
+  // 2) 穗粒数（受花期高温、寒露风不育、赤霉病、抽穗期水分亏缺主导）
+  const grainFactor = Math.max(0.1, Math.pow(waterFactor, 0.35) * (sterile ? 0.38 : 1 - Math.min(0.32, heatFlowerPenalty * 0.8 + scabPenalty * 0.75)) * (stage <= 2 ? 0.35 : stage === 3 ? 0.78 : 1));
+  const grainsPerPanicle = Math.round(baseComp.grainsPerPanicle * grainFactor * 10) / 10;
+
+  // 3) 千粒重（受灌浆期干热风、赤霉病、后期叶面积衰老与植株健康主导）
+  const laiFillBonus = Math.max(0.75, Math.min(1.06, maxLai / Math.max(1, agro.maxLai * 0.88)));
+  const tgwFactor = Math.max(0.35, Math.pow(healthFactor, 0.55) * Math.pow(waterFactor, 0.2) * (1 - Math.min(0.3, dryHotPenalty + scabPenalty * 0.55)) * laiFillBonus * (stage < 4 ? 0.75 : 1));
+  const thousandGrainWeight = Math.round(baseComp.thousandGrainWeight * tgwFactor * 10) / 10;
+
+  const yieldComponents: YieldComponents = {
+    paniclesPerMu,
+    grainsPerPanicle,
+    thousandGrainWeight,
+  };
+  // 物理量纲严格自洽：万穗/亩 × 粒/穗 × 千粒重(g) ÷ 100 = kg/亩
+  const estimatedYield = Math.round((paniclesPerMu * grainsPerPanicle * thousandGrainWeight) / 100 * (stageFactor < 0.1 ? 0.5 : 1));
 
   const verdicts: string[] = [];
   if (stageLocked) verdicts.push('未完成春化，终生停留在营养生长、无法抽穗结实 [5]');
-  if (sterile) verdicts.push('遭遇寒露风致颖花不育，严重减产 [3]');
+  if (sterile) verdicts.push('遭遇寒露风致颖花不育，穗粒数锐减 [3]');
+  if (scabPenalty > 0.08) verdicts.push('抽穗扬花期高湿诱发赤霉病，穗粒数与千粒重受损 [7]');
+  if (dryHotPenalty > 0.05) verdicts.push('灌浆期遭遇干热风“青枯逼熟”，千粒重明显下降 [6]');
   if (meanWaterStress > 0.4) verdicts.push('全生育期水分亏缺严重，产量受蒸散亏缺限制 [12]');
-  if (config.fertilizer < 15) verdicts.push('养分严重不足，植株矮小');
-  if (config.fertilizer > 88) verdicts.push('氮肥过量徒长，病害风险与倒伏率上升 [13]');
-  if (!verdicts.length) verdicts.push(stage >= 4 ? '生长正常，完成全生育期' : '生育期未走完（积温不足或时间太短）[1]');
+  if (config.fertilizer < 15) verdicts.push('养分严重不足，冠层 LAI 偏低、有效穗数不足');
+  if (config.fertilizer > 88) verdicts.push('氮肥过量致冠层郁闭旺长，病害风险与倒伏率上升 [13]');
+  if (config.crop === 'rice' && sunDried) verdicts.push('分蘖末期晒田控蘖有效，成穗率与抗病性提升 [13][36]');
+  if (!verdicts.length) verdicts.push(stage >= 4 ? '生长正常，完成全生育期（PVT 达标）[35]' : '生育期未走完（积温/PVT 不足或时间太短）[1][35]');
+
+  const finalPvt = records.length > 0 ? records[records.length - 1].pvt : 0;
 
   return {
     config,
@@ -499,7 +614,11 @@ export function simulateTrial(
     events,
     finalHealth: Math.round(health),
     finalStage: stage,
+    finalPvt,
+    maxLai: Math.round(maxLai * 100) / 100,
     estimatedYield: Math.max(0, estimatedYield),
+    yieldComponents,
+    sunDried,
     totalGdd: Math.round(cumGdd),
     daysToHeading,
     vernalizedDays: vernDays,

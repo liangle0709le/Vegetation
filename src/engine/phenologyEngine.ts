@@ -6,7 +6,9 @@ import {
   PlotTerrainType,
   SimulationState,
   WeatherType,
+  YieldComponents,
 } from '../types/simulation';
+import { AGRO_PROFILES } from './agronomyData';
 
 export interface SolarTermInfo {
   index: number;
@@ -265,20 +267,41 @@ export function evaluateSimulation(
     if (dryCropInWater) pest += 25;
     pest = Math.max(5, Math.min(98, Math.round(pest)));
 
-    // Yield estimation
+    // CropGrow PVT / LAI / 产量构成三要素实时估算
+    const agro = AGRO_PROFILES[plot.cropType];
+    const heatMax = STAGE_HEAT[plot.cropType][5];
+    const pvt = Math.min(100, Math.max(0, Math.round((plot.accumulatedTemp / heatMax) * 1000) / 10));
+    const pvtFrac = pvt / 100;
+    const laiCurve = pvtFrac <= 0.68
+      ? 1 / (1 + Math.exp(-9.5 * (pvtFrac - 0.34)))
+      : Math.max(0.35, 1 - Math.pow((pvtFrac - 0.68) / 0.42, 1.6) * 0.6);
+    const fertLai = 0.72 + Math.min(100, plot.fertilizer) * 0.0048;
+    const lai = Math.round(Math.max(0.1, agro.maxLai * laiCurve * fertLai * (0.45 + (health / 100) * 0.55)) * 100) / 100;
+
+    // Yield estimation & three components (穗数 × 穗粒数 × 千粒重 / 100 = kg/亩)
     const stageFactor = [0.15, 0.35, 0.65, 0.88, 1.0][plot.growthStage];
     const fertFactor = 0.72 + 0.36 * Math.sin((Math.min(95, plot.fertilizer) / 95) * (Math.PI * 0.65));
     const sunFactor = shadingPenalty ? 0.82 : 0.75 + (base.sunlight / 100) * 0.3;
-    const yieldEst = Math.round(meta.baseYield * (health / 100) * fertFactor * sunFactor * (0.55 + 0.45 * stageFactor));
+    const baseComp = agro.yieldBaseComponents;
+    const overallScale = (health / 100) * fertFactor * sunFactor * (0.55 + 0.45 * stageFactor);
+    const yieldComponents: YieldComponents = {
+      paniclesPerMu: Math.round(baseComp.paniclesPerMu * Math.pow(overallScale, 0.4) * 100) / 100,
+      grainsPerPanicle: Math.round(baseComp.grainsPerPanicle * Math.pow(overallScale, 0.35) * 10) / 10,
+      thousandGrainWeight: Math.round(baseComp.thousandGrainWeight * Math.pow(overallScale, 0.25) * 10) / 10,
+    };
+    const yieldEst = Math.round((yieldComponents.paniclesPerMu * yieldComponents.grainsPerPanicle * yieldComponents.thousandGrainWeight) / 100);
 
     return {
       ...plot,
       soilMoisture: rawMoisture,
+      pvt,
+      lai,
       shadingPenalty,
       terrainMismatchWarning,
       healthScore: health,
       pestRisk: pest,
       estimatedYield: yieldEst,
+      yieldComponents,
     };
   }) as [PlotState, PlotState, PlotState, PlotState];
 
@@ -341,11 +364,14 @@ export function createInitialSimulationState(): SimulationState {
       soilMoisture: 55,
       fertilizer: 68,
       ...setGrowthStage('maize', 4, 0.9),
+      pvt: 95,
+      lai: 3.4,
       shadingPenalty: false,
       terrainMismatchWarning: false,
       healthScore: 95,
       pestRisk: 18,
       estimatedYield: 610,
+      yieldComponents: { paniclesPerMu: 0.44, grainsPerPanicle: 465, thousandGrainWeight: 298 },
     },
     {
       plotId: 1 as PlotId,
@@ -356,11 +382,14 @@ export function createInitialSimulationState(): SimulationState {
       soilMoisture: 64,
       fertilizer: 62,
       ...setGrowthStage('rapeseed', 3, 0.85),
+      pvt: 82,
+      lai: 4.1,
       shadingPenalty: false,
       terrainMismatchWarning: false,
       healthScore: 94,
       pestRisk: 22,
       estimatedYield: 205,
+      yieldComponents: { paniclesPerMu: 276, grainsPerPanicle: 19.8, thousandGrainWeight: 3.7 },
     },
     {
       plotId: 2 as PlotId,
@@ -371,11 +400,14 @@ export function createInitialSimulationState(): SimulationState {
       soilMoisture: 86,
       fertilizer: 70,
       ...setGrowthStage('rice', 4, 0.92),
+      pvt: 96,
+      lai: 4.2,
       shadingPenalty: false,
       terrainMismatchWarning: false,
       healthScore: 96,
       pestRisk: 16,
       estimatedYield: 645,
+      yieldComponents: { paniclesPerMu: 21.6, grainsPerPanicle: 118, thousandGrainWeight: 25.3 },
     },
     {
       plotId: 3 as PlotId,
@@ -386,11 +418,14 @@ export function createInitialSimulationState(): SimulationState {
       soilMoisture: 58,
       fertilizer: 65,
       ...setGrowthStage('wheat', 4, 0.88),
+      pvt: 94,
+      lai: 3.6,
       shadingPenalty: false,
       terrainMismatchWarning: false,
       healthScore: 95,
       pestRisk: 14,
       estimatedYield: 515,
+      yieldComponents: { paniclesPerMu: 40.2, grainsPerPanicle: 32, thousandGrainWeight: 40.0 },
     },
   ];
 

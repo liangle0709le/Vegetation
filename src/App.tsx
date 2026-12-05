@@ -37,6 +37,7 @@ import { PlotComparison } from './components/PlotComparison';
 import { ExperimentLab, PlotSync } from './components/lab/ExperimentLab';
 import { BioEncyclopedia } from './components/bio/BioEncyclopedia';
 import { ReferencesPanel } from './components/lab/ReferencesPanel';
+import { FourPlotTeachingMode, TeachingEnvSync } from './components/teaching/FourPlotTeachingMode';
 import {
   advanceSimulation,
   CROP_METADATA,
@@ -97,6 +98,7 @@ export const App: React.FC = () => {
   const [showAdvancedTutorial, setShowAdvancedTutorial] = useState<boolean>(false);
   const [showDataLegendTip, setShowDataLegendTip] = useState<string | null>(null);
   const [showLab, setShowLab] = useState<boolean>(false);
+  const [showTeachingMode, setShowTeachingMode] = useState<boolean>(false);
   const [showBio, setShowBio] = useState<boolean>(false);
   const [labFolded, setLabFolded] = useState(false);
   const [showReferences, setShowReferences] = useState<boolean>(false);
@@ -224,6 +226,41 @@ export const App: React.FC = () => {
         };
       }) as SimulationState['plots'];
       return { ...prev, plots: nextPlots };
+    });
+  }, []);
+
+  // 四田平行对比·全周期教学模式 → 3D 四田 + 二十四节气天气同步
+  const handleTeachingSync = useCallback((sync: PlotSync[] | null, env?: TeachingEnvSync) => {
+    if (sync === null) {
+      if (preLabSnapshot.current) {
+        setSimState(preLabSnapshot.current);
+        preLabSnapshot.current = null;
+      }
+      return;
+    }
+    setSimState((prev) => {
+      if (!preLabSnapshot.current) preLabSnapshot.current = prev;
+      const nextPlots = prev.plots.map((plot, i) => {
+        const sy = sync.find((x) => x.plotIndex === i);
+        if (!sy) return plot;
+        return {
+          ...plot,
+          terrainType: sy.terrainType as PlotTerrainType,
+          cropType: sy.cropType as CropType,
+          growthStage: sy.stage as GrowthStage,
+          stageProgress: sy.stageProgress,
+          accumulatedTemp: sy.gdd,
+          healthScore: sy.health,
+          soilMoisture: sy.soilMoisture,
+          pestRisk: sy.pestRisk,
+          estimatedYield: sy.estimatedYield,
+        };
+      }) as SimulationState['plots'];
+      return {
+        ...prev,
+        ...(env ? env : {}),
+        plots: nextPlots,
+      };
     });
   }, []);
 
@@ -467,11 +504,36 @@ export const App: React.FC = () => {
             </button>
 
             <button
-              onClick={() => { setMobilePanel('none'); setLabFolded(false); setShowLab(true); }}
+              onClick={() => {
+                setMobilePanel('none');
+                setShowLab(false);
+                setCameraPreset('overview');
+                setShowTeachingMode(true);
+              }}
+              className={`px-2.5 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1 transition ${
+                showTeachingMode
+                  ? 'bg-emerald-400 text-slate-950 border-emerald-300 shadow'
+                  : 'bg-teal-500/25 hover:bg-teal-500/40 border-teal-400/50 text-teal-100'
+              }`}
+              title="选定作物自动配置四田对照，按二十四节气时间轴全周期推演"
+            >
+              📚 四田全周期教学
+            </button>
+
+            <button
+              onClick={() => { setMobilePanel('none'); setShowTeachingMode(false); setLabFolded(false); setShowLab(true); }}
               className="px-2.5 py-1.5 rounded-xl bg-purple-500/25 hover:bg-purple-500/40 border border-purple-400/50 text-purple-100 text-xs font-semibold flex items-center gap-1 transition"
               title="对照实验 · 探究任务卡 · 文献溯源（课堂教学模式）"
             >
               🔬 探究实验室
+            </button>
+
+            <button
+              onClick={() => setShowReferences(true)}
+              className="px-2.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-100 text-xs font-semibold flex items-center gap-1 transition"
+              title="CropGrow 公式说明 · 作物三基点参数表 · 标准参考文献目录"
+            >
+              🎓 学术背书
             </button>
 
             <button
@@ -1037,6 +1099,30 @@ export const App: React.FC = () => {
               </div>
               <div className="text-[10px] text-slate-500">高温高湿浓肥易招虫</div>
             </button>
+
+            {/* Card 5: CropGrow LAI & PVT */}
+            <div className="p-2 rounded-xl bg-slate-950/70 border border-slate-800/80 text-left space-y-0.5">
+              <div className="text-slate-400 flex items-center justify-between">
+                <span>叶面积 LAI / PVT</span>
+                <span className="text-[10px] text-emerald-300">CropGrow</span>
+              </div>
+              <div className="text-xs font-mono font-bold text-teal-300">
+                LAI {activePlot.lai.toFixed(2)} · PVT {activePlot.pvt.toFixed(0)}%
+              </div>
+              <div className="text-[10px] text-slate-500">冠层绿叶面积与发育进度</div>
+            </div>
+
+            {/* Card 6: Yield 3 Components */}
+            <div className="p-2 rounded-xl bg-slate-950/70 border border-slate-800/80 text-left space-y-0.5">
+              <div className="text-slate-400 flex items-center justify-between">
+                <span>产量构成三要素</span>
+                <span className="text-[10px] text-amber-300">穗×粒×重</span>
+              </div>
+              <div className="text-[11px] font-mono font-bold text-amber-200">
+                {activePlot.yieldComponents.paniclesPerMu}万 · {activePlot.yieldComponents.grainsPerPanicle}粒 · {activePlot.yieldComponents.thousandGrainWeight}g
+              </div>
+              <div className="text-[10px] text-slate-500">有效穗数 / 穗粒数 / 千粒重</div>
+            </div>
           </div>
 
           {/* Inline Plain-Language Data Decoder Popover when clicking any data card! */}
@@ -1187,6 +1273,13 @@ export const App: React.FC = () => {
       />
 
       <PlotComparison open={showComparison} plots={simState.plots} onClose={() => setShowComparison(false)} />
+
+      <FourPlotTeachingMode
+        open={showTeachingMode}
+        onClose={() => setShowTeachingMode(false)}
+        onSyncPlots={handleTeachingSync}
+        onOpenAcademicModal={() => setShowReferences(true)}
+      />
 
       <ExperimentLab
         open={showLab}
