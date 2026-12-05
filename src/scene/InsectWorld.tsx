@@ -112,17 +112,17 @@ function planInsects(month: number, hour: number, weather: string): Spawn[] {
     add('aphid', [4.8, 0.84, -4.8], 5.5, false, 0, 0);
     if (autumn) add('mantis', [-5.4, 1.0, -5.0], 3.0, false, 0, 0);
   }
-  // —— 村边树干：蝉(夏白天)、天牛(夏)、锹甲独角仙(夏夜傍晚) ——
-  // 锚点取村落前缘林带（西侧梯田上方，x≈-16~-22）
+  // —— 果园树干昆虫（锚定 OrchardBand 实际树位：梨 z-14/苹果 z-19/桃 z12/柑橘 z17，x -25~-40）——
+  // 生态精确匹配：星天牛是梨树苹果头号蛀干害虫、蝉栖苹果枝、锹甲独角仙傍晚聚集桃树流汁处
   if (summer && isDay) {
-    add('cicada', [-16.5, 1.7, -6], 2.8, false, 0, 0);
-    add('cicada', [-19, 2.2, 2], 2.8, false, 0, 0);
-    add('longhorn', [-17.5, 1.4, 6.5], 2.8, false, 0, 0);
+    add('cicada', [-27.5, 2.6, -19.2], 2.8, false, 0, 0);      // 苹果行第1株树干
+    add('cicada', [-33.8, 2.5, -18.8], 2.8, false, 0, 0);      // 苹果行第3株
+    add('longhorn', [-26.3, 1.9, -14.1], 2.8, false, 0, 0);    // 梨树干——星天牛经典寄主
   }
   if (summer && isDusk) {
-    add('stagbeetle', [-16.8, 1.5, -5.2], 2.6, false, 0, 0);
-    add('rhinobeetle', [-18.5, 1.9, 1.5], 2.6, false, 0, 0);
-    if (isNight) add('stagbeetle', [-20, 2.4, 7.5], 2.6, false, 0, 0);
+    add('stagbeetle', [-25.4, 1.7, 12.2], 2.6, false, 0, 0);   // 桃树流汁——锹甲聚集
+    add('rhinobeetle', [-28.6, 1.8, 11.8], 2.6, false, 0, 0);  // 独角仙争食树汁
+    if (isNight) add('stagbeetle', [-31.8, 1.9, 12.4], 2.6, false, 0, 0);
   }
   // —— 夏夜稻田流萤（19-24时 & 4-5时，6-8月）——
   if ((summer || month === 9) && (hour >= 19 || hour <= 4.5)) {
