@@ -147,6 +147,8 @@ export const FourPlotTeachingMode: React.FC<FourPlotTeachingModeProps> = ({
         soilMoisture: rec.soilWaterPct,
         pestRisk: rec.diseaseRisk,
         estimatedYield: rec.estimatedYieldNow,
+        lai: rec.lai,
+        fertilizer: cond.config.fertilizer,
       };
     });
 

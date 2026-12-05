@@ -150,6 +150,8 @@ export const CourseDemoCenter: React.FC<CourseDemoCenterProps> = ({
         soilMoisture: rec.soilWaterPct,
         pestRisk: rec.diseaseRisk,
         estimatedYield: rec.estimatedYieldNow,
+        lai: rec.lai,
+        fertilizer: cond.config.fertilizer,
       };
     });
 

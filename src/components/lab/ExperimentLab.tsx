@@ -24,6 +24,8 @@ export interface PlotSync {
   gdd: number;
   pestRisk: number;
   estimatedYield: number;
+  lai?: number;
+  fertilizer?: number;
 }
 
 interface Props {

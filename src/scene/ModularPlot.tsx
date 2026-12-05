@@ -47,10 +47,12 @@ function seededRand(seed: number): number {
 interface InstancedLayerProps {
   parts: MeshPart[];
   matrices: THREE.Matrix4[];
-  tintColor?: THREE.Color;
+  colors?: THREE.Color[];
 }
 
-const InstancedCropLayer: React.FC<InstancedLayerProps> = ({ parts, matrices, tintColor }) => {
+const DEFAULT_WHITE = new THREE.Color('#ffffff');
+
+const InstancedCropLayer: React.FC<InstancedLayerProps> = ({ parts, matrices, colors }) => {
   const meshRefs = useRef<Array<THREE.InstancedMesh | null>>([]);
 
   useEffect(() => {
@@ -59,15 +61,13 @@ const InstancedCropLayer: React.FC<InstancedLayerProps> = ({ parts, matrices, ti
       if (!imesh) return;
       matrices.forEach((mat4, i) => {
         imesh.setMatrixAt(i, mat4);
-        if (tintColor) {
-          imesh.setColorAt(i, tintColor);
-        }
+        imesh.setColorAt(i, colors?.[i] ?? DEFAULT_WHITE);
       });
       imesh.count = matrices.length;
       imesh.instanceMatrix.needsUpdate = true;
       if (imesh.instanceColor) imesh.instanceColor.needsUpdate = true;
     });
-  }, [parts, matrices, tintColor]);
+  }, [parts, matrices, colors]);
 
   if (matrices.length === 0) return null;
 
@@ -154,15 +154,20 @@ export const ModularPlot: React.FC<PlotProps> = ({ plot, cameraPreset, onSelectP
   const healthyParts = useMemo(() => extractWindMeshParts(healthyGltf.scene), [healthyGltf.scene]);
   const witheredParts = useMemo(() => extractWindMeshParts(witheredGltf.scene), [witheredGltf.scene]);
 
-  // Compute 12 × 12 = 144 plant matrices inside local [-4.0, +4.0] × [-4.0, +4.0]
-  // Split between healthy instances and withered instances based on plot.healthScore!
-  const { healthyMatrices, witheredMatrices, stressTint } = useMemo(() => {
+  // 4 维程序化形态渲染：逐株叶色渐变 + 株高矮化/旺长 + 缺苗断垄疏密 + 倒伏倾角与渐进枯萎
+  const { healthyMatrices, healthyColors, witheredMatrices, witheredColors } = useMemo(() => {
     const hMats: THREE.Matrix4[] = [];
+    const hCols: THREE.Color[] = [];
     const wMats: THREE.Matrix4[] = [];
+    const wCols: THREE.Color[] = [];
     const step = 8.0 / GRID_COUNT;
     const dummy = new THREE.Object3D();
 
-    // Base elevation on ridges/beds so roots never float or clip
+    const hp = plot.healthScore;
+    const fert = plot.fertilizer;
+    const pest = plot.pestRisk;
+
+    // 1) 地表高度基准
     const baseY =
       plot.terrainType === 'mulch'
         ? 0.05
@@ -170,48 +175,130 @@ export const ModularPlot: React.FC<PlotProps> = ({ plot, cameraPreset, onSelectP
         ? 0.032
         : 0.0;
 
-    // Smooth growth-stage internal scale progression (0.86 -> 1.06 across stageProgress 0..1)
+    // 2) 株高与株型联动（健康度矮化 + 缺肥矮瘦 / 高氮徒长）
     const stageScale = 0.86 + plot.stageProgress * 0.20;
+    const healthScaleY =
+      hp >= 80 ? 1.0 : 0.62 + 0.38 * THREE.MathUtils.clamp((hp - 15) / 65, 0, 1);
+    const healthScaleXZ =
+      hp >= 80 ? 1.0 : 0.72 + 0.28 * THREE.MathUtils.clamp((hp - 15) / 65, 0, 1);
+    const fertScaleY = fert < 30 ? 0.78 + (fert / 30) * 0.2 : fert > 85 ? 1.12 : 1.0;
+    const fertScaleXZ = fert < 30 ? 0.82 + (fert / 30) * 0.16 : fert > 85 ? 1.05 : 1.0;
 
-    // Fraction of withered plants when healthScore drops below 30 (SPEC.md Section 5.1)
+    // 3) 群体疏密（缺苗断垄）：健康<72开始出现零星缺苗，重度受灾缺苗达 40%
+    const gapRatio =
+      hp >= 72
+        ? 0
+        : hp >= 45
+        ? ((72 - hp) / 27) * 0.16
+        : 0.16 + ((45 - hp) / 45) * 0.26;
+
+    // 4) 渐进枯萎比例：不再等到 30 分才突变，58 分以下即开始零星混入枯萎株
     const witherRatio =
-      plot.healthScore >= 30 ? 0 : ((30 - plot.healthScore) / 30) * 0.95;
+      hp >= 58
+        ? 0
+        : hp >= 30
+        ? ((58 - hp) / 28) * 0.28
+        : 0.28 + ((30 - hp) / 30) * 0.62;
+
+    // 5) 倒伏倾角概率与幅度（高氮旺长 + 病害偏高，或健康度 < 55 时触发倒伏）
+    const isOverLushLodging = plot.growthStage >= 2 && fert > 85 && pest >= 42;
+    const isStressLodging = plot.growthStage >= 2 && hp < 55;
+    const lodgeProb = isStressLodging
+      ? THREE.MathUtils.clamp((55 - hp) / 55, 0.18, 0.65)
+      : isOverLushLodging
+      ? THREE.MathUtils.clamp((pest - 35) / 80, 0.2, 0.5)
+      : 0;
 
     const jitterAmp = plot.terrainType === 'paddy' ? 0.095 : 0.045;
+
+    // 预定义农学叶色锚点
+    const colWhite = new THREE.Color('#ffffff');
+    const colLushN = new THREE.Color('#c7ebd0');     // 高氮贪青偏深绿
+    const colLowN = new THREE.Color('#ecf0a8');      // 缺氮浅黄绿
+    const colYellow = new THREE.Color('#e3c15c');    // 亚健康失绿泛黄
+    const colScorch = new THREE.Color('#b5823b');    // 中重度胁迫焦黄
+    const colDead = new THREE.Color('#8c6d46');      // 重灾枯褐
+    const colWitherBase = new THREE.Color('#d6c29c');
 
     for (let ix = 0; ix < GRID_COUNT; ix++) {
       for (let iz = 0; iz < GRID_COUNT; iz++) {
         const idx = ix * GRID_COUNT + iz + plot.plotId * 1000;
+
+        // 缺苗断垄判定
+        if (gapRatio > 0 && seededRand(idx * 17 + 23) < gapRatio) {
+          continue;
+        }
+
         const jx = (seededRand(idx * 3 + 1) - 0.5) * 2 * jitterAmp;
         const jz = (seededRand(idx * 3 + 2) - 0.5) * 2 * jitterAmp;
         const rotY = seededRand(idx * 3 + 3) * Math.PI * 2;
-        const varScale = (0.91 + seededRand(idx * 5 + 7) * 0.18) * stageScale;
+        const randSize = 0.9 + seededRand(idx * 5 + 7) * 0.2;
+
+        const sx = randSize * stageScale * healthScaleXZ * fertScaleXZ;
+        const sy = randSize * stageScale * healthScaleY * fertScaleY;
+        const sz = sx;
 
         const lx = -4.0 + (ix + 0.5) * step + jx;
         const lz = -4.0 + (iz + 0.5) * step + jz;
 
+        // 倒伏倾斜计算（部分植株呈 16°~52° 不规则倾倒）
+        let tiltX = 0;
+        let tiltZ = 0;
+        if (lodgeProb > 0 && seededRand(idx * 13 + 31) < lodgeProb) {
+          const mag = 0.28 + seededRand(idx * 19 + 5) * 0.62; // ~16° ~ 52°
+          const dir = seededRand(idx * 23 + 11) * Math.PI * 2;
+          tiltX = Math.cos(dir) * mag;
+          tiltZ = Math.sin(dir) * mag;
+        }
+
         dummy.position.set(lx, baseY, lz);
-        dummy.rotation.set(0, rotY, 0);
-        dummy.scale.set(varScale, varScale, varScale);
+        dummy.rotation.set(tiltX, rotY, tiltZ);
+        dummy.scale.set(sx, sy, sz);
         dummy.updateMatrix();
 
-        if (seededRand(idx * 11 + 19) < witherRatio) {
+        const isWithered = witherRatio > 0 && seededRand(idx * 11 + 19) < witherRatio;
+        if (isWithered) {
           wMats.push(dummy.matrix.clone());
+          const shade = 0.85 + seededRand(idx * 7 + 13) * 0.22;
+          wCols.push(colWitherBase.clone().multiplyScalar(shade));
         } else {
           hMats.push(dummy.matrix.clone());
+          // 逐株连续叶色计算（带斑块感差异）
+          const patchJitter = (seededRand(idx * 29 + 3) - 0.5) * 0.18;
+          const plantColor = colWhite.clone();
+
+          if (hp >= 80) {
+            if (fert > 85 && plot.growthStage < 4) {
+              plantColor.lerp(colLushN, 0.35);
+            } else if (fert < 28) {
+              plantColor.lerp(colLowN, 0.45);
+            }
+          } else if (hp >= 55) {
+            const t = THREE.MathUtils.clamp((80 - hp) / 25 + patchJitter, 0, 1);
+            plantColor.lerp(colYellow, t * 0.58);
+          } else if (hp >= 30) {
+            const t = THREE.MathUtils.clamp((55 - hp) / 25 + patchJitter, 0, 1);
+            plantColor.copy(colYellow).lerp(colScorch, t * 0.78);
+          } else {
+            const t = THREE.MathUtils.clamp((30 - hp) / 30 + patchJitter, 0, 1);
+            plantColor.copy(colScorch).lerp(colDead, t * 0.85);
+          }
+
+          // 轻微自然明暗变化
+          const lum = 0.94 + seededRand(idx * 31 + 7) * 0.12;
+          plantColor.multiplyScalar(lum);
+          hCols.push(plantColor);
         }
       }
     }
 
-    // Subtle yellowing stress tint when healthScore is moderate-low (35..70)
-    let tint: THREE.Color | undefined = undefined;
-    if (plot.healthScore < 72) {
-      const t = THREE.MathUtils.clamp((30 - plot.healthScore) / 30, 0, 1);
-      tint = new THREE.Color('#ffffff').lerp(new THREE.Color('#d9b85f'), t * 0.65);
-    }
-
-    return { healthyMatrices: hMats, witheredMatrices: wMats, stressTint: tint };
-  }, [plot.plotId, plot.terrainType, plot.stageProgress, plot.healthScore]);
+    return {
+      healthyMatrices: hMats,
+      healthyColors: hCols,
+      witheredMatrices: wMats,
+      witheredColors: wCols,
+    };
+  }, [plot.plotId, plot.terrainType, plot.growthStage, plot.stageProgress, plot.healthScore, plot.fertilizer, plot.pestRisk]);
 
   return (
     <group
@@ -222,8 +309,8 @@ export const ModularPlot: React.FC<PlotProps> = ({ plot, cameraPreset, onSelectP
       }}
     >
       <primitive object={tileClone} />
-      <InstancedCropLayer parts={healthyParts} matrices={healthyMatrices} tintColor={stressTint} />
-      <InstancedCropLayer parts={witheredParts} matrices={witheredMatrices} />
+      <InstancedCropLayer parts={healthyParts} matrices={healthyMatrices} colors={healthyColors} />
+      <InstancedCropLayer parts={witheredParts} matrices={witheredMatrices} colors={witheredColors} />
     </group>
   );
 };

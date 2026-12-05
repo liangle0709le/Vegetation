@@ -268,6 +268,8 @@ export const App: React.FC = () => {
           soilMoisture: sy.soilMoisture,
           pestRisk: sy.pestRisk,
           estimatedYield: sy.estimatedYield,
+          ...(sy.lai !== undefined ? { lai: sy.lai } : {}),
+          ...(sy.fertilizer !== undefined ? { fertilizer: sy.fertilizer } : {}),
         };
       }) as SimulationState['plots'];
       return { ...prev, plots: nextPlots };
@@ -299,6 +301,8 @@ export const App: React.FC = () => {
           soilMoisture: sy.soilMoisture,
           pestRisk: sy.pestRisk,
           estimatedYield: sy.estimatedYield,
+          ...(sy.lai !== undefined ? { lai: sy.lai } : {}),
+          ...(sy.fertilizer !== undefined ? { fertilizer: sy.fertilizer } : {}),
         };
       }) as SimulationState['plots'];
       return {
