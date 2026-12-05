@@ -9,6 +9,7 @@ import { WorldEnvironment } from './WorldEnvironment';
 import { ModularPlot } from './ModularPlot';
 import { WeatherParticles } from './WeatherParticles';
 import { CameraRig } from './CameraRig';
+import { InsectWorld } from './InsectWorld';
 import { CameraPreset, PlotId, SimulationState, WeatherType } from '../types/simulation';
 
 interface WindTickerProps {
@@ -96,6 +97,8 @@ export const FarmlandCanvas: React.FC<FarmlandCanvasProps> = ({
         ))}
 
         <WeatherParticles weather={state.weather} rainfall={state.rainfall} />
+
+        <InsectWorld timeOfDay={state.timeOfDay} dayOfYear={state.dayOfYear} weather={state.weather} />
       </Suspense>
     </Canvas>
   );

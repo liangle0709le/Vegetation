@@ -86,7 +86,7 @@ export const CameraRig: React.FC<Props> = ({ preset, autoRotate }) => {
       dampingFactor={0.06}
       autoRotate={autoRotate && !isTransitioning.current}
       autoRotateSpeed={0.45}
-      minDistance={3.2}
+      minDistance={0.25}
       maxDistance={100}
       maxPolarAngle={Math.PI * 0.46}
       onStart={() => {

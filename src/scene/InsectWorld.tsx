@@ -1,0 +1,260 @@
+// ============================================================================
+// 昆虫世界 —— 农田微观生态系统
+// 按节气月份 + 昼夜节律决定什么昆虫出现：白天蝴蝶蜜蜂蜻蜓、夏夜萤火虫流萤、
+// 傍晚锹甲独角仙上树、蝉鸣午后。飞行昆虫有漫游路径，蝶/蜻蜓翅膀关节扇动。
+// 点击任意昆虫弹出该物种的文献溯源卡片（数据来自 engine/bio 数据库）。
+// ============================================================================
+import React, { useMemo, useRef, useState } from 'react';
+import * as THREE from 'three';
+import { useFrame } from '@react-three/fiber';
+import { useGLTF, Html } from '@react-three/drei';
+import { assetUrl } from './dracoConfig';
+import { ALL_INSECTS } from '../engine/bio/epidemiology';
+import type { InsectSpec } from '../engine/bio/insectsPests';
+
+// ── 虫型 → 数据库代表种 ──
+const ARCH_SPECIES: Record<string, string> = {
+  locust: 'oriental-migratory-locust',
+  butterfly: 'cabbage-butterfly',
+  ladybug: 'ladybug-seven',
+  longhorn: 'citrus-longhorn',
+  stagbeetle: 'stag-beetle-dorcus',
+  rhinobeetle: 'rhinoceros-beetle',
+  dragonfly: 'dragonfly-orthetrum',
+  bee: 'honeybee-chinese',
+  mantis: 'mantis-chinese',
+  firefly: 'firefly-yellow-edge',
+  cicada: 'cicada-black',
+  caterpillar: 'cabbage-butterfly', // 菜青虫=菜粉蝶幼虫，卡片用蝴蝶条目并注明
+  aphid: 'wheat-aphid',
+  moth: 'armyworm',
+  spider: 'spider-orb',
+};
+const TYPE_COLOR: Record<string, string> = { pest: '#e8654a', beneficial: '#4ac85a', neutral: '#c8a84a' };
+const TYPE_LABEL: Record<string, string> = { pest: '害虫', beneficial: '天敌/益虫', neutral: '生态' };
+
+function seeded(n: number) {
+  const x = Math.sin(n * 127.1 + 311.7) * 43758.5453123;
+  return x - Math.floor(x);
+}
+
+interface Spawn {
+  arch: string;
+  pos: [number, number, number];
+  scale: number;
+  flying: boolean;
+  radius: number;   // 漫游半径
+  speed: number;
+  phase: number;
+  perchTilt?: number;
+  glow?: boolean;
+}
+
+// ── 生态栖息地规划：什么节气、什么时间、哪里有什么虫 ──
+function planInsects(month: number, hour: number, weather: string): Spawn[] {
+  const out: Spawn[] = [];
+  const isDay = hour >= 5.5 && hour <= 18.5;
+  const isDusk = hour >= 17.5 && hour <= 21.5;
+  const isNight = hour >= 19 || hour <= 4.5;
+  const warm = month >= 5 && month <= 10;
+  const summer = month >= 6 && month <= 8;
+  const spring = month >= 3 && month <= 5;
+  const autumn = month >= 9 && month <= 11;
+  if (weather === 'rainy' || weather === 'snowy') {
+    // 雨天雪天昆虫避雨——只留极少数静态的
+    return out;
+  }
+  let n = 0;
+  const R = () => seeded(n * 7.13 + 3.7);
+  const add = (arch: string, pos: [number, number, number], scale: number, flying: boolean, radius: number, speed: number, glow = false, perchTilt = 0) => {
+    n++;
+    out.push({ arch, pos, scale, flying, radius, speed, phase: R() * Math.PI * 2, glow, perchTilt });
+  };
+
+  // —— 水田上空：蜻蜓巡逻（白天，5-10月）——
+  if (isDay && warm) {
+    for (let i = 0; i < 2 + (summer ? 1 : 0); i++) {
+      add('dragonfly', [-5 + i * 7, 1.6 + R(), -4 + i * 3], 4.2, true, 4 + R() * 3, 0.5 + R() * 0.4);
+    }
+  }
+  // —— 作物冠层：蝴蝶蜜蜂（白天）、夜蛾（夜晚）——
+  if (isDay && (spring || warm)) {
+    for (let i = 0; i < 3; i++) add('butterfly', [-6 + i * 5.5, 1.3 + R() * 0.5, -5 + (i % 2) * 9], 4.0, true, 3 + R() * 2.5, 0.35 + R() * 0.3);
+    for (let i = 0; i < 2; i++) add('bee', [-4 + i * 8, 1.0 + R() * 0.4, 4 - i * 7], 4.0, true, 2 + R() * 2, 0.55 + R() * 0.3);
+  }
+  if (isNight && warm) {
+    for (let i = 0; i < 2; i++) add('moth', [-3 + i * 6, 1.4, -3 + i * 5], 4.0, true, 2.5 + R() * 2, 0.4 + R() * 0.3);
+  }
+  // —— 叶面栖息（特写可见）：蝗虫菜青虫瓢虫蚜虫——白天暖季，作物区 ——
+  if (warm) {
+    // 栖息位置抬到冠层顶部叶尖上——作物阶段4约0.8-1.8m高，虫子停在最上层叶片
+    add('locust', [-5.8, 0.95, -4.6], 3.4, false, 0, 0);
+    if (summer) add('locust', [5.6, 0.9, 4.8], 3.4, false, 0, 0);
+    add('caterpillar', [5.0, 0.86, -5.6], 4.0, false, 0, 0, false, 0.4);
+    add('ladybug', [-4.6, 0.88, 5.4], 5.0, false, 0, 0);
+    add('aphid', [4.8, 0.84, -4.8], 5.5, false, 0, 0);
+    if (autumn) add('mantis', [-5.4, 1.0, -5.0], 3.0, false, 0, 0);
+  }
+  // —— 村边树干：蝉(夏白天)、天牛(夏)、锹甲独角仙(夏夜傍晚) ——
+  // 锚点取村落前缘林带（西侧梯田上方，x≈-16~-22）
+  if (summer && isDay) {
+    add('cicada', [-16.5, 1.7, -6], 2.8, false, 0, 0);
+    add('cicada', [-19, 2.2, 2], 2.8, false, 0, 0);
+    add('longhorn', [-17.5, 1.4, 6.5], 2.8, false, 0, 0);
+  }
+  if (summer && isDusk) {
+    add('stagbeetle', [-16.8, 1.5, -5.2], 2.6, false, 0, 0);
+    add('rhinobeetle', [-18.5, 1.9, 1.5], 2.6, false, 0, 0);
+    if (isNight) add('stagbeetle', [-20, 2.4, 7.5], 2.6, false, 0, 0);
+  }
+  // —— 夏夜稻田流萤（19-24时 & 4-5时，6-8月）——
+  if (summer && (hour >= 19 || hour <= 4.5)) {
+    for (let i = 0; i < 7; i++) {
+      add('firefly', [-8 + R() * 16, 0.7 + R() * 1.1, -7 + R() * 14], 2.8, true, 2.5 + R() * 3, 0.25 + R() * 0.25, true);
+    }
+  }
+  // —— 木牌上的园蛛（常年常驻彩蛋）——
+  add('spider', [-8.8, 1.15, -8.8], 3.5, false, 0, 0);
+  return out;
+}
+
+// ── 单个昆虫实体 ──
+const Insect: React.FC<{ spawn: Spawn; sourceScene: THREE.Group; onClick: (arch: string) => void; night: boolean }> = ({ spawn, sourceScene, onClick, night }) => {
+  const group = useRef<THREE.Group>(null);
+  // 每个个体独立克隆——three.js 对象只能有一个父节点，共享会导致互相顶掉
+  const gltfScene = useMemo(() => sourceScene.clone(true), [sourceScene]);
+  const wings = useMemo(() => {
+    const w: THREE.Object3D[] = [];
+    gltfScene.traverse((o) => {
+      if (o.name === 'WingL' || o.name === 'WingR') w.push(o);
+    });
+    return w;
+  }, [gltfScene]);
+  const glowRef = useRef<THREE.Mesh>(null);
+
+  useFrame((state) => {
+    const g = group.current;
+    if (!g) return;
+    const t = state.clock.elapsedTime;
+
+    if (spawn.flying) {
+      // 三维漫游：利萨茹轨迹 + 上下浮动
+      const a = t * spawn.speed + spawn.phase;
+      const x = spawn.pos[0] + Math.cos(a) * spawn.radius;
+      const z = spawn.pos[2] + Math.sin(a * 0.83) * spawn.radius * 0.8;
+      const y = spawn.pos[1] + Math.sin(a * 1.7) * 0.35;
+      // 朝运动方向转头
+      const dx = -Math.sin(a) * spawn.radius;
+      const dz = Math.cos(a * 0.83) * spawn.radius * 0.8 * 0.83;
+      g.rotation.y = Math.atan2(dx, dz);
+      g.position.set(x, y, z);
+    } else {
+      g.position.set(...spawn.pos);
+    }
+    // 翅膀扇动：蝶类慢速大摆、蜻蜓高速小摆
+    if (wings.length) {
+      const freq = spawn.arch === 'butterfly' ? 9 : 30;
+      const amp = spawn.arch === 'butterfly' ? 0.9 : 0.35;
+      const flap = Math.sin(t * freq + spawn.phase) * amp;
+      for (const w of wings) {
+        w.rotation.z = (w.name === 'WingL' ? 1 : -1) * (0.15 + Math.abs(flap)) * (spawn.arch === 'butterfly' ? 1 : 0.4);
+      }
+    }
+    // 萤火虫呼吸式明灭
+    if (spawn.glow && glowRef.current) {
+      const pulse = 0.5 + 0.5 * Math.sin(t * 2.2 + spawn.phase * 3);
+      (glowRef.current.material as THREE.MeshBasicMaterial).opacity = night ? 0.25 + pulse * 0.75 : 0;
+    }
+  });
+
+  const hitSize = 0.09 * spawn.scale;
+  return (
+    <group
+      ref={group}
+      scale={spawn.scale}
+      rotation={[spawn.perchTilt ?? 0, 0, 0]}
+      onClick={(e) => {
+        e.stopPropagation();
+        onClick(spawn.arch);
+      }}
+    >
+      <primitive object={gltfScene} />
+      {spawn.glow && (
+        <mesh ref={glowRef} position={[0, 0.004, 0.0055]}>
+          <sphereGeometry args={[0.0028, 6, 6]} />
+          <meshBasicMaterial color="#e8f08a" transparent opacity={0.8} />
+        </mesh>
+      )}
+      {/* 放大隐形点击热区，方便点中小虫子 */}
+      <mesh visible={false}>
+        <sphereGeometry args={[hitSize / spawn.scale + 0.012, 4, 4]} />
+        <meshBasicMaterial />
+      </mesh>
+    </group>
+  );
+};
+
+// ── 物种信息弹出卡（文献溯源，自包含）──
+const SpeciesCard: React.FC<{ sp: InsectSpec; note?: string; onClose: () => void }> = ({ sp, note, onClose }) => (
+  <div className="pointer-events-auto w-72 rounded-xl bg-slate-950/95 border border-emerald-400/50 shadow-2xl p-3.5 text-left">
+    <div className="flex items-start justify-between gap-2">
+      <div>
+        <div className="text-emerald-200 font-bold text-sm">{sp.name}</div>
+        <div className="text-slate-400 italic text-[11px]">{sp.latin}</div>
+      </div>
+      <span className="text-[10px] px-1.5 py-0.5 rounded-full border whitespace-nowrap" style={{ color: TYPE_COLOR[sp.type], borderColor: TYPE_COLOR[sp.type] }}>
+        {TYPE_LABEL[sp.type]}
+      </span>
+    </div>
+    <div className="mt-2 text-[11px] text-slate-300 leading-relaxed">{note ?? sp.detail}</div>
+    <div className="mt-2 grid grid-cols-2 gap-1.5 text-[10px] text-slate-400">
+      <div className="rounded bg-slate-800/70 px-1.5 py-1">{sp.metamorphosis === 'complete' ? '完全变态 卵→幼虫→蛹→成虫' : '不完全变态 卵→若虫→成虫'}</div>
+      <div className="rounded bg-slate-800/70 px-1.5 py-1">起点{sp.baseTemp}℃ · 一代{sp.degreeDays}日度</div>
+    </div>
+    <div className="mt-1.5 text-[10px] text-sky-400/90">{sp.citeKeys.map((k) => `[${k}]`).join('')} 文献溯源见「📖 生物百科」</div>
+    <button onClick={onClose} className="mt-2 w-full text-[11px] text-slate-300 bg-slate-800/80 hover:bg-slate-700 rounded-lg py-1 transition">关闭</button>
+  </div>
+);
+
+interface Props {
+  timeOfDay: number;
+  dayOfYear: number;
+  weather: string;
+}
+
+export const InsectWorld: React.FC<Props> = ({ timeOfDay, dayOfYear, weather }) => {
+  const [selected, setSelected] = useState<string | null>(null);
+  const month = Math.min(12, Math.max(1, Math.ceil(dayOfYear / 30.4)));
+  const night = timeOfDay >= 19 || timeOfDay <= 5;
+
+  const spawns = useMemo(() => planInsects(month, timeOfDay, weather), [month, timeOfDay, weather]);
+
+  // 加载全部虫型（useGLTF 数量固定，hooks 安全）
+  const gltfs: Record<string, THREE.Group> = {};
+  for (const arch of Object.keys(ARCH_SPECIES)) {
+    // eslint-disable-next-line react-hooks/rules-of-hooks
+    const g = useGLTF(assetUrl(`models/insects/${arch}.glb`));
+    // eslint-disable-next-line react-hooks/rules-of-hooks
+    gltfs[arch] = g.scene;
+  }
+
+  const specOf = (arch: string) => ALL_INSECTS.find((x) => x.key === ARCH_SPECIES[arch]);
+  const selSpec = selected ? specOf(selected) : undefined;
+
+  return (
+    <group>
+      {spawns.map((sp, i) => (
+        <Insect key={`${sp.arch}_${i}`} spawn={sp} sourceScene={gltfs[sp.arch]} onClick={setSelected} night={night} />
+      ))}
+      {selected && selSpec && (
+        <Html center distanceFactor={30} position={[0, 2.2, 8]} zIndexRange={[50, 0]}>
+          <SpeciesCard
+            sp={selSpec}
+            note={selected === 'caterpillar' ? '这是菜粉蝶的幼虫（菜青虫）——完全变态昆虫的幼虫期形态！啃食十字花科叶片成孔洞，受惊吐丝下垂。' : undefined}
+            onClose={() => setSelected(null)}
+          />
+        </Html>
+      )}
+    </group>
+  );
+};
