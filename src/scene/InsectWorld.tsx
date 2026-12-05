@@ -102,6 +102,15 @@ function planInsects(month: number, hour: number, weather: string): Spawn[] {
   if (isNight && warm) {
     for (let i = 0; i < 2; i++) add('moth', [-3 + i * 6, 1.4, -3 + i * 5], 4.0, true, 2.5 + R() * 2, 0.4 + R() * 0.3);
   }
+  // —— 春季花期：蜂群转场果园授粉（惊蛰-谷雨，与 OrchardBand 花期同步）——
+  // 教学点：果树依赖传粉者，蜂群在花季聚集果园是"互惠关系"的直观演示
+  const blossom = month === 3 || month === 4; // 惊蛰-谷雨，与 OrchardBand 花期(day 65-115)吻合
+  if (isDay && blossom) {
+    // 梨行(z-14)白花期最早，蜂最多；苹果行(z-19)粉白花次之
+    for (let i = 0; i < 3; i++) add('bee', [-26 - i * 4.5, 2.4 + R() * 0.8, -14 + (i % 2) * 1.5], 4.0, true, 1.5 + R() * 1.5, 0.5 + R() * 0.3);
+    for (let i = 0; i < 2; i++) add('bee', [-27 - i * 5.5, 2.3 + R() * 0.7, -19 + i * 0.8], 4.0, true, 1.5 + R() * 1.2, 0.45 + R() * 0.3);
+    add('butterfly', [-28, 2.6, 12.3], 4.0, true, 2.5 + R(), 0.3); // 桃园粉花间蝶舞
+  }
   // —— 叶面栖息（特写可见）：蝗虫菜青虫瓢虫蚜虫——白天暖季，作物区 ——
   if (warm) {
     // 栖息位置抬到冠层顶部叶尖上——作物阶段4约0.8-1.8m高，虫子停在最上层叶片
