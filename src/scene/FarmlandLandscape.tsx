@@ -3,7 +3,7 @@
 // 非交互背景农田：稻/麦/玉米/棉/豆五大种植区，InstancedMesh 千株级批量种植，
 // 生长阶段随节气变化——让整个世界读起来就是"农业生产的山谷"。
 // ============================================================================
-import React, { useMemo } from 'react';
+import React, { Suspense, useMemo } from 'react';
 import * as THREE from 'three';
 import { useGLTF } from '@react-three/drei';
 import { assetUrl } from './dracoConfig';
@@ -107,7 +107,9 @@ export const FarmlandLandscape: React.FC<{ dayOfYear: number }> = ({ dayOfYear }
   return (
     <group>
       {PATCHES.map((p) => (
-        <FieldPatch key={p.crop + p.cx} patch={p} stage={stageFor(p.crop, dayOfYear)} />
+        <Suspense key={p.crop} fallback={null}>
+          <FieldPatch patch={p} stage={stageFor(p.crop, dayOfYear)} />
+        </Suspense>
       ))}
     </group>
   );
