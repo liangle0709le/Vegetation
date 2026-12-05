@@ -126,9 +126,10 @@ export const App: React.FC = () => {
       setShowLab(false);
       setShowTeachingMode(false);
       try {
-        setShowTeachingGuide(localStorage.getItem('farmland_teaching_guide_seen_v1') !== '1');
+        setShowTeachingGuide(!window.matchMedia('(max-width: 1023px)').matches &&
+          localStorage.getItem('farmland_teaching_guide_seen_v1') !== '1');
       } catch {
-        setShowTeachingGuide(true);
+        setShowTeachingGuide(!window.matchMedia('(max-width: 1023px)').matches);
       }
     } else {
       // 切回自由模式：恢复进入教学/实验前的自由沙盘状态
@@ -152,6 +153,7 @@ export const App: React.FC = () => {
   }, []);
 
   const handleSelectTeachingTab = useCallback((tab: 'course' | 'fourplot' | 'lab') => {
+    setMobilePanel('none');
     setTeachingTab(tab);
     setCameraPreset('overview');
     if (tab === 'lab') {
@@ -593,7 +595,7 @@ export const App: React.FC = () => {
                 </button>
 
                 <button
-                  onClick={() => setShowTeachingGuide(true)}
+                  onClick={() => { setMobilePanel('none'); setShowTeachingGuide(true); }}
                   className="px-2.5 py-1.5 rounded-xl bg-pink-500/20 hover:bg-pink-500/35 border border-pink-400/50 text-pink-200 text-xs font-semibold flex items-center gap-1 transition"
                   title="查看教学模式 4 步使用说明"
                 >

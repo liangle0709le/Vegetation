@@ -1,18 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
-  BookOpen,
-  ChevronDown,
-  ChevronUp,
   ClipboardList,
-  Eye,
   LineChart,
   Pause,
   Play,
   RotateCcw,
   Sparkles,
-  Table2,
-  X,
 } from 'lucide-react';
 import { SOLAR_TERMS } from '../../engine/phenologyEngine';
 import { generateWeatherSeries, simulateTrial } from '../../engine/trialEngine';
@@ -20,6 +14,7 @@ import type { CropType, WeatherType } from '../../types/simulation';
 import type { PlotSync } from '../lab/ExperimentLab';
 import { FourPlotCharts } from './FourPlotCharts';
 import type { TeachingHighlightZone } from './TeachingGuide';
+import { TeachingDockHeader, startWithFieldView } from './TeachingDockHeader';
 import { TeachingSummaryModal } from './TeachingSummaryModal';
 import { TermTooltip } from './TermTooltip';
 import { buildFarmingPrescription, TEACHING_CROP_PRESETS } from './teachingPresets';
@@ -63,7 +58,7 @@ export const FourPlotTeachingMode: React.FC<FourPlotTeachingModeProps> = ({
   const [playing, setPlaying] = useState<boolean>(false);
   const [speed, setSpeed] = useState<(typeof SPEEDS)[number]>(1);
   const [autoPauseKeyTerm, setAutoPauseKeyTerm] = useState<boolean>(true);
-  const [folded, setFolded] = useState<boolean>(false);
+  const [folded, setFolded] = useState(startWithFieldView);
   const [dockTab, setDockTab] = useState<'charts' | 'events' | 'prescription'>('charts');
   const [showSummary, setShowSummary] = useState<boolean>(false);
   const [activeKeyNoteIdx, setActiveKeyNoteIdx] = useState<number | null>(null);
@@ -236,12 +231,18 @@ export const FourPlotTeachingMode: React.FC<FourPlotTeachingModeProps> = ({
     return list.sort((a, b) => b.day - a.day || a.plotIndex - b.plotIndex).slice(0, 40);
   }, [results, preset.conditions, currentDay]);
 
+  const togglePlayback = () => {
+    if (currentDay >= totalDays - 1) handleReset();
+    setActiveKeyNoteIdx(null);
+    setPlaying(value => !value);
+  };
+
   if (!open) return null;
 
   return (
     <>
       {/* 左侧竖排四田实时 HUD（完全让开中间四块 3D 农田） */}
-      <aside className={`pointer-events-auto fixed left-3 top-[8.2rem] z-20 hidden md:flex w-48 lg:w-52 flex-col gap-1.5 rounded-2xl p-1 transition ${highlightZone === 'left-hud' ? 'guide-highlight-zone' : ''}`}>
+      <aside className={`pointer-events-auto fixed left-3 top-[8.2rem] z-20 hidden md:flex w-48 lg:w-52 flex-col gap-1.5 rounded-2xl p-1 transition ${folded ? '!hidden' : ''} ${highlightZone === 'left-hud' ? 'guide-highlight-zone' : ''}`}>
         <div className="rounded-xl border border-slate-700/70 bg-slate-950/75 px-2.5 py-1.5 backdrop-blur-md">
           <div className="text-[11px] font-bold text-amber-300">
             {currentTermObj.name} · 第 {currentDay + 1}/{totalDays} 天
@@ -278,46 +279,17 @@ export const FourPlotTeachingMode: React.FC<FourPlotTeachingModeProps> = ({
       </aside>
 
       {/* 右侧贴边停靠栏（中间 3D 四块农田 100% 无遮挡！） */}
-      <aside
-        className={`pointer-events-auto fixed right-3 z-30 flex flex-col rounded-2xl border border-emerald-400/40 bg-slate-950/90 text-slate-100 shadow-2xl backdrop-blur-md transition-all ${
+      <aside aria-label="四田全周期推演" data-folded={folded}
+        className={`teaching-dock pointer-events-auto fixed right-3 z-30 flex flex-col rounded-2xl border border-emerald-400/40 bg-slate-950/90 text-slate-100 shadow-2xl backdrop-blur-md transition-all ${
           folded
             ? 'bottom-3 w-auto max-w-[22rem]'
             : 'top-[5.2rem] bottom-3 w-[min(25.5rem,calc(100vw-1.5rem))]'
         } ${highlightZone === 'right-dock' ? 'guide-highlight-zone' : ''}`}
       >
-        <div className="flex items-center justify-between gap-2 border-b border-slate-800 bg-slate-950/95 px-3 py-2 rounded-t-2xl shrink-0">
-          <div className="flex items-center gap-1.5 min-w-0">
-            <BookOpen className="h-4 w-4 text-emerald-400 shrink-0" />
-            <span className="text-xs font-bold text-white truncate">📚 四田平行对比·全周期</span>
-          </div>
-          <div className="flex items-center gap-1 shrink-0">
-            <button
-              onClick={() => setShowSummary(true)}
-              className="inline-flex items-center gap-1 rounded-lg border border-amber-400/40 bg-amber-500/15 px-2 py-1 text-[11px] font-medium text-amber-200 hover:bg-amber-500/25"
-            >
-              <Table2 className="h-3 w-3" />
-              总结表
-            </button>
-            <button
-              onClick={() => setFolded((f) => !f)}
-              className="inline-flex items-center gap-1 rounded-lg border border-emerald-400/40 bg-emerald-500/15 px-2 py-1 text-[11px] font-semibold text-emerald-200 hover:bg-emerald-500/25"
-            >
-              <Eye className="h-3 w-3" />
-              {folded ? '展开' : '净视'}
-              {folded ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
-            </button>
-            <button
-              onClick={handleClose}
-              className="rounded-lg bg-slate-800 p-1 text-slate-400 hover:bg-rose-500/30 hover:text-rose-200"
-              title="返回课程演示中心"
-            >
-              <X className="h-3.5 w-3.5" />
-            </button>
-          </div>
-        </div>
-
-        {!folded && (
-          <div className="flex-1 min-h-0 overflow-y-auto p-3 space-y-2.5">
+        <TeachingDockHeader title="四田全周期推演" lesson={CROP_TABS.find(tab => tab.crop === crop)!.label + " · 四田推演"} term={currentTermObj.name}
+          day={currentDay + 1} days={totalDays} panelId="four-plot-controls" folded={folded} playing={playing}
+          onFold={() => setFolded(value => !value)} onPlay={togglePlayback} onSummary={() => setShowSummary(true)} onClose={handleClose} />
+        <div id="four-plot-controls" hidden={folded} className="flex-1 min-h-0 overflow-y-auto p-3 space-y-2.5">
             {/* 4 种作物切换 */}
             <div className="grid grid-cols-4 gap-1">
               {CROP_TABS.map((tab) => (
@@ -339,11 +311,7 @@ export const FourPlotTeachingMode: React.FC<FourPlotTeachingModeProps> = ({
             <div className="flex flex-wrap items-center justify-between gap-1.5 rounded-xl border border-slate-800 bg-slate-900/75 p-2">
               <div className="flex items-center gap-1.5">
                 <button
-                  onClick={() => {
-                    if (currentDay >= totalDays - 1) handleReset();
-                    setActiveKeyNoteIdx(null);
-                    setPlaying((p) => !p);
-                  }}
+                  onClick={togglePlayback}
                   className="inline-flex items-center gap-1 rounded-lg bg-amber-400 px-2.5 py-1 text-xs font-bold text-slate-950 hover:bg-amber-300"
                 >
                   {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
@@ -572,12 +540,11 @@ export const FourPlotTeachingMode: React.FC<FourPlotTeachingModeProps> = ({
                 </div>
               </div>
             )}
-          </div>
-        )}
+        </div>
       </aside>
 
       <TeachingSummaryModal
-        open={showSummary}
+        open={showSummary && !folded}
         preset={preset}
         results={results}
         onClose={() => setShowSummary(false)}

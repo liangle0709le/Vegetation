@@ -12,15 +12,15 @@ export const ModeSelectorModal: React.FC<ModeSelectorModalProps> = ({ open, onSe
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/55 backdrop-blur-[3px] p-4">
-      <div className="w-full max-w-4xl rounded-3xl border border-emerald-400/35 bg-slate-900/88 p-6 sm:p-8 text-slate-100 shadow-[0_24px_80px_rgba(0,0,0,0.65)] backdrop-blur-xl">
+    <div role="dialog" aria-modal="true" aria-labelledby="mode-heading" className="mode-picker fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/55 backdrop-blur-[3px] p-4">
+      <div className="mode-picker-card w-full max-w-4xl rounded-3xl border border-emerald-400/35 bg-slate-900/88 p-6 sm:p-8 text-slate-100 shadow-[0_24px_80px_rgba(0,0,0,0.65)] backdrop-blur-xl">
         {/* 顶部标题 */}
         <div className="text-center space-y-2">
           <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-emerald-400/40 bg-emerald-500/15 px-3.5 py-1 text-xs font-medium text-emerald-300">
             <Sprout className="h-4 w-4" />
             二十四节气 · 3D 数字农田物候与农学演示引擎
           </div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-wide text-white">
+          <h1 id="mode-heading" className="text-2xl sm:text-3xl font-bold tracking-wide text-white">
             请选择您的使用模式
           </h1>
           <p className="mx-auto max-w-2xl text-xs sm:text-sm text-slate-300 leading-relaxed">

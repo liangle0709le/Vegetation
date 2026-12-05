@@ -197,7 +197,7 @@ export const CelestialAndLighting: React.FC<Props> = ({ timeOfDay, solarTermInde
 
     // Exponential atmospheric fog matching horizon
     const density =
-      weather === 'rainy' ? 0.0095 : weather === 'snowy' ? 0.0085 : weather === 'cloudy' ? 0.006 : weather === 'drought' ? 0.0052 : 0.0041;
+      weather === 'rainy' ? 0.0095 : weather === 'snowy' ? 0.0085 : weather === 'cloudy' ? 0.006 : weather === 'drought' ? 0.0052 : 0.0034;
     if (!(threeScene.fog instanceof THREE.FogExp2)) {
       threeScene.fog = new THREE.FogExp2(work.horizon.getHex(), density);
     }
@@ -207,7 +207,7 @@ export const CelestialAndLighting: React.FC<Props> = ({ timeOfDay, solarTermInde
 
     // ---- valley mist: thick at dawn, thin at noon, bluish at night
     const dawn = Math.exp(-((timeOfDay - 6.6) ** 2) / 4.5);
-    let mist = 0.5 + 0.5 * dawn + 0.15 * nightFactor;
+    let mist = 0.28 + 0.72 * dawn + 0.28 * nightFactor;
     if (weather === 'rainy' || weather === 'cloudy') mist = 1.0;
     if (weather === 'drought') mist = 0.22;
     mistUniforms.uStrength.value = THREE.MathUtils.lerp(mistUniforms.uStrength.value, mist, 0.05);

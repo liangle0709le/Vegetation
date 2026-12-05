@@ -17,31 +17,31 @@ const STEPS: Array<{
   tip: string;
 }> = [
   {
-    title: '1. 认识顶栏四大教学模块',
+    title: '1. 找到教学工具',
     badge: '导航总览',
     zone: 'top',
     body: '顶部导航已为您收口全部教学工具：「🎯 课程演示中心」按南农农学院/植保学院/园艺学院典型课例一键开讲；「📚 四田全周期推演」可任选 4 种作物看全周期变化；「🔬 探究实验室」做单变量控制实验；「📖 生物百科」与「🎓 学术背书」随时查 354 种病虫害与 36 篇文献公式。',
-    tip: '随时可点最右侧「⇄ 自由模式」切换回自由 3D 沙盘。',
+    tip: '手机点顶部「任务与视角」打开导航，也可以从这里切回自由模式。',
   },
   {
-    title: '2. 左侧四田 HUD：数据与 3D 株型联动',
+    title: '2. 对照四块田的长势',
     badge: '直观对比',
     zone: 'left-hud',
     body: '左侧竖排卡片实时显示 4 块田的生育阶段、叶面积指数（LAI）、健康度、病害风险与动态亩产。直接点击任意一张卡片，3D 镜头会一键推近该田块特写，直观观察叶色黄化、矮化、缺苗与倒伏差异！',
-    tip: '再点一次卡片或点「回四田全景」即可拉回四田鸟瞰。',
+    tip: '手机点「任务与视角」选择田块特写或全景。大屏可在课程演示中心直接点击左侧田块卡片切换。',
   },
   {
-    title: '3. 右侧演示栏：节气推演、处方干预与折线图',
+    title: '3. 按节气推演，查看干预结果',
     badge: '讲台核心',
     zone: 'right-dock',
-    body: '右侧贴边栏不遮挡中间农田。在这里切换三大学院课例、控制播放/倍速，或点击任意节气跳转；下方可自由切换「教案处方」「🧪 处方干预（亲手改板块/肥水看能救回多少产量）」「📌 事件轴」与「对比折线图」。',
+    body: '点「展开面板」选择学院和课例，调节播放速度，也可以点节气跳到指定日期。在「处方干预」里调整水肥或地块类型，再用事件轴和对比折线图查看四块田的变化。',
     tip: '遇到不熟的专业词（如 LAI、PVT、GDD），悬停或点击蓝色 ? 图标即可看到大白话释义。',
   },
   {
-    title: '4. 「大屏净视」与四田对照总结表',
+    title: '4. 收起看田，再回看总结表',
     badge: '投屏利器',
     zone: 'right-dock',
-    body: '课堂投屏讲解 3D 作物形态变化时，点击右上角「👁️ 大屏净视」可一键折叠右侧栏，让 3D 农田占满视野；推演结束后会自动弹出「📊 四田对照实验总结表」，用产量构成三要素（穗数 × 粒数 × 千粒重）复盘全周期规律。',
+    body: '点「收起看田」，底栏会保留当前节气、推演天数和播放按钮。随时暂停镜头下的生长过程，点「展开面板」接着操作。推演结束后可在「总结表」对照四块田的产量与生育进程。',
     tip: '现在点击「开始使用」，直接体验南农《作物栽培学》冬小麦春化演示！',
   },
 ];
@@ -75,7 +75,7 @@ export const TeachingGuide: React.FC<TeachingGuideProps> = ({ open, onClose, onH
   };
 
   return (
-    <div className="pointer-events-auto fixed bottom-4 left-1/2 z-[92] w-[min(32rem,calc(100vw-1.5rem))] -translate-x-1/2 rounded-2xl border-2 border-[#ff3d8b] bg-slate-950/95 p-4 text-slate-100 shadow-[0_0_45px_rgba(255,61,139,0.45)] backdrop-blur-xl">
+    <div className="pointer-events-auto fixed bottom-4 left-1/2 z-[92] max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain w-[min(32rem,calc(100vw-1.5rem))] -translate-x-1/2 rounded-2xl border-2 border-[#ff3d8b] bg-slate-950/95 p-4 text-slate-100 shadow-[0_0_45px_rgba(255,61,139,0.45)] backdrop-blur-xl">
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-2">
           <span className="inline-flex items-center gap-1 rounded-full bg-[#ff3d8b]/20 border border-[#ff3d8b]/60 px-2.5 py-0.5 text-[11px] font-bold text-pink-200">

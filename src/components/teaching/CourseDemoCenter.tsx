@@ -2,18 +2,13 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
   Camera,
-  ChevronDown,
-  ChevronUp,
   ClipboardList,
-  Eye,
   FlaskConical,
   LineChart,
   Pause,
   Play,
-  Presentation,
   RotateCcw,
   Sparkles,
-  Table2,
   Wand2,
   Wind,
 } from 'lucide-react';
@@ -24,6 +19,7 @@ import type { PlotSync } from '../lab/ExperimentLab';
 import { FourPlotCharts } from './FourPlotCharts';
 import type { TeachingEnvSync } from './FourPlotTeachingMode';
 import type { TeachingHighlightZone } from './TeachingGuide';
+import { TeachingDockHeader, startWithFieldView } from './TeachingDockHeader';
 import { TeachingSummaryModal } from './TeachingSummaryModal';
 import { TermTooltip } from './TermTooltip';
 import { buildFarmingPrescription } from './teachingPresets';
@@ -56,7 +52,7 @@ export const CourseDemoCenter: React.FC<CourseDemoCenterProps> = ({
   const [playing, setPlaying] = useState<boolean>(false);
   const [speed, setSpeed] = useState<(typeof SPEEDS)[number]>(1);
   const [autoPauseKeyTerm, setAutoPauseKeyTerm] = useState<boolean>(true);
-  const [folded, setFolded] = useState<boolean>(false);
+  const [folded, setFolded] = useState(startWithFieldView);
   const [dockTab, setDockTab] = useState<'guide' | 'whatif' | 'events' | 'charts'>('guide');
   const [showSummary, setShowSummary] = useState<boolean>(false);
   const [activeKeyNoteIdx, setActiveKeyNoteIdx] = useState<number | null>(null);
@@ -76,26 +72,24 @@ export const CourseDemoCenter: React.FC<CourseDemoCenterProps> = ({
   const preset = demo.teachingPreset;
 
   // 原始预设基线结果（用于计算 What-If 处方干预前后的精准增减产对比）
-  const baselineResults = useMemo(() => {
+  const { baselineResults, weatherByPlot } = useMemo(() => {
     const startDoy = SOLAR_TERMS[preset.sowTermIndex].dayOfYear;
     const baseWeather = generateWeatherSeries(startDoy, preset.durationDays, preset.weatherControl, preset.seed);
-    return preset.conditions.map((cond, idx) => {
-      const plotWeather = cond.config.weatherOverride
+    const weatherByPlot = preset.conditions.map(cond => cond.config.weatherOverride
         ? generateWeatherSeries(
             startDoy,
             preset.durationDays,
             { ...preset.weatherControl, ...cond.config.weatherOverride },
             preset.seed
           )
-        : baseWeather;
-      return simulateTrial(cond.config, plotWeather, preset.seed + idx * 17);
-    });
+        : baseWeather);
+    const baselineResults = preset.conditions.map((cond, idx) =>
+      simulateTrial(cond.config, weatherByPlot[idx], preset.seed + idx * 17));
+    return { baselineResults, weatherByPlot };
   }, [preset]);
 
   // 结合学生/老师在「处方干预」中的自定义参数实时重算 4 块田
   const { results, termDayMap, effectiveConditions } = useMemo(() => {
-    const startDoy = SOLAR_TERMS[preset.sowTermIndex].dayOfYear;
-    const baseWeather = generateWeatherSeries(startDoy, preset.durationDays, preset.weatherControl, preset.seed);
     const effConds = preset.conditions.map((cond, idx) => {
       const ov = plotOverrides[idx];
       if (!ov) return cond;
@@ -104,17 +98,8 @@ export const CourseDemoCenter: React.FC<CourseDemoCenterProps> = ({
         config: { ...cond.config, ...ov },
       };
     });
-    const res = effConds.map((cond, idx) => {
-      const plotWeather = cond.config.weatherOverride
-        ? generateWeatherSeries(
-            startDoy,
-            preset.durationDays,
-            { ...preset.weatherControl, ...cond.config.weatherOverride },
-            preset.seed
-          )
-        : baseWeather;
-      return simulateTrial(cond.config, plotWeather, preset.seed + idx * 17);
-    });
+    const res = effConds.map((cond, idx) => cond === preset.conditions[idx] ? baselineResults[idx]
+      : simulateTrial(cond.config, weatherByPlot[idx], preset.seed + idx * 17));
 
     const map = new Map<number, number>();
     const recs = res[0]?.records ?? [];
@@ -124,7 +109,7 @@ export const CourseDemoCenter: React.FC<CourseDemoCenterProps> = ({
       map.set(termIdx, found >= 0 ? found : 0);
     }
     return { results: res, termDayMap: map, effectiveConditions: effConds };
-  }, [preset, plotOverrides]);
+  }, [preset, plotOverrides, baselineResults, weatherByPlot]);
 
   const totalDays = results[0]?.records.length ?? preset.durationDays;
 
@@ -281,12 +266,18 @@ export const CourseDemoCenter: React.FC<CourseDemoCenterProps> = ({
     if (keyNote) visitedKeyTermsRef.current.add(termIndex);
   };
 
+  const togglePlayback = () => {
+    if (currentDay >= totalDays - 1) handleReset();
+    setActiveKeyNoteIdx(null);
+    setPlaying(value => !value);
+  };
+
   if (!open) return null;
 
   return (
     <>
       {/* 左侧竖排四田实时对照 HUD（位于顶栏与时间条下方，完全不遮挡中间四块农田） */}
-      <aside className={`pointer-events-auto fixed left-3 top-[8.2rem] z-20 hidden md:flex w-48 lg:w-52 flex-col gap-1.5 rounded-2xl p-1 transition ${highlightZone === 'left-hud' ? 'guide-highlight-zone' : ''}`}>
+      <aside className={`pointer-events-auto fixed left-3 top-[8.2rem] z-20 hidden md:flex w-48 lg:w-52 flex-col gap-1.5 rounded-2xl p-1 transition ${folded ? '!hidden' : ''} ${highlightZone === 'left-hud' ? 'guide-highlight-zone' : ''}`}>
         <div className="rounded-xl border border-slate-700/70 bg-slate-950/75 px-2.5 py-1.5 backdrop-blur-md">
           <div className="flex items-center justify-between text-[11px] font-bold text-amber-300">
             <span>{currentTermObj.name} · 第 {currentDay + 1}/{totalDays} 天</span>
@@ -345,41 +336,18 @@ export const CourseDemoCenter: React.FC<CourseDemoCenterProps> = ({
       </aside>
 
       {/* 右侧贴边停靠栏（中间 3D 四块农田 100% 无遮挡！） */}
-      <aside
-        className={`pointer-events-auto fixed right-3 z-30 flex flex-col rounded-2xl border border-teal-400/40 bg-slate-950/90 text-slate-100 shadow-2xl backdrop-blur-md transition-all ${
+      <aside aria-label="课程演示中心" data-folded={folded}
+        className={`teaching-dock pointer-events-auto fixed right-3 z-30 flex flex-col rounded-2xl border border-teal-400/40 bg-slate-950/90 text-slate-100 shadow-2xl backdrop-blur-md transition-all ${
           folded
             ? 'bottom-3 w-auto max-w-[22rem]'
             : 'top-[5.2rem] bottom-3 w-[min(25.5rem,calc(100vw-1.5rem))]'
         } ${highlightZone === 'right-dock' ? 'guide-highlight-zone' : ''}`}
       >
         {/* 顶栏 */}
-        <div className="flex items-center justify-between gap-2 border-b border-slate-800 bg-slate-950/95 px-3 py-2 rounded-t-2xl shrink-0">
-          <div className="flex items-center gap-1.5 min-w-0">
-            <Presentation className="h-4 w-4 text-teal-400 shrink-0" />
-            <span className="text-xs font-bold text-white truncate">南农课程演示中心</span>
-          </div>
-          <div className="flex items-center gap-1 shrink-0">
-            <button
-              onClick={() => setShowSummary(true)}
-              className="inline-flex items-center gap-1 rounded-lg border border-amber-400/40 bg-amber-500/15 px-2 py-1 text-[11px] font-medium text-amber-200 hover:bg-amber-500/25"
-            >
-              <Table2 className="h-3 w-3" />
-              总结表
-            </button>
-            <button
-              onClick={() => setFolded((f) => !f)}
-              className="inline-flex items-center gap-1 rounded-lg border border-teal-400/40 bg-teal-500/15 px-2 py-1 text-[11px] font-semibold text-teal-200 hover:bg-teal-500/25"
-              title={folded ? '展开侧边演示栏' : '收起侧边栏，全屏净视 3D 农田'}
-            >
-              <Eye className="h-3 w-3" />
-              {folded ? '展开演示栏' : '大屏净视'}
-              {folded ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
-            </button>
-          </div>
-        </div>
-
-        {!folded && (
-          <div className="flex-1 min-h-0 overflow-y-auto p-3 space-y-2.5">
+        <TeachingDockHeader title="课程演示中心" lesson={demo.demoTitle} term={currentTermObj.name}
+          day={currentDay + 1} days={totalDays} panelId="course-controls" folded={folded} playing={playing}
+          onFold={() => setFolded(value => !value)} onPlay={togglePlayback} onSummary={() => setShowSummary(true)} />
+        <div id="course-controls" hidden={folded} className="flex-1 min-h-0 overflow-y-auto p-3 space-y-2.5">
             {/* 三大学院切换 + 院内多课例切换 */}
             <div className="space-y-1.5">
               <div className="grid grid-cols-3 gap-1">
@@ -480,11 +448,7 @@ export const CourseDemoCenter: React.FC<CourseDemoCenterProps> = ({
             <div className="flex flex-wrap items-center justify-between gap-1.5 rounded-xl border border-slate-800 bg-slate-900/75 p-2">
               <div className="flex items-center gap-1.5">
                 <button
-                  onClick={() => {
-                    if (currentDay >= totalDays - 1) handleReset();
-                    setActiveKeyNoteIdx(null);
-                    setPlaying((p) => !p);
-                  }}
+                  onClick={togglePlayback}
                   className="inline-flex items-center gap-1 rounded-lg bg-amber-400 px-2.5 py-1 text-xs font-bold text-slate-950 hover:bg-amber-300"
                 >
                   {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
@@ -938,12 +902,11 @@ export const CourseDemoCenter: React.FC<CourseDemoCenterProps> = ({
                 compact
               />
             )}
-          </div>
-        )}
+        </div>
       </aside>
 
       <TeachingSummaryModal
-        open={showSummary}
+        open={showSummary && !folded}
         preset={preset}
         results={results}
         onClose={() => setShowSummary(false)}

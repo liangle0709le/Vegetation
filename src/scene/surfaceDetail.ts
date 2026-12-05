@@ -51,6 +51,14 @@ const detailLayers = {
     vec3 broadGrain = texture2D(farmGrain, farmWorld.xz * 0.049).rgb;
     diffuseColor.rgb *= 0.64 + 0.26*loam.r + 0.22*loam.g + 0.20*broadGrain.b;
   `,
+  plantedRows: `
+    vec3 bedGrain = texture2D(farmGrain, farmWorld.xz * 0.43).rgb;
+    vec3 plantedGrain = texture2D(farmGrain, farmWorld.xz * 1.65).rgb;
+    vec3 rowFace = normalize(cross(dFdx(farmWorld), dFdy(farmWorld)));
+    float crown = smoothstep(0.84, 1.0, abs(rowFace.y));
+    diffuseColor.rgb *= mix(vec3(0.62,0.71,0.60), vec3(1.19,1.21,1.04),
+      clamp(0.32*crown + 0.43*bedGrain.g + 0.35*plantedGrain.g, 0.0, 1.0));
+  `,
   roof: `
     vec3 roofNormal = normalize(cross(dFdx(farmWorld), dFdy(farmWorld)));
     vec2 normalXZ = roofNormal.xz;
@@ -73,10 +81,11 @@ const detailLayers = {
 };
 
 function surfaceType(name: string): keyof typeof detailLayers | undefined {
+  if (name === 'VG_FieldCrops') return 'plantedRows';
   if (/^VF_(Foliage|LeafBoughs)$/.test(name)) return 'foliage';
   if (/^(VH_Roof|VB_DarkTile)$/.test(name)) return 'roof';
   if (/^(VH_Wall|VB_WhiteWall)$/.test(name)) return 'plaster';
-  if (/VG_(Terrain|FieldSoil|FieldCrops|FieldBund|CountryRoad)|Gravel|Loam|Humus|PaddyMud|GH_Ridge|SubsoilEarth|GrassBund/.test(name)) return 'ground';
+  if (/VG_(Terrain|FieldSoil|FieldBund|CountryRoad)|Gravel|Loam|Humus|PaddyMud|GH_Ridge|SubsoilEarth|GrassBund/.test(name)) return 'ground';
 }
 
 export function detailedSurface(source: THREE.Material): THREE.Material {
