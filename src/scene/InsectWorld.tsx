@@ -220,14 +220,50 @@ interface Props {
   timeOfDay: number;
   dayOfYear: number;
   weather: string;
+  plots?: { plotId: number; pestRisk: number; healthScore: number }[];
 }
 
-export const InsectWorld: React.FC<Props> = ({ timeOfDay, dayOfYear, weather }) => {
+// 田块中心（与 ModularPlot.PLOT_CENTERS 一致）
+const PLOT_POS: Record<number, [number, number]> = { 0: [-5.2, -5.2], 1: [5.2, -5.2], 2: [-5.2, 5.2], 3: [5.2, 5.2] };
+
+export const InsectWorld: React.FC<Props> = ({ timeOfDay, dayOfYear, weather, plots }) => {
   const [selected, setSelected] = useState<string | null>(null);
   const month = Math.min(12, Math.max(1, Math.ceil(dayOfYear / 30.4)));
   const night = timeOfDay >= 19 || timeOfDay <= 5;
 
-  const spawns = useMemo(() => planInsects(month, timeOfDay, weather), [month, timeOfDay, weather]);
+  const spawns = useMemo(() => {
+    const base = planInsects(month, timeOfDay, weather);
+    // ── 虫口密度联动：招虫率高的田块害虫肉眼可见增多，天敌尾随而至（IPM 教学点）──
+    if (plots && month >= 5 && month <= 10 && weather !== 'rainy' && weather !== 'snowy') {
+      let extra = 100;
+      for (const plot of plots) {
+        const [cx, cz] = PLOT_POS[plot.plotId] || [0, 0];
+        const pressure = Math.max(0, plot.pestRisk - 25) / 75; // 25% 以下无明显虫口
+        if (pressure <= 0) continue;
+        const nPest = Math.round(pressure * 4);
+        for (let i = 0; i < nPest; i++) {
+          const r = Math.abs(Math.sin(extra * 37.7)) % 1;
+          const arch = i % 3 === 2 ? 'locust' : i % 3 === 1 ? 'caterpillar' : 'aphid';
+          const y = arch === 'aphid' ? 0.82 : 0.9;
+          extra++;
+          base.push({
+            arch, pos: [cx + (r - 0.5) * 6, y, cz + (((r * 7) % 1) - 0.5) * 6],
+            scale: arch === 'aphid' ? 5.5 : arch === 'caterpillar' ? 4 : 3.4,
+            flying: false, radius: 0, speed: 0, phase: r * 6.28, perchTilt: arch === 'caterpillar' ? 0.4 : 0,
+          });
+        }
+        // 天敌跟随：每块高虫口田来 1-2 只瓢虫（生物防治的直观演示）
+        if (pressure > 0.25) {
+          extra++;
+          base.push({
+            arch: 'ladybug', pos: [cx + 1.5, 0.88, cz - 1.5], scale: 5,
+            flying: false, radius: 0, speed: 0, phase: 1,
+          });
+        }
+      }
+    }
+    return base;
+  }, [month, timeOfDay, weather, plots]);
 
   // 加载全部虫型（useGLTF 数量固定，hooks 安全）
   const gltfs: Record<string, THREE.Group> = {};
