@@ -1,20 +1,23 @@
 import { SOLAR_TERMS } from '../../engine/phenologyEngine';
 import type { CropType } from '../../types/simulation';
-import type { FourPlotCondition, KeySolarTermNote, TeachingCropPreset } from './teachingPresets';
+import { FourPlotCondition, KeySolarTermNote, TEACHING_CROP_PRESETS, TeachingCropPreset } from './teachingPresets';
 
 export type CollegeId = 'agronomy' | 'plant-protection' | 'horticulture';
 
 export interface CourseDemoPreset {
+  lessonId: string;
   id: CollegeId;
   collegeName: string;
   collegeBadge: string;
   courseName: string;
   chapterTitle: string;
   demoTitle: string;
+  shortLessonLabel: string;
   teachingGoal: string;
   visualFocusTip: string; // 提醒老师引导学生重点看 3D 农田里的哪些作物形态变化
   focusPlotHint?: { plotIndex: 0 | 1 | 2 | 3; label: string };
   openBioKeyword?: string;
+  supportsVentilationToggle?: { plotIndex: 0 | 1 | 2 | 3; label: string };
   teachingPreset: TeachingCropPreset;
 }
 
@@ -254,14 +257,96 @@ const HORTICULTURE_KEY_TERMS: KeySolarTermNote[] = [
   },
 ];
 
+const PLANT_PROTECTION_INSECT_CONDITIONS: [FourPlotCondition, FourPlotCondition, FourPlotCondition, FourPlotCondition] = [
+  {
+    plotIndex: 0,
+    name: '1号田 · 生态天敌控害示范田（IPM）',
+    shortName: '天敌控害',
+    color: '#34d399',
+    badge: 'IPM 示范',
+    description: '合理肥水 + 够苗晒田 + 保护稻田天敌（蜘蛛/瓢虫/寄生蜂），压制稻飞虱等害虫种群暴发。',
+    config: { crop: 'rice', terrain: 'paddy', fertilizer: 70, irrigated: true, sunDryPaddy: true, bioControl: true, sowDoy: SOLAR_TERMS[8].dayOfYear, label: '生态天敌控害田' },
+  },
+  {
+    plotIndex: 1,
+    name: '2号田 · 偏施氮肥虫害暴发田',
+    shortName: '高氮虫害',
+    color: '#f87171',
+    badge: '旺长招虫',
+    description: '施肥 98% 且全程深水不晒田，稻株贪青柔嫩、群体郁闭，害虫种群快速增殖导致严重减产。',
+    config: { crop: 'rice', terrain: 'paddy', fertilizer: 98, irrigated: true, sunDryPaddy: false, bioControl: false, sowDoy: SOLAR_TERMS[8].dayOfYear, label: '高氮虫害暴发田' },
+  },
+  {
+    plotIndex: 2,
+    name: '3号田 · 暖夏积温加速世代田',
+    shortName: '暖夏多代',
+    color: '#fbbf24',
+    badge: '气温+2.8℃',
+    description: '模拟偏暖年份（+2.8℃），依据昆虫有效积温法则，害虫发育历期缩短、提前羽化并加速世代重叠。',
+    config: {
+      crop: 'rice',
+      terrain: 'paddy',
+      fertilizer: 84,
+      irrigated: true,
+      sunDryPaddy: false,
+      bioControl: false,
+      sowDoy: SOLAR_TERMS[8].dayOfYear,
+      weatherOverride: { tempOffset: 2.8 },
+      label: '暖夏加速世代田',
+    },
+  },
+  {
+    plotIndex: 3,
+    name: '4号田 · 旱地胁迫次生虫害田',
+    shortName: '缺水感虫',
+    color: '#38bdf8',
+    badge: '抗性下降',
+    description: '水稻缺水胁迫致植株长势衰弱、抗虫耐害力大幅下降，叠加虫害危害后株矮穗小。',
+    config: { crop: 'rice', terrain: 'dryland', fertilizer: 68, irrigated: false, sunDryPaddy: false, bioControl: false, sowDoy: SOLAR_TERMS[8].dayOfYear, label: '缺水感虫田' },
+  },
+];
+
+const PLANT_PROTECTION_INSECT_KEY_TERMS: KeySolarTermNote[] = [
+  {
+    termIndex: 8,
+    title: '芒种 · 稻田初始虫源与天敌群落建立',
+    proverb: '芒种插秧护天敌，生态控害打底基',
+    mechanism: '昆虫发育受有效积温法则（K = N × (T − C)）支配；1 号田通过合理肥水与天敌保护建立早期生态屏障 [20][30]。',
+    compareTip: '此时 4 块田虫口基数尚低，可打开「事件轴」准备追踪各田块害虫卵→若虫→成虫的发育节点。',
+  },
+  {
+    termIndex: 10,
+    title: '小暑 · 暖夏加速世代分化与高氮招虫',
+    proverb: '盛夏偏暖世代快，偏氮深水飞虱来',
+    mechanism: '3 号暖夏田因气温偏高 +2.8℃，害虫有效积温更快达标、提前羽化；2 号高氮不晒田叶嫩荫蔽，虫口密度攀升。',
+    compareTip: '切换「事件轴」对比 1 号天敌控害田的“生态天敌压制”记录与 2/3 号田的害虫危害警报！',
+  },
+  {
+    termIndex: 12,
+    title: '立秋 · 抽穗期虫害危害与 3D 倒伏/黄化分化',
+    proverb: '立秋抽穗防飞虱，天敌保驾护穗齐',
+    mechanism: '抽穗期刺吸式与蛀茎害虫集中取食导致稻株失水枯黄、甚至成片倒伏（“冒穿”），直接折损有效穗数与千粒重。',
+    compareTip: '推近 3D 镜头对比 1 号整齐挺拔的 IPM 示范田与 2 号高氮招虫田的倾斜倒伏与叶色差异，可顺势点「📖 调出病虫害图鉴」查看 232 种昆虫库！',
+  },
+  {
+    termIndex: 15,
+    title: '秋分 · 综合治理（IPM）保产效果复盘',
+    proverb: '生态调控胜用药，减药增效稻满仓',
+    mechanism: '通过对比 4 块田最终亩产与三要素，定量论证“合理施肥 + 晒田 + 天敌保护”的绿色植保综合效益。',
+    compareTip: '打开总结表，引导同学结合事件轴中的虫害世代记录分析温度与氮肥对虫灾的驱动机制。',
+  },
+];
+
 export const NJAU_COURSE_DEMOS: CourseDemoPreset[] = [
   {
+    lessonId: 'agronomy-wheat',
     id: 'agronomy',
     collegeName: '南京农业大学 · 农学院',
     collegeBadge: '农学院代表课',
     courseName: '《作物栽培学》',
     chapterTitle: '第 4 章 · 麦类作物温光发育与群体质量调控',
     demoTitle: '冬小麦春化作用与四田管理对比演示',
+    shortLessonLabel: '冬小麦·春化作用',
     teachingGoal: '直观展示冬小麦 0–7℃ 低温春化对“营养生长→生殖生长”转化的决定作用，以及水旱错配与地膜增温对 LAI 和产量三要素的影响。',
     visualFocusTip: '重点引导学生对比 1 号田（正常抽穗金黄成熟）与 2 号田（缺少低温春化，终生停留在绿色苗期无法抽穗）的 3D 株型差异。',
     focusPlotHint: { plotIndex: 1, label: '聚焦 2号未春化田' },
@@ -282,14 +367,44 @@ export const NJAU_COURSE_DEMOS: CourseDemoPreset[] = [
     },
   },
   {
+    lessonId: 'agronomy-rice',
+    id: 'agronomy',
+    collegeName: '南京农业大学 · 农学院',
+    collegeBadge: '农学院代表课',
+    courseName: '《作物栽培学》',
+    chapterTitle: '第 5 章 · 水稻群体质量栽培与水分调控',
+    demoTitle: '水稻“够苗晒田”控蘖与水旱错配演示',
+    shortLessonLabel: '水稻·够苗晒田',
+    teachingGoal: '对比“够苗晒田”标准水田、“深水高氮不晒田”旺长田与“旱地缺水”错配田，理解晒田控无效分蘖、降病险与提高成穗率的核心机理。',
+    visualFocusTip: '小暑晒田后重点对比 1 号晒田田（挺拔稳健）、3 号高氮不晒田（旺长倾倒、病险高）与 2 号旱地田（矮化发黄缺苗）。',
+    focusPlotHint: { plotIndex: 2, label: '聚焦 3号高氮不晒田' },
+    teachingPreset: TEACHING_CROP_PRESETS.rice,
+  },
+  {
+    lessonId: 'agronomy-maize',
+    id: 'agronomy',
+    collegeName: '南京农业大学 · 农学院',
+    collegeBadge: '农学院代表课',
+    courseName: '《作物栽培学》',
+    chapterTitle: '第 6 章 · 玉米需水临界期与水肥耦合',
+    demoTitle: '夏玉米“卡脖旱”与水肥一体化演示',
+    shortLessonLabel: '夏玉米·卡脖旱',
+    teachingGoal: '直观呈现大暑—立秋抽雄吐丝需水临界期遭遇“卡脖旱”与缺氮贫瘠对玉米 LAI、穗粒数与千粒重的显著限制。',
+    visualFocusTip: '大暑—立秋期间对比 1/4 号高大浓绿玉米与 2 号雨养旱田（焦黄稀疏）、3 号低肥瘦田（明显矮化浅黄）的 3D 株高落差。',
+    focusPlotHint: { plotIndex: 1, label: '聚焦 2号雨养卡脖旱田' },
+    teachingPreset: TEACHING_CROP_PRESETS.maize,
+  },
+  {
+    lessonId: 'pp-scab',
     id: 'plant-protection',
     collegeName: '南京农业大学 · 植物保护学院',
     collegeBadge: '植保学院代表课',
     courseName: '《植物病理学 / 植物保护学通论》',
     chapterTitle: '第 6 章 · 病害三角与气象型病害流行规律',
     demoTitle: '小麦赤霉病流行窗口与农业防治演示',
-    teachingGoal: '通过模拟谷雨抽穗扬花期连续阴雨高湿环境，直观对比合理群体、过量施氮郁闭、水田渍害与密闭拱棚下的病害流行曲线与减产机制。',
-    visualFocusTip: '重点观察谷雨降雨天气下，2 号高氮旺长田与 3 号水田的病害风险飙升及植株健康色泽恶化，并与 1 号合理群体对照。',
+    shortLessonLabel: '病害·小麦赤霉病',
+    teachingGoal: '通过模拟谷雨抽穗扬花期连续阴雨高湿环境，直观对比合理群体、过量施氮郁闭、水田渍害与地膜高肥下的病害流行曲线与减产机制。',
+    visualFocusTip: '重点观察谷雨降雨天气下，2 号高氮旺长田与 3 号水田的病害风险飙升及植株倒伏黄化，并与 1 号合理群体对照。',
     focusPlotHint: { plotIndex: 1, label: '聚焦 2号高氮重病田' },
     openBioKeyword: '赤霉病',
     teachingPreset: {
@@ -309,15 +424,47 @@ export const NJAU_COURSE_DEMOS: CourseDemoPreset[] = [
     },
   },
   {
+    lessonId: 'pp-insect',
+    id: 'plant-protection',
+    collegeName: '南京农业大学 · 植物保护学院',
+    collegeBadge: '植保学院代表课',
+    courseName: '《农业昆虫学 / 害虫综合治理》',
+    chapterTitle: '第 5 章 · 昆虫有效积温测报与生态天敌控害',
+    demoTitle: '稻田害虫积温世代测报与天敌控害（IPM）演示',
+    shortLessonLabel: '虫害·积温与天敌',
+    teachingGoal: '联动 232 种昆虫库，直观展示气温升高如何加速害虫有效积温世代发育，以及“合理肥水 + 保护天敌”对压制虫灾、稳产增收的生态效益。',
+    visualFocusTip: '打开「事件轴」追踪害虫世代羽化节点，对比 1 号天敌控害示范田与 2 号高氮招虫田、3 号暖夏多代田的 3D 倒伏与健康差异。',
+    focusPlotHint: { plotIndex: 1, label: '聚焦 2号高氮虫害田' },
+    openBioKeyword: '稻飞虱',
+    teachingPreset: {
+      crop: 'rice' as CropType,
+      label: '水稻（农业昆虫学 IPM）',
+      subtitle: '芒种建立天敌群落 → 小暑暖夏加速世代 → 立秋虫情分化 → 秋分 IPM 复盘',
+      sowTermIndex: 8,
+      harvestTermIndex: 15,
+      termIndices: buildTermSequence(8, 15),
+      durationDays: spanDays(8, 15),
+      weatherControl: { mode: 'seasonal', tempOffset: 0.5, rainfallScale: 1.05, sunlightPct: 78 },
+      seed: 32005,
+      panicleUnit: '万穗/亩',
+      grainUnit: '粒/穗',
+      conditions: PLANT_PROTECTION_INSECT_CONDITIONS,
+      keyTerms: PLANT_PROTECTION_INSECT_KEY_TERMS,
+    },
+  },
+  {
+    lessonId: 'hort-greenhouse',
     id: 'horticulture',
     collegeName: '南京农业大学 · 园艺学院',
     collegeBadge: '园艺学院代表课',
     courseName: '《设施园艺学》',
     chapterTitle: '第 3 章 · 保护地微气候环境调控（光温湿耦合）',
-    demoTitle: '小拱棚与地膜覆盖：越冬保温与春季防病权衡',
-    teachingGoal: '以十字花科芸薹属油菜为例，直观演示小拱棚（+6.5℃）与地膜（+2.2℃）在严冬瑞雪中的促早保温效应，以及春季不通风导致棚内高湿感病的双刃剑规律。',
-    visualFocusTip: '重点看小寒瑞雪期 2 号小拱棚的越冬保苗优势、惊蛰期率先绽放金黄花海的物候提前效果，以及谷雨期棚内病害风险抬头。',
+    demoTitle: '小拱棚与地膜覆盖：越冬保温与春季放风降湿权衡',
+    shortLessonLabel: '设施·拱棚与放风',
+    teachingGoal: '以十字花科芸薹属油菜为例，演示小拱棚（+6.5℃）在严冬瑞雪中的促早保温优势，以及通过亲手开启“春季放风降湿开关”消除棚内高湿病害的调控机理。',
+    visualFocusTip: '小寒瑞雪期看 2 号小拱棚保温保苗、惊蛰率先绽放金黄花海；谷雨期尝试点击「🌬️ 春季放风降湿开关」，即时观察 2 号棚病害风险回落与长势恢复！',
     focusPlotHint: { plotIndex: 1, label: '聚焦 2号小拱棚设施田' },
+    supportsVentilationToggle: { plotIndex: 1, label: '2号小拱棚 · 春季放风降湿' },
     teachingPreset: {
       crop: 'rapeseed' as CropType,
       label: '芸薹属油菜（设施园艺学）',

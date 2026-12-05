@@ -20,6 +20,8 @@ export interface TrialConfig {
   irrigated: boolean;        // 是否按需灌溉（保持土壤水分不低于需求的 75%）
   sowDoy: number;            // 播种年积日 1~365
   sunDryPaddy?: boolean;     // 水稻分蘖末期是否执行“够苗晒田”调控 [13][36]
+  bioControl?: boolean;      // 植保 IPM：是否保留农田天敌（瓢虫/草蛉/寄生蜂）压制害虫 [25][30]
+  ventilation?: boolean;     // 设施园艺：春季升温(>22℃)是否开启拱棚放风降湿 [13]
   label?: string;
   // 组级天气修正：当"自变量"本身是气象因子时使用（如偏冷/偏暖年）。
   // 与实验级 WeatherControl 合并后生成该组专属天气序列。
@@ -242,6 +244,8 @@ export function simulateTrial(
   let sunDried = false;
   let sunDryNotified = false;
   let sunDryDays = 0;
+  let ventNotified = false;
+  let bioNotified = false;
   let scabPenalty = 0;          // 冬小麦赤霉病对穗粒数/千粒重的专项折减 [7]
   let dryHotPenalty = 0;        // 干热风对千粒重的专项折减 [6]
   let soilWater = 62 + terrain.moistureBonus * 0.4;
@@ -305,9 +309,18 @@ export function simulateTrial(
     const w = weather[day];
     const doy = w.doy;
     // ---- 1. 热时间与 CropGrow 生理发育时间 PVT（RTE × RPE × RVE）[1][9][35][36] ----
-    const effTmean = w.tMean + terrain.tempBonus;
-    const effTmax = w.tMax + terrain.tempBonus;
-    const effTmin = w.tMin + terrain.tempBonus;
+    // 设施拱棚春季放风降湿：外界气温升高(>18℃)且开启放风时，自动揭膜降温防闷棚
+    const activeTempBonus =
+      config.terrain === 'greenhouse' && config.ventilation && w.tMean > 18
+        ? 1.5
+        : terrain.tempBonus;
+    if (config.terrain === 'greenhouse' && config.ventilation && w.tMean > 18 && !ventNotified) {
+      ventNotified = true;
+      events.push({ day, doy, type: 'info', message: `开启春季放风降湿：揭膜通风降低棚内高温高湿，有效阻断棚内病害蔓延 [13]`, refIds: [13] });
+    }
+    const effTmean = w.tMean + activeTempBonus;
+    const effTmax = w.tMax + activeTempBonus;
+    const effTmin = w.tMin + activeTempBonus;
     const cappedT = Math.min(effTmean, agro.maxTemp);
     const gddDay = Math.max(0, cappedT - agro.baseTemp);
     cumGdd += gddDay;
@@ -475,7 +488,13 @@ export function simulateTrial(
     const sensitiveStage = stage === 3 || (config.crop === 'wheat' && stage === 4);
     const fertLush = config.fertilizer > 80 ? 1.35 : config.fertilizer > 55 ? 1.0 : 0.8;
     const sunDryDiseaseBonus = config.crop === 'rice' && sunDried ? -10 : 0;
-    let targetRisk = Math.max(5, 8 + humidMemory * 15 * fertLush + (sensitiveStage ? 12 : 0) + (config.terrain === 'greenhouse' && effTmean > 24 ? 14 : 0) + sunDryDiseaseBonus);
+    const greenhouseHumidityPenalty =
+      config.terrain === 'greenhouse' && effTmean > 22
+        ? config.ventilation
+          ? 2
+          : 22
+        : 0;
+    let targetRisk = Math.max(5, 8 + humidMemory * 15 * fertLush + (sensitiveStage ? 12 : 0) + greenhouseHumidityPenalty + sunDryDiseaseBonus);
     if (config.crop === 'wheat' && stage === 3 && humidMemory >= 1.5) {
       targetRisk += 22; // 抽穗扬花期连阴雨：赤霉病流行窗口 [7]
       scabPenalty = Math.min(0.28, scabPenalty + 0.035 * fertLush);
@@ -515,10 +534,19 @@ export function simulateTrial(
       });
       const hostOk = stage >= 1 && inSeason;
       const r = stepInsect(cp.st, cp.spec, epiW, true, hostOk, day);
+      // 生态天敌控害（IPM）：保留瓢虫/蜘蛛/寄生蜂压制害虫种群增殖 [25][30]
+      if (config.bioControl && cp.st.population > 12) {
+        cp.st.population = Math.max(8, cp.st.population * 0.82);
+        if (!bioNotified) {
+          bioNotified = true;
+          events.push({ day, doy, type: 'info', message: `生态天敌控害生效：农田天敌（瓢虫/草蛉/寄生蜂）有效压制${cp.spec.name}种群暴发 [25][30]`, refIds: [25, 30] });
+        }
+      }
       if (r.event) events.push({ day, doy, type: 'info', message: `虫情：${r.event}（${cp.spec.latin}，${cp.spec.metamorphosis === 'complete' ? '完全变态' : '不完全变态'}）[${cp.spec.citeKeys.join('][')}]`, refIds: cp.spec.citeKeys });
       if (r.damage > 0.55 && day % 9 === 0) {
         const room = Math.max(0, pestDamageCap - pestDamageAcc);
-        const a2 = Math.min(room, (2 + cp.st.population * 0.03) * (isWellManaged ? 0.4 : 1.0));
+        const bioCut = config.bioControl ? 0.25 : 1.0;
+        const a2 = Math.min(room, (2 + cp.st.population * 0.03) * (isWellManaged ? 0.4 : 1.0) * bioCut);
         pestDamageAcc += a2;
         permanentDamage += a2;
         events.push({ day, doy, type: 'disease', message: `${cp.spec.name}危害：虫口密度${Math.round(cp.st.population)}，${cp.spec.detail.split('；')[0].slice(0, 40)}… [${cp.spec.citeKeys.join('][')}]`, refIds: cp.spec.citeKeys });

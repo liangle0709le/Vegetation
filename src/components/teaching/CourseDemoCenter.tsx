@@ -15,6 +15,7 @@ import {
   Sparkles,
   Table2,
   Wand2,
+  Wind,
 } from 'lucide-react';
 import { SOLAR_TERMS } from '../../engine/phenologyEngine';
 import { generateWeatherSeries, simulateTrial, TrialConfig, TrialTerrain } from '../../engine/trialEngine';
@@ -50,6 +51,7 @@ export const CourseDemoCenter: React.FC<CourseDemoCenterProps> = ({
   onOpenBioModal,
 }) => {
   const [collegeId, setCollegeId] = useState<CollegeId>('agronomy');
+  const [lessonId, setLessonId] = useState<string>('agronomy-wheat');
   const [currentDay, setCurrentDay] = useState<number>(0);
   const [playing, setPlaying] = useState<boolean>(false);
   const [speed, setSpeed] = useState<(typeof SPEEDS)[number]>(1);
@@ -59,12 +61,17 @@ export const CourseDemoCenter: React.FC<CourseDemoCenterProps> = ({
   const [showSummary, setShowSummary] = useState<boolean>(false);
   const [activeKeyNoteIdx, setActiveKeyNoteIdx] = useState<number | null>(null);
   const [selectedEditPlot, setSelectedEditPlot] = useState<number>(2);
-  const [plotOverrides, setPlotOverrides] = useState<Record<number, Partial<Pick<TrialConfig, 'terrain' | 'fertilizer' | 'irrigated'>>>>({});
+  const [plotOverrides, setPlotOverrides] = useState<Record<number, Partial<Pick<TrialConfig, 'terrain' | 'fertilizer' | 'irrigated' | 'ventilation'>>>>({});
   const visitedKeyTermsRef = useRef<Set<number>>(new Set());
 
-  const demo = useMemo(
-    () => NJAU_COURSE_DEMOS.find((d) => d.id === collegeId) ?? NJAU_COURSE_DEMOS[0],
+  const collegeLessons = useMemo(
+    () => NJAU_COURSE_DEMOS.filter((d) => d.id === collegeId),
     [collegeId]
+  );
+
+  const demo = useMemo(
+    () => collegeLessons.find((d) => d.lessonId === lessonId) ?? collegeLessons[0] ?? NJAU_COURSE_DEMOS[0],
+    [collegeLessons, lessonId]
   );
   const preset = demo.teachingPreset;
 
@@ -127,12 +134,12 @@ export const CourseDemoCenter: React.FC<CourseDemoCenterProps> = ({
     setPlaying(false);
     setShowSummary(false);
     setPlotOverrides({});
-    setSelectedEditPlot(collegeId === 'agronomy' ? 2 : collegeId === 'plant-protection' ? 1 : 3);
+    setSelectedEditPlot(demo.focusPlotHint?.plotIndex ?? 1);
     visitedKeyTermsRef.current = new Set([preset.sowTermIndex]);
     const firstKey = preset.keyTerms.find((k) => k.termIndex === preset.sowTermIndex);
     setActiveKeyNoteIdx(firstKey ? firstKey.termIndex : null);
     onCameraChange('overview');
-  }, [open, collegeId, preset, onCameraChange]);
+  }, [open, demo.lessonId, demo.focusPlotHint?.plotIndex, preset, onCameraChange]);
 
   const currentRecord0 = results[0]?.records[Math.min(currentDay, totalDays - 1)];
   const currentTermObj = useMemo(() => {
@@ -373,28 +380,100 @@ export const CourseDemoCenter: React.FC<CourseDemoCenterProps> = ({
 
         {!folded && (
           <div className="flex-1 min-h-0 overflow-y-auto p-3 space-y-2.5">
-            {/* 三大学院课例切换 */}
-            <div className="grid grid-cols-3 gap-1">
-              {NJAU_COURSE_DEMOS.map((item) => (
-                <button
-                  key={item.id}
-                  onClick={() => setCollegeId(item.id)}
-                  className={`rounded-lg px-1.5 py-1.5 text-[11px] font-semibold transition text-center leading-tight ${
-                    collegeId === item.id
-                      ? 'bg-teal-400 text-slate-950 shadow'
-                      : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700'
-                  }`}
-                >
-                  {item.id === 'agronomy' && '🌾 农学院'}
-                  {item.id === 'plant-protection' && '🛡️ 植保学院'}
-                  {item.id === 'horticulture' && '🏡 园艺学院'}
-                  <span className="block text-[9px] font-normal opacity-85 mt-0.5">
-                    {item.id === 'agronomy' && '作物栽培学'}
-                    {item.id === 'plant-protection' && '植物病理学'}
-                    {item.id === 'horticulture' && '设施园艺学'}
-                  </span>
-                </button>
-              ))}
+            {/* 三大学院切换 + 院内多课例切换 */}
+            <div className="space-y-1.5">
+              <div className="grid grid-cols-3 gap-1">
+                {(
+                  [
+                    { id: 'agronomy', title: '🌾 农学院', sub: '作物栽培 (3课)' },
+                    { id: 'plant-protection', title: '🛡️ 植保学院', sub: '病虫害 (2课)' },
+                    { id: 'horticulture', title: '🏡 园艺学院', sub: '设施园艺 (1课)' },
+                  ] as Array<{ id: CollegeId; title: string; sub: string }>
+                ).map((col) => (
+                  <button
+                    key={col.id}
+                    onClick={() => {
+                      setCollegeId(col.id);
+                      const first = NJAU_COURSE_DEMOS.find((d) => d.id === col.id);
+                      if (first) setLessonId(first.lessonId);
+                    }}
+                    className={`rounded-lg px-1.5 py-1.5 text-[11px] font-semibold transition text-center leading-tight ${
+                      collegeId === col.id
+                        ? 'bg-teal-400 text-slate-950 shadow'
+                        : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700'
+                    }`}
+                  >
+                    {col.title}
+                    <span className="block text-[9px] font-normal opacity-85 mt-0.5">{col.sub}</span>
+                  </button>
+                ))}
+              </div>
+
+              {collegeLessons.length > 1 && (
+                <div className="flex flex-wrap gap-1 rounded-lg border border-slate-800 bg-slate-900/75 p-1">
+                  {collegeLessons.map((item) => (
+                    <button
+                      key={item.lessonId}
+                      onClick={() => setLessonId(item.lessonId)}
+                      className={`flex-1 min-w-[6.2rem] rounded-md px-2 py-1 text-[10px] font-semibold transition ${
+                        demo.lessonId === item.lessonId
+                          ? 'bg-emerald-500/25 text-emerald-200 border border-emerald-400/50'
+                          : 'bg-slate-950/60 text-slate-400 hover:text-slate-200 border border-transparent'
+                      }`}
+                    >
+                      {item.shortLessonLabel}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {/* 园艺学院设施拱棚专属交互开关：春季放风降湿 */}
+              {demo.supportsVentilationToggle && (() => {
+                const vIdx = demo.supportsVentilationToggle.plotIndex;
+                const ventOn = Boolean(effectiveConditions[vIdx]?.config.ventilation);
+                const baseRec = baselineResults[vIdx]?.records[Math.min(currentDay, totalDays - 1)];
+                const nowRec = results[vIdx]?.records[Math.min(currentDay, totalDays - 1)];
+                const riskDrop = (baseRec?.diseaseRisk ?? 0) - (nowRec?.diseaseRisk ?? 0);
+                const yieldGain = (results[vIdx]?.estimatedYield ?? 0) - (baselineResults[vIdx]?.estimatedYield ?? 0);
+                return (
+                  <div className="rounded-xl border border-sky-400/45 bg-gradient-to-r from-sky-950/70 via-slate-900/90 to-teal-950/60 p-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-1.5 text-[11px] font-bold text-sky-200">
+                        <Wind className={`h-3.5 w-3.5 ${ventOn ? 'text-emerald-300 animate-pulse' : 'text-sky-400'}`} />
+                        <span>{demo.supportsVentilationToggle.label}</span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setPlotOverrides((prev) => ({
+                            ...prev,
+                            [vIdx]: { ...(prev[vIdx] ?? {}), ventilation: !ventOn },
+                          }))
+                        }
+                        className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold transition ${
+                          ventOn
+                            ? 'bg-emerald-400 text-slate-950 shadow'
+                            : 'bg-slate-800 text-slate-300 border border-slate-600 hover:bg-slate-700'
+                        }`}
+                      >
+                        {ventOn ? '🌬️ 已开棚放风' : '已关闭（点击放风）'}
+                      </button>
+                    </div>
+                    <div className="mt-1 text-[10px] text-slate-300 leading-snug">
+                      {ventOn ? (
+                        <span className="text-emerald-200">
+                          春季升温自动揭膜通风：当前病害风险 {riskDrop > 0 ? `降低 ${riskDrop}%` : '已受控'}，全期预计增产{' '}
+                          <strong className="text-amber-300">{yieldGain >= 0 ? `+${yieldGain}` : yieldGain} kg/亩</strong>！
+                        </span>
+                      ) : (
+                        <span>
+                          未开启通风：春季升温后棚内高温高湿易诱发病害。点击右侧开关亲手体验“放风降湿”效果！
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                );
+              })()}
             </div>
 
             {/* 播放控制 + 倍速 + 关键节气暂停 */}
