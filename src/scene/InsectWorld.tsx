@@ -38,6 +38,24 @@ function seeded(n: number) {
   return x - Math.floor(x);
 }
 
+// ── 萤光径向渐变贴图（共享一份，canvas 程序生成）──
+let _glowTex: THREE.Texture | null = null;
+function glowTexture(): THREE.Texture {
+  if (_glowTex) return _glowTex;
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const ctx = c.getContext('2d')!;
+  const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+  g.addColorStop(0, 'rgba(240,255,160,1)');
+  g.addColorStop(0.25, 'rgba(200,240,110,0.75)');
+  g.addColorStop(0.6, 'rgba(140,200,70,0.22)');
+  g.addColorStop(1, 'rgba(120,180,60,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 64, 64);
+  _glowTex = new THREE.CanvasTexture(c);
+  return _glowTex;
+}
+
 interface Spawn {
   arch: string;
   pos: [number, number, number];
@@ -108,8 +126,8 @@ function planInsects(month: number, hour: number, weather: string): Spawn[] {
     if (isNight) add('stagbeetle', [-20, 2.4, 7.5], 2.6, false, 0, 0);
   }
   // —— 夏夜稻田流萤（19-24时 & 4-5时，6-8月）——
-  if (summer && (hour >= 19 || hour <= 4.5)) {
-    for (let i = 0; i < 7; i++) {
+  if ((summer || month === 9) && (hour >= 19 || hour <= 4.5)) {
+    for (let i = 0; i < 10; i++) {
       add('firefly', [-8 + R() * 16, 0.7 + R() * 1.1, -7 + R() * 14], 2.8, true, 2.5 + R() * 3, 0.25 + R() * 0.25, true);
     }
   }
@@ -130,7 +148,7 @@ const Insect: React.FC<{ spawn: Spawn; sourceScene: THREE.Group; onClick: (arch:
     });
     return w;
   }, [gltfScene]);
-  const glowRef = useRef<THREE.Mesh>(null);
+  const glowRef = useRef<THREE.Sprite>(null);
 
   useFrame((state) => {
     const g = group.current;
@@ -163,7 +181,7 @@ const Insect: React.FC<{ spawn: Spawn; sourceScene: THREE.Group; onClick: (arch:
     // 萤火虫呼吸式明灭
     if (spawn.glow && glowRef.current) {
       const pulse = 0.5 + 0.5 * Math.sin(t * 2.2 + spawn.phase * 3);
-      (glowRef.current.material as THREE.MeshBasicMaterial).opacity = night ? 0.25 + pulse * 0.75 : 0;
+      (glowRef.current.material as THREE.SpriteMaterial).opacity = night ? 0.25 + pulse * 0.75 : 0;
     }
   });
 
@@ -180,10 +198,9 @@ const Insect: React.FC<{ spawn: Spawn; sourceScene: THREE.Group; onClick: (arch:
     >
       <primitive object={gltfScene} rotation={[Math.PI / 2, 0, 0]} />
       {spawn.glow && (
-        <mesh ref={glowRef} position={[0, 0.004, 0.0055]}>
-          <sphereGeometry args={[0.0028, 6, 6]} />
-          <meshBasicMaterial color="#e8f08a" transparent opacity={0.8} />
-        </mesh>
+        <sprite ref={glowRef} position={[0, 0.02, 0]} scale={[0.09, 0.09, 1]}>
+          <spriteMaterial map={glowTexture()} transparent blending={THREE.AdditiveBlending} depthWrite={false} />
+        </sprite>
       )}
       {/* 放大隐形点击热区，方便点中小虫子 */}
       <mesh visible={false}>
