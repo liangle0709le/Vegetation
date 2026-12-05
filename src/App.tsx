@@ -2,6 +2,8 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   BookOpen,
   Camera,
+  ChevronDown,
+  ChevronUp,
   CloudRain,
   Compass,
   Droplets,
@@ -12,6 +14,8 @@ import {
   Layers,
   Leaf,
   Moon,
+  PanelBottomClose,
+  PanelBottomOpen,
   Pause,
   Play,
   Sparkles,
@@ -84,7 +88,8 @@ export const App: React.FC = () => {
   const [autoSyncStageWithTerm, setAutoSyncStageWithTerm] = useState<boolean>(true);
   const [showScienceModal, setShowScienceModal] = useState<boolean>(false);
   const [showScenarioDrawer, setShowScenarioDrawer] = useState<boolean>(false);
-  const [mobilePanel, setMobilePanel] = useState<'none' | 'weather' | 'plot'>('none');
+  const [mobilePanel, setMobilePanel] = useState<'none' | 'tools' | 'weather' | 'plot' | 'calendar'>('none');
+  const [consoleFolded, setConsoleFolded] = useState(false);
   const [showComparison, setShowComparison] = useState(false);
   const timelineRef = useRef<HTMLDivElement>(null);
   const [highlightZone, setHighlightZone] = useState<HighlightZone>('none');
@@ -93,12 +98,13 @@ export const App: React.FC = () => {
   const [showDataLegendTip, setShowDataLegendTip] = useState<string | null>(null);
   const [showLab, setShowLab] = useState<boolean>(false);
   const [showBio, setShowBio] = useState<boolean>(false);
+  const [labFolded, setLabFolded] = useState(false);
   const [showReferences, setShowReferences] = useState<boolean>(false);
   const preLabSnapshot = useRef<SimulationState | null>(null);
 
   const [showOnboarding, setShowOnboarding] = useState<boolean>(() => {
     try {
-      return localStorage.getItem('farmland_onboarding_seen_v1') !== '1';
+      return !window.matchMedia('(max-width: 1023px)').matches && localStorage.getItem('farmland_onboarding_seen_v1') !== '1';
     } catch {
       return true;
     }
@@ -108,6 +114,8 @@ export const App: React.FC = () => {
     setHighlightZone(zone);
     if (zone === 'left') setMobilePanel('weather');
     if (zone === 'right') setMobilePanel('plot');
+    if (zone === 'bottom') setMobilePanel('calendar');
+    if (zone === 'top') setMobilePanel('tools');
   }, []);
 
   const handleSpotlightChange = useCallback((target: GranularSpotlight) => {
@@ -124,7 +132,7 @@ export const App: React.FC = () => {
     const selected = timeline?.querySelector<HTMLButtonElement>('[aria-pressed="true"]');
     if (!timeline || !selected) return;
     timeline.scrollLeft = selected.offsetLeft - (timeline.clientWidth - selected.offsetWidth) / 2;
-  }, [simState.solarTermIndex]);
+  }, [simState.solarTermIndex, mobilePanel]);
 
   useEffect(() => {
     if (!autoCycleDayNight) return;
@@ -347,6 +355,7 @@ export const App: React.FC = () => {
   const handleSelectPlotFrom3D = (plotId: PlotId, openModal?: boolean) => {
     setActivePlotId(plotId);
     setCameraPreset(`plot_${plotId}` as CameraPreset);
+    if (showLab) return;
     setMobilePanel('plot');
     if (openModal) {
       setShowScienceModal(true);
@@ -356,6 +365,8 @@ export const App: React.FC = () => {
   const isNight = simState.timeOfDay < 6 || simState.timeOfDay > 18.5;
   const weatherPanelOpen = mobilePanel === 'weather';
   const plotPanelOpen = mobilePanel === 'plot';
+  const toolsOpen = mobilePanel === 'tools';
+  const calendarOpen = mobilePanel === 'calendar';
   const ringClass = 'ring-2 ring-emerald-400 shadow-[0_0_30px_rgba(52,211,153,0.55)]';
   const amberSpotlightClass =
     'ring-2 ring-amber-400 bg-amber-500/10 rounded-xl p-2 -mx-1 shadow-[0_0_25px_rgba(251,191,36,0.35)] transition-all';
@@ -366,7 +377,7 @@ export const App: React.FC = () => {
   );
 
   return (
-    <div className="farmland-layout relative w-full overflow-hidden bg-slate-950">
+    <div className="farmland-layout relative w-full overflow-hidden bg-slate-950" data-lab-open={showLab} data-console-folded={consoleFolded}>
       {/* Fullscreen Web 3D Canvas */}
       <div className="absolute inset-0">
         <FarmlandCanvas
@@ -375,12 +386,17 @@ export const App: React.FC = () => {
           cameraPreset={cameraPreset}
           autoRotateCamera={autoRotateCamera}
           onSelectPlot={handleSelectPlotFrom3D}
-          onClickWeatherStation={() => setMobilePanel('weather')}
+          onClickWeatherStation={() => {
+            if (!showLab) {
+              setConsoleFolded(false);
+              setMobilePanel('weather');
+            }
+          }}
         />
       </div>
 
       {/* Mouse Gesture Hint Pill */}
-      <div className="absolute top-16 left-1/2 -translate-x-1/2 z-10 pointer-events-none hidden xl:flex items-center gap-3 px-3.5 py-1 rounded-full bg-slate-900/60 backdrop-blur-sm border border-slate-700/50 text-[11px] text-slate-300">
+      <div className="scene-gesture-hint absolute top-16 left-1/2 -translate-x-1/2 z-10 pointer-events-none hidden xl:flex items-center gap-3 px-3.5 py-1 rounded-full bg-slate-900/60 backdrop-blur-sm border border-slate-700/50 text-[11px] text-slate-300">
         <span>🖱️ 左键拖动：旋转沙盘</span>
         <span>·</span>
         <span>🔍 滚轮：推近看穗子</span>
@@ -390,6 +406,8 @@ export const App: React.FC = () => {
 
       {/* TOP BAR */}
       <header
+        id="console-header"
+        data-open={toolsOpen}
         className={`farmland-header relative z-30 flex flex-wrap items-center justify-between gap-2 pointer-events-none rounded-2xl transition ${
           highlightZone === 'top' ? ringClass : ''
         }`}
@@ -410,12 +428,21 @@ export const App: React.FC = () => {
             </p>
           </div>
 
+          <button type="button" className="mobile-fold mobile-tools-toggle" aria-expanded={toolsOpen}
+            aria-controls="lesson-tools view-tools" onClick={() => {
+              setShowScenarioDrawer(false);
+              setMobilePanel(toolsOpen ? 'none' : 'tools');
+            }}>
+            {toolsOpen ? '收起工具' : '任务与视角'}
+            {toolsOpen ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+          </button>
           {/* Beginner Guide + Advanced Course + Fun Scenarios */}
-          <div className="farmland-lessons flex items-center gap-1.5 lg:ml-1 lg:pl-2.5 lg:border-l border-slate-700/80">
+          <div id="lesson-tools" className="farmland-lessons flex items-center gap-1.5 lg:ml-1 lg:pl-2.5 lg:border-l border-slate-700/80">
             <button
               onClick={() => {
                 setShowAdvancedTutorial(false);
                 setShowOnboarding(true);
+                setMobilePanel('none');
               }}
               className="px-2.5 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/50 text-emerald-200 text-xs font-semibold flex items-center gap-1 transition"
             >
@@ -440,7 +467,7 @@ export const App: React.FC = () => {
             </button>
 
             <button
-              onClick={() => setShowLab(true)}
+              onClick={() => { setMobilePanel('none'); setLabFolded(false); setShowLab(true); }}
               className="px-2.5 py-1.5 rounded-xl bg-purple-500/25 hover:bg-purple-500/40 border border-purple-400/50 text-purple-100 text-xs font-semibold flex items-center gap-1 transition"
               title="对照实验 · 探究任务卡 · 文献溯源（课堂教学模式）"
             >
@@ -493,7 +520,7 @@ export const App: React.FC = () => {
         </div>
 
         {/* Day / Night Controller + Camera Switcher */}
-        <div className="farmland-view-controls pointer-events-auto flex flex-wrap items-center gap-2">
+        <div id="view-tools" className="farmland-view-controls pointer-events-auto flex flex-wrap items-center gap-2">
           <div className="flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-slate-900/85 backdrop-blur-md border border-slate-700/70 shadow-xl">
             {isNight ? (
               <Moon className="w-4 h-4 text-indigo-300" />
@@ -579,6 +606,9 @@ export const App: React.FC = () => {
           highlightZone === 'left' ? ringClass : ''
         }`}
       >
+        <div className="mobile-panel-heading"><strong>全场气象</strong>
+          <button type="button" className="mobile-fold" aria-label="收起气象面板" onClick={() => setMobilePanel('none')}>收起 <ChevronDown size={15} /></button>
+        </div>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-1.5 text-xs font-semibold text-sky-300">
             <Wind className="w-4 h-4" />
@@ -690,6 +720,9 @@ export const App: React.FC = () => {
         }`}
       >
         {/* Plot Tabs */}
+        <div className="mobile-panel-heading"><strong>{activePlot.plotId + 1} 号田 · 地块管理</strong>
+          <button type="button" className="mobile-fold" aria-label="收起地块面板" onClick={() => setMobilePanel('none')}>收起 <ChevronDown size={15} /></button>
+        </div>
         <div className={granularSpotlight === 'plot_tabs' ? amberSpotlightClass : ''}>
           <div className="flex items-center justify-between text-[11px] text-slate-400 mb-1">
             <span>点击选择要改造的农田地块：</span>
@@ -1049,34 +1082,33 @@ export const App: React.FC = () => {
 
       {/* BOTTOM BAR */}
       <footer
+        data-open={calendarOpen}
         className={`farmland-footer relative z-20 rounded-2xl bg-slate-900/85 backdrop-blur-md border border-slate-700/70 px-3 py-2 shadow-2xl transition ${
           highlightZone === 'bottom' ? ringClass : ''
         }`}
       >
+        <button type="button" className="console-toggle"
+          aria-expanded={!consoleFolded} aria-controls="console-header weather-panel plot-panel calendar-panel"
+          aria-label={consoleFolded ? '展开控制台' : '收起控制台'}
+          onClick={() => setConsoleFolded(folded => !folded)}>
+          {consoleFolded ? <PanelBottomOpen size={16} /> : <PanelBottomClose size={16} />}
+          {consoleFolded ? '展开控制台' : <span>收起<span className="console-long-label">控制台</span></span>}
+        </button>
+        <div className="mobile-panel-tabs" role="group" aria-label="农田面板">
+          <button type="button" aria-controls="weather-panel" aria-expanded={weatherPanelOpen}
+            onClick={() => setMobilePanel(weatherPanelOpen ? 'none' : 'weather')}><CloudRain size={16} />气象</button>
+          <button type="button" aria-controls="plot-panel" aria-expanded={plotPanelOpen}
+            onClick={() => setMobilePanel(plotPanelOpen ? 'none' : 'plot')}><Layers size={16} />地块</button>
+          <button type="button" aria-controls="calendar-panel" aria-expanded={calendarOpen}
+            onClick={() => setMobilePanel(calendarOpen ? 'none' : 'calendar')}><Sun size={16} />节气 · {simState.solarTermName}</button>
+        </div>
+        <div id="calendar-panel">
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 mb-1.5">
           <span className="text-xs text-slate-200 font-medium">
             二十四节气 · {simState.solarTermName}
             <span className="ml-2 text-[11px] font-normal text-slate-400">年内第 {simState.dayOfYear} 天</span>
           </span>
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <button
-              type="button"
-              onClick={() => setMobilePanel(weatherPanelOpen ? 'none' : 'weather')}
-              aria-controls="weather-panel"
-              aria-expanded={weatherPanelOpen}
-              className="farmland-mobile-toggle rounded-lg px-2 py-1 text-xs text-sky-200 bg-sky-950"
-            >
-              气象
-            </button>
-            <button
-              type="button"
-              onClick={() => setMobilePanel(plotPanelOpen ? 'none' : 'plot')}
-              aria-controls="plot-panel"
-              aria-expanded={plotPanelOpen}
-              className="farmland-mobile-toggle rounded-lg px-2 py-1 text-xs text-emerald-200 bg-emerald-950"
-            >
-              地块
-            </button>
             <button
               type="button"
               onClick={() => setShowComparison(true)}
@@ -1122,6 +1154,7 @@ export const App: React.FC = () => {
             );
           })}
         </div>
+        </div>
       </footer>
 
       {/* Basic Beginner Intro Guide */}
@@ -1157,6 +1190,8 @@ export const App: React.FC = () => {
 
       <ExperimentLab
         open={showLab}
+        folded={labFolded}
+        onFoldChange={setLabFolded}
         onClose={() => setShowLab(false)}
         onSyncPlots={handleLabSync}
         onOpenReferences={() => setShowReferences(true)}

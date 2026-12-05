@@ -40,7 +40,8 @@ const CAMERA_PRESETS: Record<
 
 export const CameraRig: React.FC<Props> = ({ preset, autoRotate }) => {
   const controlsRef = useRef<OrbitControlsImpl>(null);
-  const { camera } = useThree();
+  const { camera, size } = useThree();
+  const portraitAspect = Math.min(1, size.width / Math.max(1, size.height));
 
   const desiredPos = useRef(new THREE.Vector3(...CAMERA_PRESETS.overview.pos));
   const desiredTarget = useRef(new THREE.Vector3(...CAMERA_PRESETS.overview.target));
@@ -50,8 +51,16 @@ export const CameraRig: React.FC<Props> = ({ preset, autoRotate }) => {
     const spec = CAMERA_PRESETS[preset];
     desiredPos.current.set(...spec.pos);
     desiredTarget.current.set(...spec.target);
+    const portraitOverview = preset === 'overview' && portraitAspect < 0.8;
+    if (portraitOverview) desiredTarget.current.set(1, 4.5, -5);
+    if (camera instanceof THREE.PerspectiveCamera) {
+      // Widen the lens on tall phones without moving the eye into the foreground trees.
+      const zoomOut = portraitOverview ? THREE.MathUtils.clamp(0.60 / portraitAspect, 1, 1.48) : 1;
+      camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(21)) * zoomOut));
+      camera.updateProjectionMatrix();
+    }
     isTransitioning.current = true;
-  }, [preset]);
+  }, [preset, camera, portraitAspect]);
 
   useFrame((_, delta) => {
     if (!controlsRef.current) return;

@@ -5,6 +5,7 @@ import { Html, useCursor, useGLTF } from '@react-three/drei';
 import { assetUrl } from './dracoConfig';
 import { atmosphere, mistUniforms } from './atmosphere';
 import { createWaterMaterial } from './waterMaterial';
+import { detailedSurface } from './surfaceDetail';
 import { PlotId, PlotState } from '../types/simulation';
 import { CROP_METADATA } from '../engine/phenologyEngine';
 
@@ -106,6 +107,7 @@ export const WorldEnvironment: React.FC<Props> = ({
           return;
         }
         const mat = m.material as THREE.MeshStandardMaterial;
+        m.material = detailedSurface(mat);
         if (mat && mat.name.includes('Water')) {
           m.material = createWaterMaterial(mat);
           return;
@@ -129,11 +131,10 @@ export const WorldEnvironment: React.FC<Props> = ({
         m.castShadow = true;
         m.receiveShadow = true;
         const mats = Array.isArray(m.material) ? m.material : [m.material];
-        if (mats.some((mt) => mt.name.includes('Water'))) {
-          m.material = Array.isArray(m.material)
-            ? m.material.map((mt) => (mt.name.includes('Water') ? createWaterMaterial(mt, mt.name.includes('Drain') ? '#2a4f56' : '#2e5d68') : mt))
-            : createWaterMaterial(m.material, m.material.name.includes('Drain') ? '#2a4f56' : '#2e5d68');
-        }
+        const detailed = mats.map(mt => mt.name.includes('Water')
+          ? createWaterMaterial(mt, mt.name.includes('Drain') ? '#2a4f56' : '#2e5d68')
+          : detailedSurface(mt));
+        m.material = Array.isArray(m.material) ? detailed : detailed[0];
       }
     });
     return clone;
