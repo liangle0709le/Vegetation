@@ -107,6 +107,7 @@ body,
 
 .farmland-layout[data-console-folded='true'] > :is(.farmland-header, .farmland-panel, .farmland-advanced, #beginner-guide, .guide-resume, .scene-gesture-hint),
 .farmland-layout[data-console-folded='true'] .farmland-footer > :not(.console-toggle),
+.farmland-layout[data-teaching-mode='true'] > :is(.farmland-panel, .farmland-footer, .farmland-advanced, .scene-gesture-hint),
 .farmland-layout[data-lab-open='true'] > :is(.farmland-header, .farmland-panel, .farmland-footer, .farmland-advanced, .scene-gesture-hint) {
   display: none;
 }

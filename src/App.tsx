@@ -38,6 +38,8 @@ import { ExperimentLab, PlotSync } from './components/lab/ExperimentLab';
 import { BioEncyclopedia } from './components/bio/BioEncyclopedia';
 import { ReferencesPanel } from './components/lab/ReferencesPanel';
 import { FourPlotTeachingMode, TeachingEnvSync } from './components/teaching/FourPlotTeachingMode';
+import { CourseDemoCenter } from './components/teaching/CourseDemoCenter';
+import { AppMode, ModeSelectorModal } from './components/ModeSelectorModal';
 import {
   advanceSimulation,
   CROP_METADATA,
@@ -97,6 +99,8 @@ export const App: React.FC = () => {
   const [granularSpotlight, setGranularSpotlight] = useState<GranularSpotlight>('none');
   const [showAdvancedTutorial, setShowAdvancedTutorial] = useState<boolean>(false);
   const [showDataLegendTip, setShowDataLegendTip] = useState<string | null>(null);
+  const [appMode, setAppMode] = useState<AppMode | null>(null);
+  const [teachingTab, setTeachingTab] = useState<'course' | 'fourplot' | 'lab'>('course');
   const [showLab, setShowLab] = useState<boolean>(false);
   const [showTeachingMode, setShowTeachingMode] = useState<boolean>(false);
   const [showBio, setShowBio] = useState<boolean>(false);
@@ -104,13 +108,54 @@ export const App: React.FC = () => {
   const [showReferences, setShowReferences] = useState<boolean>(false);
   const preLabSnapshot = useRef<SimulationState | null>(null);
 
-  const [showOnboarding, setShowOnboarding] = useState<boolean>(() => {
-    try {
-      return !window.matchMedia('(max-width: 1023px)').matches && localStorage.getItem('farmland_onboarding_seen_v1') !== '1';
-    } catch {
-      return true;
+  const [showOnboarding, setShowOnboarding] = useState<boolean>(false);
+
+  const handleEnterMode = useCallback((mode: AppMode) => {
+    setAppMode(mode);
+    setMobilePanel('none');
+    setShowScenarioDrawer(false);
+    setShowAdvancedTutorial(false);
+    if (mode === 'teaching') {
+      setShowOnboarding(false);
+      setConsoleFolded(false);
+      setCameraPreset('overview');
+      setTeachingTab('course');
+      setShowLab(false);
+      setShowTeachingMode(false);
+    } else {
+      // 切回自由模式：恢复进入教学/实验前的自由沙盘状态
+      setShowLab(false);
+      setShowTeachingMode(false);
+      if (preLabSnapshot.current) {
+        setSimState(preLabSnapshot.current);
+        preLabSnapshot.current = null;
+      }
+      try {
+        const shouldGuide =
+          !window.matchMedia('(max-width: 1023px)').matches &&
+          localStorage.getItem('farmland_onboarding_seen_v1') !== '1';
+        setShowOnboarding(shouldGuide);
+      } catch {
+        setShowOnboarding(false);
+      }
     }
-  });
+  }, []);
+
+  const handleSelectTeachingTab = useCallback((tab: 'course' | 'fourplot' | 'lab') => {
+    setTeachingTab(tab);
+    setCameraPreset('overview');
+    if (tab === 'lab') {
+      setShowTeachingMode(false);
+      setLabFolded(false);
+      setShowLab(true);
+    } else if (tab === 'fourplot') {
+      setShowLab(false);
+      setShowTeachingMode(true);
+    } else {
+      setShowLab(false);
+      setShowTeachingMode(false);
+    }
+  }, []);
 
   const handleHighlightChange = useCallback((zone: HighlightZone) => {
     setHighlightZone(zone);
@@ -414,17 +459,22 @@ export const App: React.FC = () => {
   );
 
   return (
-    <div className="farmland-layout relative w-full overflow-hidden bg-slate-950" data-lab-open={showLab} data-console-folded={consoleFolded}>
+    <div
+      className="farmland-layout relative w-full overflow-hidden bg-slate-950"
+      data-lab-open={showLab}
+      data-teaching-mode={appMode === 'teaching'}
+      data-console-folded={consoleFolded}
+    >
       {/* Fullscreen Web 3D Canvas */}
       <div className="absolute inset-0">
         <FarmlandCanvas
           state={simState}
           activePlotId={activePlotId}
           cameraPreset={cameraPreset}
-          autoRotateCamera={autoRotateCamera}
+          autoRotateCamera={autoRotateCamera || appMode === null}
           onSelectPlot={handleSelectPlotFrom3D}
           onClickWeatherStation={() => {
-            if (!showLab) {
+            if (!showLab && appMode === 'free') {
               setConsoleFolded(false);
               setMobilePanel('weather');
             }
@@ -473,111 +523,144 @@ export const App: React.FC = () => {
             {toolsOpen ? '收起工具' : '任务与视角'}
             {toolsOpen ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
           </button>
-          {/* Beginner Guide + Advanced Course + Fun Scenarios */}
-          <div id="lesson-tools" className="farmland-lessons flex items-center gap-1.5 lg:ml-1 lg:pl-2.5 lg:border-l border-slate-700/80">
-            <button
-              onClick={() => {
-                setShowAdvancedTutorial(false);
-                setShowOnboarding(true);
-                setMobilePanel('none');
-              }}
-              className="px-2.5 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/50 text-emerald-200 text-xs font-semibold flex items-center gap-1 transition"
-            >
-              <HelpCircle className="w-3.5 h-3.5" />
-              新手指引
-            </button>
+          {/* Mode-Specific Top Navigation */}
+          <div id="lesson-tools" className="farmland-lessons flex flex-wrap items-center gap-1.5 lg:ml-1 lg:pl-2.5 lg:border-l border-slate-700/80">
+            {appMode === 'teaching' ? (
+              <>
+                <button
+                  onClick={() => handleSelectTeachingTab('course')}
+                  className={`px-2.5 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1 transition ${
+                    teachingTab === 'course' && !showLab && !showTeachingMode
+                      ? 'bg-teal-400 text-slate-950 border-teal-300 shadow'
+                      : 'bg-teal-500/20 hover:bg-teal-500/35 border-teal-400/50 text-teal-100'
+                  }`}
+                  title="南京农业大学农学院 / 植保学院 / 园艺学院代表课程一键演示"
+                >
+                  🎯 课程演示中心
+                </button>
 
-            <button
-              onClick={() => {
-                setShowOnboarding(false);
-                setHighlightZone('none');
-                setShowAdvancedTutorial((v) => !v);
-              }}
-              className={`px-2.5 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1 transition ${
-                showAdvancedTutorial
-                  ? 'bg-amber-400 text-slate-950 border-amber-300 shadow'
-                  : 'bg-sky-500/20 hover:bg-sky-500/35 border-sky-400/50 text-sky-200'
-              }`}
-            >
-              <GraduationCap className="w-3.5 h-3.5" />
-              进阶实操课
-            </button>
+                <button
+                  onClick={() => handleSelectTeachingTab('fourplot')}
+                  className={`px-2.5 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1 transition ${
+                    teachingTab === 'fourplot' && showTeachingMode
+                      ? 'bg-emerald-400 text-slate-950 border-emerald-300 shadow'
+                      : 'bg-emerald-500/20 hover:bg-emerald-500/35 border-emerald-400/50 text-emerald-100'
+                  }`}
+                  title="冬小麦 / 水稻 / 油菜 / 玉米四田二十四节气全周期平行对比推演"
+                >
+                  📚 四田全周期推演
+                </button>
 
-            <button
-              onClick={() => {
-                setMobilePanel('none');
-                setShowLab(false);
-                setCameraPreset('overview');
-                setShowTeachingMode(true);
-              }}
-              className={`px-2.5 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1 transition ${
-                showTeachingMode
-                  ? 'bg-emerald-400 text-slate-950 border-emerald-300 shadow'
-                  : 'bg-teal-500/25 hover:bg-teal-500/40 border-teal-400/50 text-teal-100'
-              }`}
-              title="选定作物自动配置四田对照，按二十四节气时间轴全周期推演"
-            >
-              📚 四田全周期教学
-            </button>
+                <button
+                  onClick={() => handleSelectTeachingTab('lab')}
+                  className={`px-2.5 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1 transition ${
+                    teachingTab === 'lab' && showLab
+                      ? 'bg-purple-400 text-slate-950 border-purple-300 shadow'
+                      : 'bg-purple-500/25 hover:bg-purple-500/40 border-purple-400/50 text-purple-100'
+                  }`}
+                  title="10个单变量对照实验 · 自定义天气参数 · CSV导出"
+                >
+                  🔬 探究实验室
+                </button>
 
-            <button
-              onClick={() => { setMobilePanel('none'); setShowTeachingMode(false); setLabFolded(false); setShowLab(true); }}
-              className="px-2.5 py-1.5 rounded-xl bg-purple-500/25 hover:bg-purple-500/40 border border-purple-400/50 text-purple-100 text-xs font-semibold flex items-center gap-1 transition"
-              title="对照实验 · 探究任务卡 · 文献溯源（课堂教学模式）"
-            >
-              🔬 探究实验室
-            </button>
+                <button
+                  onClick={() => setShowBio(true)}
+                  className="px-2.5 py-1.5 rounded-xl bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-400/50 text-emerald-100 text-xs font-semibold flex items-center gap-1 transition"
+                  title="232种昆虫/螨 + 122种病害图鉴 · 发生条件与文献溯源"
+                >
+                  📖 生物百科
+                </button>
 
-            <button
-              onClick={() => setShowReferences(true)}
-              className="px-2.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-100 text-xs font-semibold flex items-center gap-1 transition"
-              title="CropGrow 公式说明 · 作物三基点参数表 · 标准参考文献目录"
-            >
-              🎓 学术背书
-            </button>
+                <button
+                  onClick={() => setShowReferences(true)}
+                  className="px-2.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-100 text-xs font-semibold flex items-center gap-1 transition"
+                  title="CropGrow 公式说明 · 作物三基点参数表 · 标准参考文献目录"
+                >
+                  🎓 学术背书
+                </button>
 
-            <button
-              onClick={() => setShowBio(true)}
-              className="px-2.5 py-1.5 rounded-xl bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-400/50 text-emerald-100 text-xs font-semibold flex items-center gap-1 transition"
-              title="232种昆虫/螨 + 122种病害图鉴 · 发生条件与文献溯源"
-            >
-              📖 生物百科
-            </button>
+                <button
+                  onClick={() => handleEnterMode('free')}
+                  className="px-2.5 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-semibold flex items-center gap-1 transition"
+                  title="切换至自由探索 3D 农田沙盘"
+                >
+                  ⇄ 自由模式
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  onClick={() => handleEnterMode('teaching')}
+                  className="px-2.5 py-1.5 rounded-xl bg-teal-500/25 hover:bg-teal-500/40 border border-teal-400/50 text-teal-100 text-xs font-semibold flex items-center gap-1 transition"
+                  title="切换至高校课堂教学演示模式（课程演示中心 / 四田推演 / 探究实验室 / 生物百科）"
+                >
+                  🎓 进入教学模式
+                </button>
 
-            <div className="relative">
-              <button
-                onClick={() => setShowScenarioDrawer((v) => !v)}
-                className="px-2.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 text-xs font-semibold flex items-center gap-1 transition"
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-                趣味剧本
-              </button>
-              {showScenarioDrawer && (
-                <div className="farmland-scenarios absolute left-0 mt-2 w-72 rounded-2xl bg-slate-900/95 backdrop-blur-md border border-amber-400/50 p-2.5 shadow-2xl space-y-1.5 z-40">
-                  <div className="text-[11px] font-semibold text-amber-200 px-1">
-                    点击一键切换经典农学场景：
-                  </div>
-                  {SCENARIO_CARDS.map((sc) => (
-                    <button
-                      key={sc.id}
-                      onClick={() => {
-                        applyScenario(sc.id);
-                        setShowScenarioDrawer(false);
-                      }}
-                      className="w-full p-2 rounded-xl bg-slate-800/80 hover:bg-slate-800 border border-slate-700 hover:border-amber-400/60 text-left transition"
-                    >
-                      <div className="flex items-center justify-between text-xs font-bold text-white">
-                        <span>{sc.title}</span>
-                        <span className="text-[10px] font-normal text-amber-300">{sc.badge}</span>
+                <button
+                  onClick={() => {
+                    setShowAdvancedTutorial(false);
+                    setShowOnboarding(true);
+                    setMobilePanel('none');
+                  }}
+                  className="px-2.5 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/50 text-emerald-200 text-xs font-semibold flex items-center gap-1 transition"
+                >
+                  <HelpCircle className="w-3.5 h-3.5" />
+                  新手指引
+                </button>
+
+                <button
+                  onClick={() => {
+                    setShowOnboarding(false);
+                    setHighlightZone('none');
+                    setShowAdvancedTutorial((v) => !v);
+                  }}
+                  className={`px-2.5 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1 transition ${
+                    showAdvancedTutorial
+                      ? 'bg-amber-400 text-slate-950 border-amber-300 shadow'
+                      : 'bg-sky-500/20 hover:bg-sky-500/35 border-sky-400/50 text-sky-200'
+                  }`}
+                >
+                  <GraduationCap className="w-3.5 h-3.5" />
+                  进阶实操课
+                </button>
+
+                <div className="relative">
+                  <button
+                    onClick={() => setShowScenarioDrawer((v) => !v)}
+                    className="px-2.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 text-xs font-semibold flex items-center gap-1 transition"
+                  >
+                    <Sparkles className="w-3.5 h-3.5" />
+                    趣味剧本
+                  </button>
+                  {showScenarioDrawer && (
+                    <div className="farmland-scenarios absolute left-0 mt-2 w-72 rounded-2xl bg-slate-900/95 backdrop-blur-md border border-amber-400/50 p-2.5 shadow-2xl space-y-1.5 z-40">
+                      <div className="text-[11px] font-semibold text-amber-200 px-1">
+                        点击一键切换经典农学场景：
                       </div>
-                      <div className="text-[10px] text-slate-400 mt-0.5 leading-snug">
-                        {sc.desc}
-                      </div>
-                    </button>
-                  ))}
+                      {SCENARIO_CARDS.map((sc) => (
+                        <button
+                          key={sc.id}
+                          onClick={() => {
+                            applyScenario(sc.id);
+                            setShowScenarioDrawer(false);
+                          }}
+                          className="w-full p-2 rounded-xl bg-slate-800/80 hover:bg-slate-800 border border-slate-700 hover:border-amber-400/60 text-left transition"
+                        >
+                          <div className="flex items-center justify-between text-xs font-bold text-white">
+                            <span>{sc.title}</span>
+                            <span className="text-[10px] font-normal text-amber-300">{sc.badge}</span>
+                          </div>
+                          <div className="text-[10px] text-slate-400 mt-0.5 leading-snug">
+                            {sc.desc}
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
+              </>
+            )}
           </div>
         </div>
 
@@ -1274,9 +1357,20 @@ export const App: React.FC = () => {
 
       <PlotComparison open={showComparison} plots={simState.plots} onClose={() => setShowComparison(false)} />
 
+      <ModeSelectorModal open={appMode === null} onSelectMode={handleEnterMode} />
+
+      <CourseDemoCenter
+        open={appMode === 'teaching' && teachingTab === 'course' && !showLab && !showTeachingMode}
+        cameraPreset={cameraPreset}
+        onCameraChange={setCameraPreset}
+        onSyncPlots={handleTeachingSync}
+        onOpenAcademicModal={() => setShowReferences(true)}
+        onOpenBioModal={() => setShowBio(true)}
+      />
+
       <FourPlotTeachingMode
-        open={showTeachingMode}
-        onClose={() => setShowTeachingMode(false)}
+        open={appMode === 'teaching' && teachingTab === 'fourplot' && showTeachingMode}
+        onClose={() => handleSelectTeachingTab('course')}
         onSyncPlots={handleTeachingSync}
         onOpenAcademicModal={() => setShowReferences(true)}
       />
@@ -1285,7 +1379,10 @@ export const App: React.FC = () => {
         open={showLab}
         folded={labFolded}
         onFoldChange={setLabFolded}
-        onClose={() => setShowLab(false)}
+        onClose={() => {
+          setShowLab(false);
+          if (appMode === 'teaching') setTeachingTab('course');
+        }}
         onSyncPlots={handleLabSync}
         onOpenReferences={() => setShowReferences(true)}
       />
