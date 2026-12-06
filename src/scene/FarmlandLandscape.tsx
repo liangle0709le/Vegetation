@@ -21,15 +21,14 @@ interface Patch {
   soil: string;
 }
 
-// 谷地开阔区五大田块——选址经 Village_Water 河道点云逐点验证（margin 1.2m 零冲突）：
-// 河道在 x>12 东侧向南拐弯泛滥（z 覆盖 -18~33），东侧不可布田；
-// 南侧 z26-38 为干燥开阔谷地，北带 z-25~-35 夹在河道(z-19~-12)与北侧水库(z-40)之间。
+// 谷地开阔区五大田块——装箱求解器定址：河道/道路/房屋三重零冲突 + 坡度≤0.55m + 互不重叠，
+// 在南谷聚集成自然农业区（北带 z-22~-38 被路网与村落占满，不可布田）。
 const PATCHES: Patch[] = [
-  { crop: 'rice', cx: 2, cz: 34, w: 15, d: 8, rows: 7, cols: 13, water: true, soil: '#5a4a38' },
-  { crop: 'wheat', cx: -20, cz: 30, w: 14, d: 9, rows: 7, cols: 12, soil: '#6e5a42' },
-  { crop: 'maize', cx: 8, cz: -30, w: 12, d: 9, rows: 6, cols: 10, soil: '#655040' },
-  { crop: 'cotton', cx: -2, cz: 20, w: 13, d: 9, rows: 6, cols: 10, soil: '#6a5138' },
-  { crop: 'soybean', cx: -14, cz: 19, w: 11, d: 8, rows: 6, cols: 9, soil: '#6e5a42' },
+  { crop: 'rice', cx: -10, cz: 24, w: 14, d: 8, rows: 7, cols: 12, water: true, soil: '#5a4a38' },
+  { crop: 'wheat', cx: 6, cz: 29, w: 13, d: 8, rows: 7, cols: 11, soil: '#6e5a42' },
+  { crop: 'maize', cx: -25, cz: 25, w: 12, d: 8, rows: 6, cols: 10, soil: '#655040' },
+  { crop: 'cotton', cx: -12, cz: 35, w: 12, d: 8, rows: 6, cols: 10, soil: '#6a5138' },
+  { crop: 'soybean', cx: 6, cz: 19, w: 11, d: 8, rows: 6, cols: 9, soil: '#6e5a42' },
 ];
 
 function seeded(n: number) {
