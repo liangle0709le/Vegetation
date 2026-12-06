@@ -161,7 +161,7 @@ export function refId(key: string): number {
 // ============================================================================
 
 export interface CropAgroProfile {
-  crop: 'rice' | 'wheat' | 'rapeseed' | 'maize' | 'cotton' | 'soybean' | 'eggplant' | 'pear' | 'apple' | 'peach';
+  crop: 'rice' | 'wheat' | 'rapeseed' | 'maize' | 'cotton' | 'soybean' | 'eggplant' | 'tomato' | 'strawberry' | 'cucumber' | 'pear' | 'apple' | 'peach';
   label: string;
   // 三基点温度 [1][2]
   baseTemp: number;
@@ -318,6 +318,57 @@ export const AGRO_PROFILES: Record<string, CropAgroProfile> = {
     photoperiodType: 'neutral',
     yieldBaseComponents: { paniclesPerMu: 1.6, grainsPerPanicle: 10, thousandGrainWeight: 20000 },
     citeKeys: ['cardinal-temps'],
+  },
+  tomato: {
+    crop: 'tomato', label: '设施番茄',
+    baseTemp: 10,   // 喜温茄果类，生物学下限 10℃
+    optTemp: 25,    // 结果期最适 22-26℃
+    maxTemp: 35,    // >35℃ 花粉败育落花
+    frostLimit: 3,  // 露地不耐霜冻，设施小拱棚/大棚越冬栽培
+    gddTotal: 1280,
+    stageGddFraction: [0.1, 0.3, 0.56, 0.8, 1.0],
+    waterNeedPct: [60, 65, 72, 76, 68],
+    kc: [0.6, 1.15, 0.85], // FAO-56 番茄
+    preferPaddy: false,
+    baseYield: 4800, // kg/亩 设施鲜果
+    maxLai: 4.6,
+    photoperiodType: 'neutral',
+    yieldBaseComponents: { paniclesPerMu: 0.25, grainsPerPanicle: 12, thousandGrainWeight: 160000 }, // 0.25万株×12果×160g/果=4800kg
+    citeKeys: ['cardinal-temps', 'fao56', 'njau-cropgrow-book'],
+  },
+  strawberry: {
+    crop: 'strawberry', label: '设施草莓',
+    baseTemp: 5,    // 喜凉耐寒，5℃ 即可萌动生长
+    optTemp: 20,    // 开花结果最适 18-22℃
+    maxTemp: 30,    // >30℃ 休眠停长
+    frostLimit: -2, // 现蕾花期怕 -2℃ 低温冻花，地膜+小拱棚保花促早
+    gddTotal: 950,
+    stageGddFraction: [0.1, 0.3, 0.55, 0.78, 1.0],
+    waterNeedPct: [65, 68, 74, 78, 70],
+    kc: [0.45, 0.85, 0.75], // FAO-56 草莓
+    preferPaddy: false,
+    baseYield: 1800, // kg/亩 设施鲜果
+    maxLai: 3.4,
+    photoperiodType: 'short',
+    yieldBaseComponents: { paniclesPerMu: 0.6, grainsPerPanicle: 15, thousandGrainWeight: 20000 }, // 0.6万株×15果×20g/果=1800kg
+    citeKeys: ['cardinal-temps', 'fao56', 'njau-cropgrow-book'],
+  },
+  cucumber: {
+    crop: 'cucumber', label: '设施黄瓜',
+    baseTemp: 11,   // 喜温喜湿葫芦科，下限 10-12℃
+    optTemp: 26,    // 结瓜期最适 24-28℃
+    maxTemp: 35,
+    frostLimit: 4,  // 极怕霜冻，设施搭架高湿易发霜霉病
+    gddTotal: 1120,
+    stageGddFraction: [0.1, 0.28, 0.54, 0.78, 1.0],
+    waterNeedPct: [65, 70, 76, 80, 74],
+    kc: [0.6, 1.05, 0.85], // FAO-56 黄瓜
+    preferPaddy: false,
+    baseYield: 5200, // kg/亩 设施鲜瓜
+    maxLai: 5.0,
+    photoperiodType: 'short',
+    yieldBaseComponents: { paniclesPerMu: 0.26, grainsPerPanicle: 10, thousandGrainWeight: 200000 }, // 0.26万株×10瓜×200g/瓜=5200kg
+    citeKeys: ['cardinal-temps', 'fao56', 'njau-cropgrow-book'],
   },
   pear: {
     crop: 'pear', label: '梨树',

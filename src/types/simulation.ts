@@ -1,6 +1,16 @@
 // Strictly aligned with SPEC.md Section 4 Contract
 
-export type CropType = 'rice' | 'wheat' | 'rapeseed' | 'maize' | 'cotton' | 'soybean' | 'eggplant';
+export type CropType =
+  | 'rice'
+  | 'wheat'
+  | 'rapeseed'
+  | 'maize'
+  | 'cotton'
+  | 'soybean'
+  | 'eggplant'
+  | 'tomato'
+  | 'strawberry'
+  | 'cucumber';
 
 export type PlotTerrainType = 'paddy' | 'dryland' | 'mulch' | 'greenhouse';
 

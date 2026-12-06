@@ -42,6 +42,10 @@ const CROP_TABS: Array<{ crop: CropType; label: string; icon: string }> = [
   { crop: 'rice', label: '水稻', icon: '🌱' },
   { crop: 'rapeseed', label: '油菜', icon: '🌼' },
   { crop: 'maize', label: '夏玉米', icon: '🌽' },
+  { crop: 'tomato', label: '番茄', icon: '🍅' },
+  { crop: 'strawberry', label: '草莓', icon: '🍓' },
+  { crop: 'cucumber', label: '黄瓜', icon: '🥒' },
+  { crop: 'eggplant', label: '茄子', icon: '🍆' },
 ];
 
 const SPEEDS = [0.5, 1, 2, 4] as const;

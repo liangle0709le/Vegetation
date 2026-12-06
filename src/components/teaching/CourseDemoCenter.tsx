@@ -355,7 +355,7 @@ export const CourseDemoCenter: React.FC<CourseDemoCenterProps> = ({
                   [
                     { id: 'agronomy', title: '🌾 农学院', sub: '作物栽培 (3课)' },
                     { id: 'plant-protection', title: '🛡️ 植保学院', sub: '病虫害 (2课)' },
-                    { id: 'horticulture', title: '🏡 园艺学院', sub: '设施园艺 (1课)' },
+                    { id: 'horticulture', title: '🏡 园艺学院', sub: '设施园艺 (4课)' },
                   ] as Array<{ id: CollegeId; title: string; sub: string }>
                 ).map((col) => (
                   <button

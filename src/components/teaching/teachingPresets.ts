@@ -506,6 +506,78 @@ export const TEACHING_CROP_PRESETS: Record<CropType, TeachingCropPreset> = {
       { termIndex: 17, title: '霜降 · 拉秧与全季采收', proverb: '霜降拔茄秧，算账看产量', mechanism: '茄果类产量=采收次数×单果重，设施延长采收期是增效核心。', compareTip: '推演结束！对比设施与露地栽培全季产量差异。' },
     ],
   },
+  tomato: {
+    crop: 'tomato',
+    label: '设施番茄',
+    subtitle: '雨水棚内定植 → 春分搭架开花 → 谷雨坐果膨大 → 夏至红果采收（约 135 天）',
+    sowTermIndex: 1, // 雨水
+    harvestTermIndex: 9, // 夏至
+    termIndices: buildTermSequence(1, 9),
+    durationDays: spanDays(1, 9),
+    weatherControl: { mode: 'seasonal', tempOffset: 0.4, rainfallScale: 1.1, sunlightPct: 74 },
+    seed: 20268,
+    panicleUnit: '万株/亩',
+    grainUnit: '果/株',
+    conditions: [
+      { plotIndex: 0, name: '1号田 · 小拱棚通风示范田', shortName: '拱棚通风', color: '#34d399', badge: '设施最优', description: '小拱棚早春增温防倒春寒，升温后开启放风降湿，坐果密、红果饱满、病险低。', config: { crop: 'tomato', terrain: 'greenhouse', fertilizer: 72, irrigated: true, ventilation: true, sowDoy: SOLAR_TERMS[1].dayOfYear, label: '拱棚通风示范' } },
+      { plotIndex: 1, name: '2号田 · 密闭闷棚高湿田', shortName: '闷棚高湿', color: '#f87171', badge: '未放风感病', description: '早春虽增温促早，但谷雨升温后未及时放风排湿，棚内高湿诱发灰霉与晚疫病。', config: { crop: 'tomato', terrain: 'greenhouse', fertilizer: 88, irrigated: true, ventilation: false, sowDoy: SOLAR_TERMS[1].dayOfYear, label: '密闭闷棚高湿' } },
+      { plotIndex: 2, name: '3号田 · 地膜滴灌高畦田', shortName: '地膜滴灌', color: '#38bdf8', badge: '露地保墒', description: '银黑地膜增温保墒、滴灌节水，露地通风病害低，但早春上市期晚于拱棚。', config: { crop: 'tomato', terrain: 'mulch', fertilizer: 72, irrigated: true, sowDoy: SOLAR_TERMS[1].dayOfYear, label: '地膜滴灌田' } },
+      { plotIndex: 3, name: '4号田 · 露地未覆膜对照田', shortName: '露地对照', color: '#fbbf24', badge: '倒春寒慢发', description: '早春雨水—惊蛰露地气温偏低，番茄低于 10℃ 生长停滞，成熟显著落后。', config: { crop: 'tomato', terrain: 'dryland', fertilizer: 68, irrigated: true, sowDoy: SOLAR_TERMS[1].dayOfYear, label: '露地未覆膜田' } },
+    ],
+    keyTerms: [
+      { termIndex: 1, title: '雨水 · 早春定植与 10℃ 温度门槛', proverb: '早春番茄抢早市，设施增温是关键', mechanism: '番茄生物学下限 Tb=10℃，雨水露地日均温仅 9℃；小拱棚 +6.5℃ 增温让棚内率先突破 15℃ 壮苗缓苗。', compareTip: '对比 1/2 号拱棚快速拔高搭架，4 号露地仍停留在矮小幼苗期。' },
+      { termIndex: 4, title: '清明 · 搭架开花与花期控湿', proverb: '清明黄花开满架，控湿防灰莫大意', mechanism: '番茄开花坐果期最适 22–26℃；高湿闷棚易引发灰霉病烂花烂果。', compareTip: '1 号通风棚稳健坐果，2 号密闭高氮棚病害风险曲线迅速上扬。' },
+      { termIndex: 9, title: '夏至 · 红果满架与设施效益复盘', proverb: '红果挂满吊蔓架，放风控温双丰收', mechanism: '按“株数 × 单株果数 × 单果重”结算鲜果产量，定量对比放风降湿与设施促早的价值。', compareTip: '推演结束！打开总结表对比 1 号通风拱棚 vs 2 号闷棚的减损收益。' },
+    ],
+  },
+  strawberry: {
+    crop: 'strawberry',
+    label: '设施草莓',
+    subtitle: '寒露高垄定植 → 大雪拱棚保温 → 立春白花盛开 → 清明红果采收（约 185 天）',
+    sowTermIndex: 16, // 寒露
+    harvestTermIndex: 4, // 清明
+    termIndices: buildTermSequence(16, 4),
+    durationDays: spanDays(16, 4),
+    weatherControl: { mode: 'seasonal', tempOffset: 0.2, rainfallScale: 0.95, sunlightPct: 72 },
+    seed: 20269,
+    panicleUnit: '万株/亩',
+    grainUnit: '果/株',
+    conditions: [
+      { plotIndex: 0, name: '1号田 · 小拱棚高垄促早田', shortName: '拱棚促早', color: '#34d399', badge: '冬季红果', description: '小拱棚 +6.5℃ 抵御严寒不休眠，配合春季放风控湿，白花早开、红果提前上市。', config: { crop: 'strawberry', terrain: 'greenhouse', fertilizer: 70, irrigated: true, ventilation: true, sowDoy: SOLAR_TERMS[16].dayOfYear, label: '拱棚促早田' } },
+      { plotIndex: 1, name: '2号田 · 地膜覆盖保墒田', shortName: '地膜保墒', color: '#38bdf8', badge: '护果洁净', description: '银黑地膜提地温 +2.2℃ 并阻隔果实贴泥腐烂，但严冬深寒期生长慢于拱棚。', config: { crop: 'strawberry', terrain: 'mulch', fertilizer: 70, irrigated: true, sowDoy: SOLAR_TERMS[16].dayOfYear, label: '地膜保墒田' } },
+      { plotIndex: 2, name: '3号田 · 露地越冬冻害田', shortName: '露地受冻', color: '#fbbf24', badge: '寒潮休眠', description: '无设施覆盖，小寒大寒低温触及草莓冻花阈值（-2℃），花芽受损、上市大幅推迟。', config: { crop: 'strawberry', terrain: 'dryland', fertilizer: 68, irrigated: true, sowDoy: SOLAR_TERMS[16].dayOfYear, label: '露地越冬田' } },
+      { plotIndex: 3, name: '4号田 · 积水高湿灰霉田', shortName: '积水灰霉', color: '#f87171', badge: '烂根烂果', description: '草莓浅根极怕积水，水田板块高湿烂根并诱发灰霉病/白粉病，红果寥寥。', config: { crop: 'strawberry', terrain: 'paddy', fertilizer: 86, irrigated: true, sowDoy: SOLAR_TERMS[16].dayOfYear, label: '积水灰霉田' } },
+    ],
+    keyTerms: [
+      { termIndex: 22, title: '小寒 · 严冬设施保温破休眠', proverb: '数九寒天草莓红，全靠拱棚锁正温', mechanism: '草莓下限温度 Tb=5℃，小寒露地跌破 0℃ 停长受冻；1 号小拱棚维持正积温持续现蕾开花。', compareTip: '看 3D 瑞雪背景：1 号拱棚内一片翠绿早花，3 号露地与 4 号水田明显矮黄。' },
+      { termIndex: 0, title: '立春 · 洁白花期与蜂媒授粉', proverb: '立春草莓白花开，蜜蜂授粉果型正', mechanism: '花期最适 18–22℃，需通风降湿防灰霉烂花并配合传粉昆虫减少畸形果。', compareTip: '观察 1 号拱棚率先挂出鲜红草莓果，2 号地膜紧随其后。' },
+      { termIndex: 4, title: '清明 · 盛果采收与三要素核算', proverb: '清明红莓满高垄，设施增效翻番红', mechanism: '统计单株果数与单果重，直观对比设施保温与排水防渍对经济效益的决定性影响。', compareTip: '打开总结表，对比 4 种栽培条件下的鲜果亩产差距！' },
+    ],
+  },
+  cucumber: {
+    crop: 'cucumber',
+    label: '设施黄瓜',
+    subtitle: '惊蛰定植引蔓 → 谷雨人字上架 → 小满开花结瓜 → 小暑盛瓜采收（约 128 天）',
+    sowTermIndex: 2, // 惊蛰
+    harvestTermIndex: 10, // 小暑
+    termIndices: buildTermSequence(2, 10),
+    durationDays: spanDays(2, 10),
+    weatherControl: { mode: 'seasonal', tempOffset: 0.5, rainfallScale: 1.15, sunlightPct: 75 },
+    seed: 20270,
+    panicleUnit: '万株/亩',
+    grainUnit: '瓜/株',
+    conditions: [
+      { plotIndex: 0, name: '1号田 · 拱棚通风滴灌示范田', shortName: '拱棚通风', color: '#34d399', badge: '设施高产', description: '早春小拱棚增温引蔓上架 + 升温自动放风排湿，瓜条顺直翠绿、霜霉病轻。', config: { crop: 'cucumber', terrain: 'greenhouse', fertilizer: 74, irrigated: true, ventilation: true, sowDoy: SOLAR_TERMS[2].dayOfYear, label: '拱棚通风示范' } },
+      { plotIndex: 1, name: '2号田 · 闷棚高湿霜霉病田', shortName: '闷棚霜霉', color: '#f87171', badge: '霜霉高发', description: '偏施氮肥（94%）且不放风，棚内高湿闷热导致黄瓜霜霉病暴发，叶片枯黄早衰。', config: { crop: 'cucumber', terrain: 'greenhouse', fertilizer: 94, irrigated: true, ventilation: false, sowDoy: SOLAR_TERMS[2].dayOfYear, label: '闷棚霜霉田' } },
+      { plotIndex: 2, name: '3号田 · 地膜滴灌高畦田', shortName: '地膜滴灌', color: '#38bdf8', badge: '稳健栽培', description: '地膜保墒防杂草 + 露地自然通风，霜霉病低，成熟略晚于拱棚。', config: { crop: 'cucumber', terrain: 'mulch', fertilizer: 72, irrigated: true, sowDoy: SOLAR_TERMS[2].dayOfYear, label: '地膜滴灌田' } },
+      { plotIndex: 3, name: '4号田 · 旱地缺水化瓜田', shortName: '缺水化瓜', color: '#fbbf24', badge: '干旱胁迫', description: '黄瓜浅根需水极多（结瓜期 76–80%FC），无灌溉导致幼瓜“化瓜”脱落、瓜短畸形。', config: { crop: 'cucumber', terrain: 'dryland', fertilizer: 70, irrigated: false, sowDoy: SOLAR_TERMS[2].dayOfYear, label: '缺水化瓜田' } },
+    ],
+    keyTerms: [
+      { termIndex: 2, title: '惊蛰 · 喜温定植与设施提温', proverb: '惊蛰棚里栽黄瓜，架起青藤早结瓜', mechanism: '黄瓜下限温度 Tb=11℃，小拱棚迅速提供 20℃ 以上适温促进根系与卷须上架。', compareTip: '观察 1/2 号拱棚迅速立起人字竹架攀援生长。' },
+      { termIndex: 6, title: '立夏 · 结瓜盛期防“闷棚霜霉病”', proverb: '黄瓜怕干又怕闷，放风控湿莫放松', mechanism: '黄瓜霜霉病是设施瓜类头号病害，高温高湿叶面结露极易蔓延；通风排湿是农业防治核心。', compareTip: '对比 1 号通风棚与 2 号闷棚的病害曲线和 3D 叶片发黄倒伏差异！' },
+      { termIndex: 10, title: '小暑 · 盛瓜采收与水肥效益核算', proverb: '脆绿长瓜挂满架，水肥通风定高产', mechanism: '综合结算单株结瓜数与单瓜重，对比通风防病与按需灌溉的增产贡献。', compareTip: '推演完成！打开总结表核对三要素鲜瓜产量。' },
+    ],
+  },
 };
 
 // ============================================================================

@@ -133,6 +133,36 @@ export const CROP_METADATA: Record<
     baseYield: 4000,
     summary: '喜温茄果类蔬菜，门茄坐果后层层分枝结果，大棚栽培可显著提前上市，怕涝与绵疫病。',
   },
+  tomato: {
+    label: '设施番茄 (Tomato)',
+    baseTemp: 10,
+    optTemp: 25,
+    maxTemp: 35,
+    frostLimit: 3,
+    preferPaddy: false,
+    baseYield: 4800,
+    summary: '典型设施吊蔓茄果蔬菜，喜温好光、需搭架整枝；设施保温可反季节上市，但闷棚高湿易诱发晚疫与灰霉病。',
+  },
+  strawberry: {
+    label: '设施草莓 (Strawberry)',
+    baseTemp: 5,
+    optTemp: 20,
+    maxTemp: 30,
+    frostLimit: -2,
+    preferPaddy: false,
+    baseYield: 1800,
+    summary: '经典高垄地膜设施浆果，5℃即可萌动，花期最怕低温冻花与棚内高湿灰霉/白粉病，需放风控湿并蜜蜂授粉。',
+  },
+  cucumber: {
+    label: '设施黄瓜 (Cucumber)',
+    baseTemp: 11,
+    optTemp: 26,
+    maxTemp: 35,
+    frostLimit: 4,
+    preferPaddy: false,
+    baseYield: 5200,
+    summary: '设施人字架攀援瓜菜，浅根喜湿却怕积水烂根，结瓜期需水肥量大，棚内高湿闷热极易暴发霜霉病。',
+  },
 };
 
 export const TERRAIN_METADATA: Record<
@@ -179,6 +209,9 @@ const STAGE_HEAT: Record<CropType, readonly [number, number, number, number, num
   cotton: [0, 350, 900, 1600, 2300, 2700],
   soybean: [0, 250, 700, 1300, 1800, 2100],
   eggplant: [0, 400, 900, 1500, 2100, 2600],
+  tomato: [0, 240, 580, 980, 1380, 1680],
+  strawberry: [0, 160, 400, 680, 960, 1200],
+  cucumber: [0, 200, 480, 820, 1180, 1450],
 };
 
 const TERMS_BY_DATE = [...SOLAR_TERMS].sort((a, b) => b.dayOfYear - a.dayOfYear);

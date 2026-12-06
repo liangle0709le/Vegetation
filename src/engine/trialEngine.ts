@@ -195,8 +195,13 @@ function stageClass(stage: number): 0 | 1 | 2 {
   return stage <= 1 ? 0 : stage <= 3 ? 1 : 2;
 }
 
-// 株高 logistic 代理（成熟株高：水稻100cm 小麦90 油菜150 玉米220）
-const MAX_HEIGHT: Record<string, number> = { rice: 100, wheat: 90, rapeseed: 150, maize: 220, cotton: 110, soybean: 70, eggplant: 80, pear: 350, apple: 380, peach: 320 };
+// 株高 logistic 代理（成熟株高：水稻100cm 小麦90 油菜150 玉米220 番茄120 草莓30 黄瓜130）
+const MAX_HEIGHT: Record<string, number> = {
+  rice: 100, wheat: 90, rapeseed: 150, maize: 220,
+  cotton: 110, soybean: 70, eggplant: 80,
+  tomato: 120, strawberry: 30, cucumber: 130,
+  pear: 350, apple: 380, peach: 320,
+};
 
 // ---- CropGrow 相对热效应 RTE(T)：基于三基点温度的非线性响应 [9][35][36] ----
 export function relativeThermalEffect(t: number, tb: number, topt: number, tmax: number): number {
