@@ -6,8 +6,43 @@
 import React, { Suspense, useMemo } from 'react';
 import * as THREE from 'three';
 import { useGLTF } from '@react-three/drei';
+import { useThree } from '@react-three/fiber';
 import { assetUrl } from './dracoConfig';
 import { CROP_METADATA } from '../engine/phenologyEngine';
+
+// 地形高度采样：谷地地面并非 y=0 平地（0.18~1.1m 起伏），
+// 用射线向下打到 Village_Ground 网格取真实地表高度——否则作物半埋地下。
+// 地面网格在大 glb 里异步到达，未就绪时返回 null（田块暂缓渲染）。
+function useGroundSampler() {
+  const scene = useThree((s) => s.scene);
+  const [ground, setGround] = React.useState<THREE.Mesh | null>(null);
+  React.useEffect(() => {
+    if (ground) return;
+    let raf = 0;
+    let tries = 0;
+    const check = () => {
+      let found: THREE.Mesh | null = null;
+      scene.traverse((o) => {
+        if (!found && (o as THREE.Mesh).isMesh && /Village_Ground/.test(o.name)) found = o as THREE.Mesh;
+      });
+      if (found) setGround(found);
+      else if (++tries < 600) raf = requestAnimationFrame(check);
+    };
+    raf = requestAnimationFrame(check);
+    return () => cancelAnimationFrame(raf);
+  }, [scene, ground]);
+  return useMemo(() => {
+    if (!ground) return null;
+    const ray = new THREE.Raycaster();
+    const down = new THREE.Vector3(0, -1, 0);
+    const g = ground;
+    return (x: number, z: number): number => {
+      ray.set(new THREE.Vector3(x, 30, z), down);
+      const hits = ray.intersectObject(g, false);
+      return hits.length ? hits[0].point.y : 0;
+    };
+  }, [ground]);
+}
 
 type CropKey = 'rice' | 'wheat' | 'maize' | 'cotton' | 'soybean';
 
@@ -49,7 +84,26 @@ function stageFor(crop: CropKey, doy: number): number {
 
 const STAGE_LABELS = ['萌发/备耕', '幼苗出土', '营养生长', '生殖生长(抽穗/现蕾)', '成熟收获'];
 
+const FLAT_SAMPLER = () => 0;
+
+// 地形贴合土面：细分平面逐顶点下沉到地表高度 +0.02m 防 z-fighting
+function useHuggingPlane(patch: Patch, yOffset: number, sampler: (x: number, z: number) => number, seg = 10) {
+  return useMemo(() => {
+    const geo = new THREE.PlaneGeometry(patch.w + 1.2, patch.d + 1.2, seg, seg);
+    geo.rotateX(-Math.PI / 2);
+    const pos = geo.getAttribute('position');
+    for (let i = 0; i < pos.count; i++) {
+      const wx = pos.getX(i) + patch.cx;
+      const wz = pos.getZ(i) + patch.cz;
+      pos.setY(i, sampler(wx, wz) + yOffset);
+    }
+    geo.computeVertexNormals();
+    return geo;
+  }, [patch, yOffset, sampler, seg]);
+}
+
 const FieldPatch: React.FC<{ patch: Patch; stage: number; onInspect?: (crop: CropKey) => void }> = ({ patch, stage, onInspect }) => {
+  const sampler = useGroundSampler();
   const gltf = useGLTF(assetUrl(`models/crops/${patch.crop}/${patch.crop}_stage_${stage}.glb`));
 
   const { geometry, material } = useMemo(() => {
@@ -69,7 +123,7 @@ const FieldPatch: React.FC<{ patch: Patch; stage: number; onInspect?: (crop: Cro
 
   React.useLayoutEffect(() => {
     const inst = instRef.current;
-    if (!inst) return;
+    if (!inst || !sampler) return;
     const m = new THREE.Matrix4();
     const q = new THREE.Quaternion();
     const eu = new THREE.Euler();
@@ -82,28 +136,29 @@ const FieldPatch: React.FC<{ patch: Patch; stage: number; onInspect?: (crop: Cro
         eu.set(0, sd * Math.PI * 2, 0);
         q.setFromEuler(eu);
         const s = 0.85 + sd * 0.35;
-        m.compose(new THREE.Vector3(x, 0, z), q, new THREE.Vector3(s, s, s));
+        m.compose(new THREE.Vector3(x, sampler(x, z), z), q, new THREE.Vector3(s, s, s));
         inst.setMatrixAt(idx++, m);
       }
     }
     inst.instanceMatrix.needsUpdate = true;
-  }, [patch, geometry]);
+  }, [patch, geometry, sampler]);
 
-  if (!geometry || !material) return null;
+  const soilGeo = useHuggingPlane(patch, 0.02, sampler ?? FLAT_SAMPLER);
+  const waterGeo = useHuggingPlane(patch, 0.09, sampler ?? FLAT_SAMPLER);
+
+  if (!geometry || !material || !sampler) return null;
   const handleClick = (e: { stopPropagation: () => void }) => {
     e.stopPropagation();
     onInspect?.(patch.crop);
   };
   return (
     <group>
-      {/* 田块土壤基底（水田带灌溉水面）——点击弹出作物卡 */}
-      <mesh position={[patch.cx, -0.02, patch.cz]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow onClick={handleClick}>
-        <planeGeometry args={[patch.w + 1.2, patch.d + 1.2]} />
+      {/* 田块土壤基底：逐顶点贴合地形起伏——点击弹出作物卡 */}
+      <mesh position={[patch.cx, 0, patch.cz]} geometry={soilGeo} receiveShadow onClick={handleClick}>
         <meshStandardMaterial color={patch.soil} roughness={0.95} />
       </mesh>
       {patch.water && (
-        <mesh position={[patch.cx, 0.03, patch.cz]} rotation={[-Math.PI / 2, 0, 0]} onClick={handleClick}>
-          <planeGeometry args={[patch.w + 0.6, patch.d + 0.6]} />
+        <mesh position={[patch.cx, 0, patch.cz]} geometry={waterGeo} onClick={handleClick}>
           <meshStandardMaterial color="#4a7a8e" roughness={0.15} metalness={0.3} transparent opacity={0.75} />
         </mesh>
       )}
