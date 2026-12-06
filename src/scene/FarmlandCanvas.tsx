@@ -136,9 +136,9 @@ export const FarmlandCanvas: React.FC<FarmlandCanvasProps> = ({
 
         <WeatherParticles weather={state.weather} rainfall={state.rainfall} />
 
-        <InsectWorld timeOfDay={state.timeOfDay} dayOfYear={state.dayOfYear} weather={state.weather} onInspect={species => setObserved({ species, source: 'ambient' })} />
-        <OrchardBand dayOfYear={state.dayOfYear} onInspect={setFruitObserved} />
-        <FarmlandLandscape dayOfYear={state.dayOfYear} onInspectCrop={setCropObserved} />
+        <InsectWorld timeOfDay={state.timeOfDay} dayOfYear={state.dayOfYear} weather={state.weather} onInspect={species => { setObserved({ species, source: 'ambient' }); setCropObserved(null); setFruitObserved(null); }} />
+        <OrchardBand dayOfYear={state.dayOfYear} onInspect={(sp) => { setFruitObserved(sp); setCropObserved(null); setObserved(null); }} />
+        <FarmlandLandscape dayOfYear={state.dayOfYear} onInspectCrop={(c) => { setCropObserved(c); setFruitObserved(null); setObserved(null); }} />
       </Suspense>
     </Canvas>
     {observed && <SpeciesCard key={observed.species} arch={observed.species} onClose={() => setObserved(null)} />}
