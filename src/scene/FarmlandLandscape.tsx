@@ -7,6 +7,7 @@ import React, { Suspense, useMemo } from 'react';
 import * as THREE from 'three';
 import { useGLTF } from '@react-three/drei';
 import { leafTextureForCrop, detailTexture } from './textureLib';
+import { useHoverCursor } from './hoverCursor';
 import { useGroundSampler } from './groundSampler';
 import { assetUrl } from './dracoConfig';
 import { CROP_METADATA } from '../engine/phenologyEngine';
@@ -83,6 +84,7 @@ function soilTexFor(patch: Patch): THREE.CanvasTexture {
 }
 
 const FieldPatch: React.FC<{ patch: Patch; stage: number; onInspect?: (crop: CropKey) => void }> = ({ patch, stage, onInspect }) => {
+  const hover = useHoverCursor();
   const sampler = useGroundSampler();
   const gltf = useGLTF(assetUrl(`models/crops/${patch.crop}/${patch.crop}_stage_${stage}.glb`));
 
@@ -138,15 +140,15 @@ const FieldPatch: React.FC<{ patch: Patch; stage: number; onInspect?: (crop: Cro
   return (
     <group>
       {/* 田块土壤基底：逐顶点贴合地形起伏——点击弹出作物卡 */}
-      <mesh position={[patch.cx, 0, patch.cz]} geometry={soilGeo} receiveShadow onClick={handleClick}>
+      <mesh position={[patch.cx, 0, patch.cz]} geometry={soilGeo} receiveShadow onClick={handleClick} {...hover}>
         <meshStandardMaterial color={patch.soil} roughness={0.95} map={soilTexFor(patch)} />
       </mesh>
       {patch.water && (
-        <mesh position={[patch.cx, 0, patch.cz]} geometry={waterGeo} onClick={handleClick}>
+        <mesh position={[patch.cx, 0, patch.cz]} geometry={waterGeo} onClick={handleClick} {...hover}>
           <meshStandardMaterial color="#6a9aae" roughness={0.15} metalness={0.3} transparent opacity={0.75} map={detailTexture('waterRipple')} />
         </mesh>
       )}
-      <instancedMesh ref={instRef} args={[geometry, material, count]} castShadow onClick={handleClick} />
+      <instancedMesh ref={instRef} args={[geometry, material, count]} castShadow onClick={handleClick} {...hover} />
     </group>
   );
 };

@@ -237,7 +237,7 @@ const Insect: React.FC<{ spawn: Spawn; sourceScene: THREE.Group; onClick: (arch:
       rotation={[spawn.perchTilt ?? 0, 0, 0]}
       onClick={(e) => {
         e.stopPropagation();
-        onClick(spawn.speciesKey ? `${spawn.larva ? 'larva:' : ''}${spawn.speciesKey}` : spawn.arch);
+        onClick(spawn.speciesKey ? `${spawn.larva ? 'larva:' : ''}${spawn.speciesKey} onPointerOver={() => { document.body.style.cursor = 'pointer'; }} onPointerOut={() => { document.body.style.cursor = 'auto'; }}` : spawn.arch);
       }}
     >
       <primitive object={gltfScene} />

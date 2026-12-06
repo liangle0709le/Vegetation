@@ -4,6 +4,7 @@ import { useGLTF } from '@react-three/drei';
 import { assetUrl } from './dracoConfig';
 import { useGroundSampler } from './groundSampler';
 import { detailTexture } from './textureLib';
+import { useHoverCursor } from './hoverCursor';
 
 type Species = 'pear' | 'apple' | 'peach' | 'citrus';
 type Season = 'spring' | 'winter' | 'base';
@@ -23,6 +24,7 @@ function seasonOf(day: number): Season {
 }
 
 function OrchardPart({ source, placements, onInspect }: { source: THREE.Mesh; placements: THREE.Matrix4[]; onInspect?: () => void }) {
+  const hover = useHoverCursor();
   const ref = useRef<THREE.InstancedMesh>(null);
   useLayoutEffect(() => {
     const batch = ref.current;
@@ -39,7 +41,7 @@ function OrchardPart({ source, placements, onInspect }: { source: THREE.Mesh; pl
   }, [source.material]);
   return <instancedMesh name={source.name} ref={ref} args={[source.geometry, texturedMat, placements.length]}
     castShadow={source.castShadow} receiveShadow={source.receiveShadow}
-    onClick={onInspect ? (e) => { e.stopPropagation(); onInspect(); } : undefined} />;
+    onClick={onInspect ? (e) => { e.stopPropagation(); onInspect(); } : undefined} {...hover} />;
 }
 
 function OrchardRow({ row, season, onInspect }: { row: (typeof rows)[number]; season: Season; onInspect?: (species: Species) => void }) {

@@ -35,7 +35,7 @@ const KindLayer: React.FC<{ kind: LesionKind; items: LesionInstance[]; onClick?:
   }, [items]);
   if (!items.length) return null;
   return (
-    <instancedMesh key={items.length} ref={ref} args={[undefined, undefined, items.length]} onClick={onClick ? (e) => { e.stopPropagation(); onClick(); } : undefined}>
+    <instancedMesh key={items.length} ref={ref} args={[undefined, undefined, items.length]} onClick={onClick ? (e) => { e.stopPropagation(); onClick(); } : undefined} onPointerOver={() => { document.body.style.cursor = 'pointer'; }} onPointerOut={() => { document.body.style.cursor = 'auto'; }}>
       <planeGeometry args={[1, 1]} />
       <meshLambertMaterial
         map={lesionTexture(kind)}
