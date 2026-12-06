@@ -266,7 +266,16 @@ export function simulateTrial(
   let permanentDamage = 0;      // 灾害事件造成的不可逆损伤累积
   // 分类损伤计数：健康植株对病虫热害有基础抗性，同类损伤有累积上限，
   // 避免"压力→损伤→更弱→更多损伤"的非真实死亡螺旋
-  const isEnclosedGH = config.terrain === 'greenhouse' || config.terrain === 'solar_greenhouse';
+  const isEnclosedGH =
+    config.terrain === 'greenhouse' ||
+    config.terrain === 'solar_greenhouse' ||
+    config.terrain === 'multispan_film_greenhouse';
+  const isSmartGH =
+    config.terrain === 'glass_greenhouse' ||
+    config.terrain === 'pc_sheet_greenhouse' ||
+    config.terrain === 'sawtooth_greenhouse' ||
+    config.terrain === 'photovoltaic_greenhouse' ||
+    config.terrain === 'geodesic_dome_greenhouse';
   const isWellManaged =
     (agro.preferPaddy ? config.terrain === 'paddy' : config.terrain !== 'paddy') &&
     config.fertilizer >= 45 &&
@@ -315,8 +324,8 @@ export function simulateTrial(
     const w = weather[day];
     const doy = w.doy;
     // ---- 1. 热时间与 CropGrow 生理发育时间 PVT（RTE × RPE × RVE）[1][9][35][36] ----
-    // 设施温室春季放风降湿：小拱棚/日光温室开启放风，或玻璃连栋温室自带智能顶开窗通风
-    const autoVent = config.terrain === 'glass_greenhouse' || (isEnclosedGH && Boolean(config.ventilation));
+    // 设施温室春季放风降湿：塑料大棚/日光/连栋膜温室开启放风，或智能/锯齿温室自带通风降温
+    const autoVent = isSmartGH || (isEnclosedGH && Boolean(config.ventilation));
     const activeTempBonus = autoVent && w.tMean > 18 ? 1.5 : terrain.tempBonus;
     if (isEnclosedGH && config.ventilation && w.tMean > 18 && !ventNotified) {
       ventNotified = true;
@@ -497,7 +506,7 @@ export function simulateTrial(
         ? config.ventilation
           ? 2
           : 22
-        : config.terrain === 'glass_greenhouse' && effTmean > 26
+        : isSmartGH && config.terrain !== 'sawtooth_greenhouse' && effTmean > 26
         ? 4
         : 0;
     let targetRisk = Math.max(5, 8 + humidMemory * 15 * fertLush + (sensitiveStage ? 12 : 0) + greenhouseHumidityPenalty + sunDryDiseaseBonus);

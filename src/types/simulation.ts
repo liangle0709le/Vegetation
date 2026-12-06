@@ -18,7 +18,12 @@ export type PlotTerrainType =
   | 'mulch'
   | 'greenhouse'
   | 'solar_greenhouse'
-  | 'glass_greenhouse';
+  | 'glass_greenhouse'
+  | 'multispan_film_greenhouse'
+  | 'pc_sheet_greenhouse'
+  | 'sawtooth_greenhouse'
+  | 'photovoltaic_greenhouse'
+  | 'geodesic_dome_greenhouse';
 
 export type WeatherType = 'sunny' | 'cloudy' | 'rainy' | 'snowy' | 'drought';
 

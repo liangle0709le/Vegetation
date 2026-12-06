@@ -426,10 +426,15 @@ export const AGRO_PROFILES: Record<string, CropAgroProfile> = {
 
 // 地形/设施改良参数（标注依据）
 export const TERRAIN_AGRO: Record<string, { tempBonus: number; moistureBonus: number; retention: number; citeKeys: string[]; note: string }> = {
-  paddy:            { tempBonus: 0,    moistureBonus: 35, retention: 0.9,  citeKeys: ['crop-cultivation'], note: '水层热容量大、缓冲温度；专为喜湿作物' },
-  dryland:          { tempBonus: 0,    moistureBonus: 0,  retention: 0.55, citeKeys: ['crop-cultivation'], note: '高畦排水畅通，防渍害' },
-  mulch:            { tempBonus: 2.2,  moistureBonus: 18, retention: 0.75, citeKeys: ['cardinal-temps'],   note: '地膜覆盖提高地温约 2℃、减少蒸发' },
-  greenhouse:       { tempBonus: 6.5,  moistureBonus: 12, retention: 0.7,  citeKeys: ['cardinal-temps'],   note: '小拱棚增温显著但高湿易诱发病害' },
-  solar_greenhouse: { tempBonus: 10.5, moistureBonus: 14, retention: 0.74, citeKeys: ['cardinal-temps', 'njau-cropgrow-book'], note: '中国特色日光温室：厚蓄热北墙+保温被，冬季不加温越冬，春季需及时放风排湿' },
-  glass_greenhouse: { tempBonus: 9.0,  moistureBonus: 12, retention: 0.76, citeKeys: ['cardinal-temps', 'njau-cropgrow-book'], note: 'Venlo 玻璃连栋温室：高透光率+顶开窗智能通风降湿，周年高产稳产' },
+  paddy:                     { tempBonus: 0,    moistureBonus: 35, retention: 0.9,  citeKeys: ['crop-cultivation'], note: '水层热容量大、缓冲温度；专为喜湿作物' },
+  dryland:                   { tempBonus: 0,    moistureBonus: 0,  retention: 0.55, citeKeys: ['crop-cultivation'], note: '高畦排水畅通，防渍害' },
+  mulch:                     { tempBonus: 2.2,  moistureBonus: 18, retention: 0.75, citeKeys: ['cardinal-temps'],   note: '地膜覆盖提高地温约 2℃、减少蒸发' },
+  greenhouse:                { tempBonus: 6.5,  moistureBonus: 12, retention: 0.70, citeKeys: ['cardinal-temps'],   note: '塑料大棚/拱棚：单跨高拱镀锌架+两侧卷膜通风，春提早秋延后' },
+  solar_greenhouse:          { tempBonus: 10.5, moistureBonus: 14, retention: 0.74, citeKeys: ['cardinal-temps', 'njau-cropgrow-book'], note: '中国特色日光温室：厚蓄热北墙+保温被+耳房操作间，严冬不加温越冬' },
+  glass_greenhouse:          { tempBonus: 9.0,  moistureBonus: 12, retention: 0.76, citeKeys: ['cardinal-temps', 'njau-cropgrow-book'], note: 'Venlo 玻璃连栋温室：高透光率+湿帘风机+顶开窗智能除湿' },
+  multispan_film_greenhouse: { tempBonus: 7.5,  moistureBonus: 13, retention: 0.73, citeKeys: ['cardinal-temps'],   note: '连栋薄膜温室：多跨圆拱膜空间大、土地利用率高，适合规模化蔬菜栽培' },
+  pc_sheet_greenhouse:       { tempBonus: 8.8,  moistureBonus: 12, retention: 0.75, citeKeys: ['cardinal-temps'],   note: 'PC 阳光板温室：双层中空聚碳酸酯板保温隔热、抗冰雹且散射光均匀' },
+  sawtooth_greenhouse:       { tempBonus: 5.5,  moistureBonus: 10, retention: 0.72, citeKeys: ['cardinal-temps'],   note: '锯齿形温室：顶部常开垂直防虫网自然拔风排热，专为高温高湿地区设计' },
+  photovoltaic_greenhouse:   { tempBonus: 7.2,  moistureBonus: 11, retention: 0.74, citeKeys: ['cardinal-temps'],   note: '光伏农光互补温室：棚顶发电+棚下种植，适度遮荫适合喜阴/耐弱光作物' },
+  geodesic_dome_greenhouse:  { tempBonus: 9.5,  moistureBonus: 13, retention: 0.76, citeKeys: ['cardinal-temps'],   note: '测地线球形穹顶温室：球壳比表面积小保温极佳、抗风抗雪且全向采光' },
 };

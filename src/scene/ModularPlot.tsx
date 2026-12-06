@@ -188,10 +188,7 @@ export const ModularPlot: React.FC<PlotProps> = ({ plot, cameraPreset, onSelectP
     const baseY =
       plot.terrainType === 'mulch'
         ? 0.05
-        : plot.terrainType === 'dryland' ||
-          plot.terrainType === 'greenhouse' ||
-          plot.terrainType === 'solar_greenhouse' ||
-          plot.terrainType === 'glass_greenhouse'
+        : plot.terrainType === 'dryland' || plot.terrainType.includes('greenhouse')
         ? 0.036
         : 0.0;
 
@@ -261,8 +258,11 @@ export const ModularPlot: React.FC<PlotProps> = ({ plot, cameraPreset, onSelectP
         const lx = -4.0 + (ix + 0.5) * step + jx;
         const lz = -4.0 + (iz + 0.5) * step + jz;
 
-        // 日光温室避让东侧缓冲耳房操作间 (lx > 2.65 && lz < -1.75) 与北侧厚蓄热墙 (lz < -3.55)，彻底杜绝作物穿模
+        // 日光温室避让东侧缓冲耳房操作间与北侧厚蓄热墙；球形穹顶温室避让圆形穹壳外角，彻底杜绝作物穿模
         if (plot.terrainType === 'solar_greenhouse' && ((lx > 2.65 && lz < -1.75) || lz < -3.55)) {
+          continue;
+        }
+        if (plot.terrainType === 'geodesic_dome_greenhouse' && lx * lx + lz * lz > 3.55 * 3.55) {
           continue;
         }
 
