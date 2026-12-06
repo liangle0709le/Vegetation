@@ -2,6 +2,7 @@ import { Suspense, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useGLTF } from '@react-three/drei';
 import { assetUrl } from './dracoConfig';
+import { useGroundSampler } from './groundSampler';
 
 type Species = 'pear' | 'apple' | 'peach' | 'citrus';
 type Season = 'spring' | 'winter' | 'base';
@@ -38,21 +39,30 @@ function OrchardPart({ source, placements, onInspect }: { source: THREE.Mesh; pl
 function OrchardRow({ row, season, onInspect }: { row: (typeof rows)[number]; season: Season; onInspect?: (species: Species) => void }) {
   const variant = row.species === 'citrus' || season === 'base' ? row.species : row.species + '_' + season;
   const { scene } = useGLTF(assetUrl('models/trees/' + variant + '.glb'));
+  const sampler = useGroundSampler();
   const parts = useMemo(() => {
     const meshes: THREE.Mesh[] = [];
     scene.updateMatrixWorld(true);
     scene.traverse(obj => { if (obj instanceof THREE.Mesh) meshes.push(obj); });
     return meshes;
   }, [scene]);
-  const placements = useMemo(() => Array.from({ length: row.count }, (_, i) => {
-    const r = Math.abs(Math.sin((row.firstSeed + i) * 91.7)) % 1;
-    const tree = new THREE.Object3D();
-    tree.position.set(row.x - i * 3.2 + (r - .5) * .8, row.height, row.z + (r - .5) * 1.2);
-    tree.rotation.y = r * Math.PI * 2;
-    tree.scale.setScalar(.85 + r * .4);
-    tree.updateMatrix();
-    return tree.matrix;
-  }), [row]);
+  // 树干基部贴合地表：梯田坡地高差大（柑橘行地表比 row.height 高 0.6-0.7m），
+  // 固定标高会悬空/埋树——逐株射线采样真实地形
+  const placements = useMemo(() => {
+    if (!sampler) return [];
+    return Array.from({ length: row.count }, (_, i) => {
+      const r = Math.abs(Math.sin((row.firstSeed + i) * 91.7)) % 1;
+      const x = row.x - i * 3.2 + (r - .5) * .8;
+      const z = row.z + (r - .5) * 1.2;
+      const tree = new THREE.Object3D();
+      tree.position.set(x, sampler(x, z) - 0.06, z);
+      tree.rotation.y = r * Math.PI * 2;
+      tree.scale.setScalar(.85 + r * .4);
+      tree.updateMatrix();
+      return tree.matrix;
+    });
+  }, [row, sampler]);
+  if (!placements.length) return null; // 等地形就绪后一次性正确挂载（instancedMesh 数量不可变）
   return <group name={'orchard-' + variant}>{parts.map(part =>
     <OrchardPart key={part.uuid} source={part} placements={placements} onInspect={onInspect ? () => onInspect(row.species) : undefined} />)}</group>;
 }
