@@ -103,6 +103,23 @@ def build_solar_greenhouse():
     # South front footing curb
     mb.box((0.0, -4.18, 0.16), (8.45, 0.18, 0.32), wall_cap, mat=M_WALL)
 
+    # 3b) East-side Buffer Workroom / Ear Room (日光温室东侧耳房操作间，位于 8.8m 槽位内侧不越界)
+    room_wall = hexc("#9c9488")
+    room_roof = hexc("#4a5868")
+    door_blue = hexc("#355c7d")
+    win_glass = hexc("#7eb6d8")
+    # Ear room box tucked at NE corner (x: 2.95..4.32, y: 1.95..4.15, height 2.35m)
+    mb.box((3.64, 3.05, 1.18), (1.36, 2.20, 2.36), room_wall, mat=M_WALL)
+    # Sloped color-steel roof cap overhanging slightly
+    mb.box((3.64, 3.05, 2.42), (1.48, 2.32, 0.12), room_roof, mat=M_STEEL)
+    # Exterior insulated steel entry door on south face of workroom (facing inside/walkway)
+    mb.box((3.64, 1.94, 0.98), (0.76, 0.06, 1.88), door_blue, mat=M_STEEL)
+    mb.box((3.92, 1.90, 0.98), (0.06, 0.06, 0.18), hexc("#e0e6ec"), mat=M_STEEL)  # door handle
+    # Small side window + electrical roller control box on east facade
+    mb.box((4.33, 3.25, 1.38), (0.05, 0.72, 0.56), win_glass, mat=M_STEEL)
+    mb.box((4.34, 2.35, 1.20), (0.10, 0.36, 0.46), hexc("#d4dce2"), mat=M_STEEL)  # control box
+    mb.box((4.39, 2.35, 1.28), (0.02, 0.08, 0.08), hexc("#e53935"), mat=M_QUILT)  # indicator light
+
     # 4) Rolled-up Thermal Quilt Blanket resting at top ridge (signature Chinese solar greenhouse detail!)
     mb.cyl((0, 0, 0), 0.20, 0.20, 8.35, quilt_c, seg=10, caps=True, top_color=quilt_c,
            mat=M_QUILT, mtx=Matrix.Translation((-4.175, 2.55, 3.32)) @ Matrix.Rotation(math.pi / 2, 4, "Y"))
@@ -225,6 +242,53 @@ def build_glass_greenhouse():
         rod(mb, (pk + 0.05, -1.0, ridge_z + 0.02), (pk + 0.65, -1.0, ridge_z - 0.18), 0.02, hexc("#5ca8d8"), M_STEEL, seg=4)
         rod(mb, (pk + 0.05, 1.0, ridge_z + 0.02), (pk + 0.65, 1.0, ridge_z - 0.18), 0.02, hexc("#5ca8d8"), M_STEEL, seg=4)
         rod(mb, (pk + 0.65, -1.0, ridge_z - 0.18), (pk + 0.65, 1.0, ridge_z - 0.18), 0.02, hexc("#5ca8d8"), M_STEEL, seg=4)
+
+    # 4) Evaporative Cooling Wet Pad System on North Wall (北侧端墙蜂窝湿帘降温系统)
+    pad_frame = hexc("#a8b4c0")
+    pad_core = hexc("#a9783e")
+    pad_rib = hexc("#875c2b")
+    pipe_blue = hexc("#2b6ca3")
+    # 3 wet pad banks spanning across the 3 Venlo spans (y = +4.23, z = 0.52..1.98)
+    for pk in span_peaks:
+        # Outer aluminum water trough frame (top & bottom + sides)
+        mb.box((pk, 4.24, 1.98), (2.42, 0.16, 0.09), pad_frame, mat=M_STEEL)  # top distribution trough
+        mb.box((pk, 4.24, 0.52), (2.42, 0.18, 0.10), pad_frame, mat=M_STEEL)  # bottom return gutter
+        mb.box((pk - 1.18, 4.24, 1.25), (0.08, 0.15, 1.44), pad_frame, mat=M_STEEL)
+        mb.box((pk + 1.18, 4.24, 1.25), (0.08, 0.15, 1.44), pad_frame, mat=M_STEEL)
+        # Corrugated cellulose honeycomb wet pad core
+        mb.box((pk, 4.24, 1.25), (2.28, 0.11, 1.36), pad_core, mat=M_CONC)
+        # Vertical louver/corrugation ribs for crisp visual recognition
+        for rx in np.linspace(pk - 1.02, pk + 1.02, 9):
+            mb.box((rx, 4.30, 1.25), (0.03, 0.03, 1.34), pad_rib, mat=M_CONC)
+    # Supply water header pipe + circulation pump box at NW corner
+    rod(mb, (-4.10, 4.32, 2.06), (4.10, 4.32, 2.06), 0.028, pipe_blue, M_STEEL, seg=6)
+    mb.box((-4.05, 4.35, 0.30), (0.36, 0.32, 0.42), pipe_blue, mat=M_STEEL)
+
+    # 5) 3 Negative-Pressure Exhaust Fans on South Wall (南侧端墙 3 台大型负压轴流风机，每跨 1 台)
+    fan_housing = hexc("#b6c0ca")
+    fan_dark = hexc("#263038")
+    blade_c = hexc("#d8e0e8")
+    for pk in span_peaks:
+        # Square galvanized fan box mounted on south wall (y = -4.24, z = 1.22)
+        mb.box((pk, -4.26, 1.22), (1.12, 0.24, 1.12), fan_housing, mat=M_STEEL)
+        # Dark interior air tunnel recess
+        mb.box((pk, -4.27, 1.22), (0.94, 0.26, 0.94), fan_dark, mat=M_STEEL)
+        # Circular fan shroud ring + central hub
+        mb.cyl((0, 0, 0), 0.14, 0.14, 0.18, blade_c, seg=10, caps=True, top_color=blade_c,
+               mat=M_STEEL, mtx=Matrix.Translation((pk, -4.22, 1.22)) @ Matrix.Rotation(math.pi / 2, 4, "X"))
+        # 6 axial fan blades radiating from hub
+        for b in range(6):
+            ang = b * math.pi / 3 + 0.2
+            m_blade = (
+                Matrix.Translation((pk, -4.30, 1.22))
+                @ Matrix.Rotation(ang, 4, "Y")
+                @ Matrix.Translation((0.26, 0.0, 0.0))
+                @ Matrix.Rotation(0.35, 4, "X")
+            )
+            mb.box((0, 0, 0), (0.38, 0.02, 0.14), blade_c, mat=M_STEEL, mtx=m_blade)
+        # Protective shutter louver bars across outside face
+        for lz in np.linspace(0.80, 1.64, 6):
+            mb.box((pk, -4.40, lz), (0.98, 0.02, 0.03), fan_housing, mat=M_STEEL)
 
     mats_base = [
         L.material("GG_Soil", rough=0.96),
