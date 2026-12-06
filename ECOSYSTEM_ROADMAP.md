@@ -72,3 +72,30 @@ github.com 直连 TLS 常被干扰（schannel handshake fail），但：
 
 ## 演示视频复录方法
 `node C:\Users\18622\AppData\Local\Temp\vegtools\demovid2.mjs`（需 dev server 于 5199 端口运行）
+
+## 2026 质感革命进行中（通宵任务，未完成）
+
+**用户指令**：全部建模渲染成更真实的模样 + 交互完善 + 不录视频 + 收尾前传 + 最后上传。
+
+**已完成并推送**（e37d572 / 9621b28）：
+- `src/scene/textureLib.ts` 程序化质感库：leafVein(平行脉)/broadLeaf(网状脉)/stemFiber/bark/soil(全彩颗粒)/waterRipple——glb 走灰度细节×顶点色乘法，土壤走全彩
+- Blender UV 管线：df_lib MeshBuilder 全 primitive 自动 UV（cyl 柱面/blob 球面/ribbon 条带），leaf() 叶脉对齐 UV（u 横宽 0/0.5/1，v 叶基→尖），export_texcoords 已开
+- 全部作物+设施作物+果树 glb 已带 UV 重建（blender 在 `C:/Users/18622/Tools/blender-5.2.5-windows-x64/blender.exe`，5.2.5 兼容旧脚本）
+- 贴图注入：ModularPlot(leafTextureForCrop)/FarmlandLandscape(作物+土壤 repeat+水波)/OrchardBand(stemFiber)
+- 病斑点击→DiseaseCard（`src/scene/DiseaseCard.ts` 稻瘟/条锈/大斑等 iconic 病害+月份季节过滤+宿主 fallback，文献溯源）——链路 LesionLayer→ModularPlot→FarmlandCanvas 已通，未实测点击
+- 验证图 `renders/texcheck_macro.png`：土壤颗粒/水稻纹理/水波光可见
+
+**待办（按序）**：
+1. DiseaseCard 点击实测（需先造发病场景：大暑+连雨模拟42天，probe 点击病斑）
+2. 交互完善：全局 ESC 关所有卡、hover pointer 光标、卡片 z 层叠检查
+3. 昆虫 glb 带 UV 重建（build_insects.py，低优先）
+4. props/village/farmland 地形 glb 重建 UV + 树皮/石材贴图扩展
+5. 性能回归：贴图后 drawcall/显存实测（fps probe）
+6. atlas 图集重拍（新质感）——脚本 `_atlas.mjs` 已含弹窗自愈逻辑
+7. 叶片贴图双面+alphaTest 微调、叶脉明暗对比度视觉微调（如太素或太花）
+8. 最终 push + 线上 bundle hash 验证
+
+**环境备忘**：
+- playwright npm 包已重装 dev-dep；浏览器桥接 ms-playwright chromium_headless_shell-1255←1248 复制；录制脚本须放项目根目录运行（ESM 解析）
+- 弹窗关闭自愈逻辑：进入自由模式→直接自由玩→跳过指引，坐标级点击兜底
+- `_*.mjs` 已 gitignore；测试 `node --test tests/cropInsects.test.mjs` 5/5 过
