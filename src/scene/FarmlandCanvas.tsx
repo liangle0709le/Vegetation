@@ -83,6 +83,14 @@ export const FarmlandCanvas: React.FC<FarmlandCanvasProps> = ({
   const [observed, setObserved] = useState<InsectObservation | null>(null);
   const [cropObserved, setCropObserved] = useState<CropKey | null>(null);
   const [diseaseObserved, setDiseaseObserved] = useState<string | null>(null);
+  // 全局 ESC 关闭所有观察卡
+  React.useEffect(() => {
+    const h = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { setCropObserved(null); setFruitObserved(null); setObserved(null); setDiseaseObserved(null); }
+    };
+    window.addEventListener('keydown', h);
+    return () => window.removeEventListener('keydown', h);
+  }, []);
   const [fruitObserved, setFruitObserved] = useState<FruitSpecies | null>(null);
   const observedCrop = observed?.source === 'crop'
     ? state.plots.find(plot => plot.plotId === observed.plotId)?.cropType
