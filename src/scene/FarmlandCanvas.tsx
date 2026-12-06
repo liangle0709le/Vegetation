@@ -1,4 +1,4 @@
-import React, { Suspense, useState } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
@@ -12,7 +12,11 @@ import { CameraRig } from './CameraRig';
 import { InsectWorld, SpeciesCard } from './InsectWorld';
 import { OrchardBand } from './OrchardBand';
 import { FarmlandLandscape } from './FarmlandLandscape';
-import { CameraPreset, PlotId, SimulationState, WeatherType } from '../types/simulation';
+import { CameraPreset, CropType, PlotId, SimulationState, WeatherType } from '../types/simulation';
+
+type InsectObservation =
+  | { species: string; source: 'ambient' }
+  | { species: string; source: 'crop'; plotId: PlotId; cropType: CropType };
 
 interface WindTickerProps {
   weather: WeatherType;
@@ -59,7 +63,15 @@ export const FarmlandCanvas: React.FC<FarmlandCanvasProps> = ({
   onSelectPlot,
   onClickWeatherStation,
 }) => {
-  const [observed, setObserved] = useState<string | null>(null);
+  const [observed, setObserved] = useState<InsectObservation | null>(null);
+  const observedCrop = observed?.source === 'crop'
+    ? state.plots.find(plot => plot.plotId === observed.plotId)?.cropType
+    : undefined;
+
+  useEffect(() => {
+    if (observed?.source === 'crop' && observed.cropType !== observedCrop) setObserved(null);
+  }, [observed, observedCrop]);
+
   return (
     <>
     <Canvas
@@ -98,19 +110,19 @@ export const FarmlandCanvas: React.FC<FarmlandCanvasProps> = ({
             cameraPreset={cameraPreset}
             dayOfYear={state.dayOfYear}
             weather={state.weather}
-            onInspectInsect={setObserved}
+            onInspectInsect={species => setObserved({ species, source: 'crop', plotId: plot.plotId, cropType: plot.cropType })}
             onSelectPlot={(id) => onSelectPlot(id, false)}
           />
         ))}
 
         <WeatherParticles weather={state.weather} rainfall={state.rainfall} />
 
-        <InsectWorld timeOfDay={state.timeOfDay} dayOfYear={state.dayOfYear} weather={state.weather} onInspect={setObserved} />
+        <InsectWorld timeOfDay={state.timeOfDay} dayOfYear={state.dayOfYear} weather={state.weather} onInspect={species => setObserved({ species, source: 'ambient' })} />
         <OrchardBand dayOfYear={state.dayOfYear} />
         <FarmlandLandscape dayOfYear={state.dayOfYear} />
       </Suspense>
     </Canvas>
-    {observed && <SpeciesCard key={observed} arch={observed} onClose={() => setObserved(null)} />}
+    {observed && <SpeciesCard key={observed.species} arch={observed.species} onClose={() => setObserved(null)} />}
     </>
   );
 };
