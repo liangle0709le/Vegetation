@@ -4,6 +4,7 @@ import { useFrame } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import { assetUrl } from './dracoConfig';
 import { createWindSwayMaterial } from './windShader';
+import { leafTextureForCrop } from './textureLib';
 import { createWaterMaterial } from './waterMaterial';
 import { detailedSurface } from './surfaceDetail';
 import { CameraPreset, PlotId, PlotState } from '../types/simulation';
@@ -26,16 +27,19 @@ interface MeshPart {
   material: THREE.Material;
 }
 
-function extractWindMeshParts(root: THREE.Object3D): MeshPart[] {
+function extractWindMeshParts(root: THREE.Object3D, cropType?: string): MeshPart[] {
   const parts: MeshPart[] = [];
   root.traverse((obj) => {
     if ((obj as THREE.Mesh).isMesh) {
       const m = obj as THREE.Mesh;
       const srcMat = Array.isArray(m.material) ? m.material[0] : m.material;
-      parts.push({
-        geometry: m.geometry,
-        material: createWindSwayMaterial(srcMat),
-      });
+      const material = createWindSwayMaterial(srcMat);
+      // 质感库注入：叶脉/纤维细节贴图 × 顶点色（乘法，不影响胁迫/物候变色体系）
+      if (cropType && (material as THREE.MeshLambertMaterial).map === null) {
+        (material as THREE.MeshLambertMaterial).map = leafTextureForCrop(cropType);
+        material.needsUpdate = true;
+      }
+      parts.push({ geometry: m.geometry, material });
     }
   });
   return parts;
@@ -99,9 +103,10 @@ interface PlotProps {
   dayOfYear: number;
   weather: string;
   onInspectInsect: (species: string) => void;
+  onInspectDisease?: (cropType: string) => void;
 }
 
-export const ModularPlot: React.FC<PlotProps> = ({ plot, cameraPreset, onSelectPlot, dayOfYear, weather, onInspectInsect }) => {
+export const ModularPlot: React.FC<PlotProps> = ({ plot, cameraPreset, onSelectPlot, dayOfYear, weather, onInspectInsect, onInspectDisease }) => {
   const center = PLOT_CENTERS[plot.plotId];
 
   // 1. Dynamically load the swappable 8.8m×8.8m Farmland Tile GLB
@@ -173,8 +178,8 @@ export const ModularPlot: React.FC<PlotProps> = ({ plot, cameraPreset, onSelectP
     }
   });
 
-  const healthyParts = useMemo(() => extractWindMeshParts(healthyGltf.scene), [healthyGltf.scene]);
-  const witheredParts = useMemo(() => extractWindMeshParts(witheredGltf.scene), [witheredGltf.scene]);
+  const healthyParts = useMemo(() => extractWindMeshParts(healthyGltf.scene, plot.cropType), [healthyGltf.scene, plot.cropType]);
+  const witheredParts = useMemo(() => extractWindMeshParts(witheredGltf.scene, plot.cropType), [witheredGltf.scene, plot.cropType]);
 
   // 4 维程序化形态渲染：逐株叶色渐变 + 株高矮化/旺长 + 缺苗断垄疏密 + 倒伏倾角与渐进枯萎
   const { healthyMatrices, healthyColors, witheredMatrices, witheredColors } = useMemo(() => {
@@ -341,7 +346,7 @@ export const ModularPlot: React.FC<PlotProps> = ({ plot, cameraPreset, onSelectP
       <primitive object={tileClone} />
       <InstancedCropLayer parts={healthyParts} matrices={healthyMatrices} colors={healthyColors} />
       <InstancedCropLayer parts={witheredParts} matrices={witheredMatrices} colors={witheredColors} />
-      <LesionLayer cropType={plot.cropType} matrices={healthyMatrices} pestRisk={plot.pestRisk} growthStage={plot.growthStage} plotId={plot.plotId} />
+      <LesionLayer cropType={plot.cropType} matrices={healthyMatrices} pestRisk={plot.pestRisk} growthStage={plot.growthStage} plotId={plot.plotId} onInspect={onInspectDisease} />
       <CropInsects plot={plot} parts={healthyParts} matrices={healthyMatrices} dayOfYear={dayOfYear} weather={weather} onInspect={onInspectInsect} />
     </group>
   );

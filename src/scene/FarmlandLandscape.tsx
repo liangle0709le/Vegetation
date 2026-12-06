@@ -6,6 +6,7 @@
 import React, { Suspense, useMemo } from 'react';
 import * as THREE from 'three';
 import { useGLTF } from '@react-three/drei';
+import { leafTextureForCrop } from './textureLib';
 import { useGroundSampler } from './groundSampler';
 import { assetUrl } from './dracoConfig';
 import { CROP_METADATA } from '../engine/phenologyEngine';
@@ -78,6 +79,10 @@ const FieldPatch: React.FC<{ patch: Patch; stage: number; onInspect?: (crop: Cro
       if (!geo && (o as THREE.Mesh).isMesh) {
         geo = (o as THREE.Mesh).geometry;
         mat = (o as THREE.Mesh).material as THREE.Material;
+        if ((mat as THREE.MeshLambertMaterial).map === null) {
+          (mat as THREE.MeshLambertMaterial).map = leafTextureForCrop(patch.crop);
+          mat.needsUpdate = true;
+        }
       }
     });
     return { geometry: geo, material: mat };

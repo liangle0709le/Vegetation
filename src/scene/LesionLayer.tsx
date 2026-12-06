@@ -20,7 +20,7 @@ interface LesionInstance {
   kind: LesionKind;
 }
 
-const KindLayer: React.FC<{ kind: LesionKind; items: LesionInstance[] }> = ({ kind, items }) => {
+const KindLayer: React.FC<{ kind: LesionKind; items: LesionInstance[]; onClick?: () => void }> = ({ kind, items, onClick }) => {
   const ref = React.useRef<THREE.InstancedMesh>(null);
   React.useLayoutEffect(() => {
     const inst = ref.current;
@@ -35,7 +35,7 @@ const KindLayer: React.FC<{ kind: LesionKind; items: LesionInstance[] }> = ({ ki
   }, [items]);
   if (!items.length) return null;
   return (
-    <instancedMesh key={items.length} ref={ref} args={[undefined, undefined, items.length]}>
+    <instancedMesh key={items.length} ref={ref} args={[undefined, undefined, items.length]} onClick={onClick ? (e) => { e.stopPropagation(); onClick(); } : undefined}>
       <planeGeometry args={[1, 1]} />
       <meshLambertMaterial
         map={lesionTexture(kind)}
@@ -53,9 +53,10 @@ interface Props {
   pestRisk: number;            // 0-100
   growthStage: number;         // 0-4
   plotId: number;
+  onInspect?: (cropType: string) => void;
 }
 
-export const LesionLayer: React.FC<Props> = ({ cropType, matrices, pestRisk, growthStage, plotId }) => {
+export const LesionLayer: React.FC<Props> = ({ cropType, matrices, pestRisk, growthStage, plotId, onInspect }) => {
   const items = useMemo(() => {
     // 压力阈值：20% 以下无症状（潜伏期），80% 达到全密度
     const intensity = THREE.MathUtils.clamp((pestRisk - 20) / 60, 0, 1);
@@ -123,7 +124,7 @@ export const LesionLayer: React.FC<Props> = ({ cropType, matrices, pestRisk, gro
   return (
     <group>
       {groups.map(([kind, arr]) => (
-        <KindLayer key={kind} kind={kind} items={arr} />
+        <KindLayer key={kind} kind={kind} items={arr}  onClick={onInspect ? () => onInspect(cropType) : undefined}/>
       ))}
     </group>
   );

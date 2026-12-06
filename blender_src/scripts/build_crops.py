@@ -51,7 +51,11 @@ def leaf(mb, base, az, length, width, lift, droop, col_base, col_tip, segs=5, fo
             f += [[a, a + 1, a + 4], [a + 1, a + 2, a + 4]]
         else:
             f += [[a, a + 1, a + 4, a + 3], [a + 1, a + 2, a + 5, a + 4]]
-    mb.add([tuple(x) for x in v], f, cols, mat=0, smooth=True)
+    uv = []
+    for i in range(segs + 1):
+        t = i / segs
+        uv += [(0.0, t), (0.5, t), (1.0, t)]
+    mb.add([tuple(x) for x in v], f, cols, mat=0, smooth=True, uvs=uv)
     return p
 
 

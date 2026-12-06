@@ -13,6 +13,7 @@ import { InsectWorld, SpeciesCard } from './InsectWorld';
 import { OrchardBand, FruitTreeCard } from './OrchardBand';
 import type { FruitSpecies } from './OrchardBand';
 import { FarmlandLandscape, CropCard, landscapeStageFor } from './FarmlandLandscape';
+import { DiseaseCard } from './DiseaseCard';
 import type { CropKey } from './FarmlandLandscape';
 import { CameraPreset, CropType, PlotId, SimulationState, WeatherType } from '../types/simulation';
 
@@ -81,6 +82,7 @@ export const FarmlandCanvas: React.FC<FarmlandCanvasProps> = ({
 }) => {
   const [observed, setObserved] = useState<InsectObservation | null>(null);
   const [cropObserved, setCropObserved] = useState<CropKey | null>(null);
+  const [diseaseObserved, setDiseaseObserved] = useState<string | null>(null);
   const [fruitObserved, setFruitObserved] = useState<FruitSpecies | null>(null);
   const observedCrop = observed?.source === 'crop'
     ? state.plots.find(plot => plot.plotId === observed.plotId)?.cropType
@@ -130,6 +132,7 @@ export const FarmlandCanvas: React.FC<FarmlandCanvasProps> = ({
             dayOfYear={state.dayOfYear}
             weather={state.weather}
             onInspectInsect={species => setObserved({ species, source: 'crop', plotId: plot.plotId, cropType: plot.cropType })}
+            onInspectDisease={(crop) => { setDiseaseObserved(crop); setCropObserved(null); setFruitObserved(null); setObserved(null); }}
             onSelectPlot={(id) => onSelectPlot(id, false)}
           />
         ))}
@@ -152,6 +155,9 @@ export const FarmlandCanvas: React.FC<FarmlandCanvasProps> = ({
     )}
     {fruitObserved && (
       <FruitTreeCard key={fruitObserved} species={fruitObserved} onClose={() => setFruitObserved(null)} />
+    )}
+    {diseaseObserved && (
+      <DiseaseCard cropType={diseaseObserved} month={Math.min(12, Math.max(1, Math.ceil(state.dayOfYear / 30.4)))} onClose={() => setDiseaseObserved(null)} />
     )}
     </>
   );

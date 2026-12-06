@@ -155,11 +155,16 @@ class MeshBuilder:
 
     def __init__(self):
         self.v, self.c, self.f, self.m, self.s = [], [], [], [], []
+        self.uv = []
         self.n = 0
 
-    def add(self, verts, faces, color, mat=0, smooth=False):
+    def add(self, verts, faces, color, mat=0, smooth=False, uvs=None):
         verts = np.asarray(verts, dtype=np.float64)
         k = len(verts)
+        if uvs is not None:
+            self.uv.extend([tuple(x) for x in uvs])
+        else:
+            self.uv.extend([(0.5, 0.5)] * k)
         if callable(color):
             cols = [color(p) for p in verts]
         elif isinstance(color, np.ndarray) and color.ndim == 2:
@@ -183,6 +188,7 @@ class MeshBuilder:
             v = xform(v, mtx)
         base = self.n
         self.v.extend(v.tolist())
+        self.uv.extend(other.uv)
         self.c.extend(other.c if recolor is None else [recolor(c) for c in other.c])
         for face, m, s in zip(other.f, other.m, other.s):
             self.f.append([base + i for i in face])
@@ -222,7 +228,8 @@ class MeshBuilder:
         cols = color
         if top_color is not None:
             cols = [color] * seg + [top_color] * seg
-        return self.add(xform(np.array(v), m), f, cols, mat, smooth)
+        uv = [(i / seg, 0.0) for i in range(seg)] + [(i / seg, 1.0) for i in range(seg)]
+        return self.add(xform(np.array(v), m), f, cols, mat, smooth, uvs=uv)
 
     def blob(self, center, radius, color_fn, subdiv=1, mat=0, squash=(1, 1, 1), jitter=0.12,
              seed=0, smooth=True, rot=0.0):
@@ -238,7 +245,14 @@ class MeshBuilder:
         m = Matrix.Translation(center) @ Matrix.Rotation(rot, 4, "Z")
         vw = xform(v, m)
         cols = [color_fn(Vector(pl), Vector(pw)) for pl, pw in zip(v_local, vw)]
-        return self.add(vw, f, cols, mat, smooth)
+        uv = []
+        for p in v_local:
+            p = Vector(p)
+            ln = max(1e-6, p.length)
+            u = (math.atan2(p.y, p.x) / (2 * math.pi) + 0.5) % 1.0
+            vv = 0.5 - math.asin(max(-1, min(1, p.z / ln))) / math.pi
+            uv.append((u, vv))
+        return self.add(vw, f, cols, mat, smooth, uvs=uv)
 
     def ribbon(self, pts, widths, zs, color, mat=0, smooth=True):
         """Flat strip along a 2D polyline. pts: Nx2, widths: N, zs: N or N x (zl, zr)."""
@@ -260,7 +274,11 @@ class MeshBuilder:
             a, b, c, d = 2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2
             f.append([a, b, c, d])
         cols = color(np.array(v)) if callable(color) else color
-        return self.add(np.array(v), f, cols, mat, smooth)
+        uv = []
+        for i in range(n):
+            t = i / max(1, n - 1)
+            uv.extend([(0.0, t), (1.0, t)])
+        return self.add(np.array(v), f, cols, mat, smooth, uvs=uv)
 
     # --- output -----------------------------------------------------------
     def build(self, name, materials, col, parent=None):
@@ -282,6 +300,10 @@ class MeshBuilder:
         cols = np.asarray(self.c, dtype=np.float32)
         attr = me.color_attributes.new("Col", "FLOAT_COLOR", "CORNER")
         attr.data.foreach_set("color", cols[loops].ravel())
+        if self.uv and len(self.uv) == len(self.v):
+            uvl = me.uv_layers.new(name="UVMap")
+            uva = np.asarray(self.uv, dtype=np.float32)
+            uvl.data.foreach_set("uv", uva[loops].ravel())
         me.color_attributes.active_color = attr
         me.color_attributes.render_color_index = 0
         for m in materials:

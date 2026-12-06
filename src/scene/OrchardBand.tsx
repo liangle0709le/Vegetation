@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { useGLTF } from '@react-three/drei';
 import { assetUrl } from './dracoConfig';
 import { useGroundSampler } from './groundSampler';
+import { detailTexture } from './textureLib';
 
 type Species = 'pear' | 'apple' | 'peach' | 'citrus';
 type Season = 'spring' | 'winter' | 'base';
@@ -31,7 +32,12 @@ function OrchardPart({ source, placements, onInspect }: { source: THREE.Mesh; pl
     batch.instanceMatrix.needsUpdate = true;
     batch.computeBoundingSphere();
   }, [source, placements]);
-  return <instancedMesh name={source.name} ref={ref} args={[source.geometry, source.material, placements.length]}
+  const texturedMat = useMemo(() => {
+    const m = (source.material as THREE.MeshLambertMaterial).clone();
+    if (m.map === null) { m.map = detailTexture('stemFiber'); }
+    return m;
+  }, [source.material]);
+  return <instancedMesh name={source.name} ref={ref} args={[source.geometry, texturedMat, placements.length]}
     castShadow={source.castShadow} receiveShadow={source.receiveShadow}
     onClick={onInspect ? (e) => { e.stopPropagation(); onInspect(); } : undefined} />;
 }
