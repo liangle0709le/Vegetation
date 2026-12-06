@@ -10,3 +10,6 @@ renders/clips/
 renders/frame_*.png
 renders/demo_check*.png
 vite*.log
+
+# 本地临时录制/测试脚本
+_*.mjs
