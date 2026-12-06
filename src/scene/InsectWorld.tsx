@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import { assetUrl } from './dracoConfig';
+import { useGroundSampler } from './groundSampler';
 import { ALL_INSECTS } from '../engine/bio/epidemiology';
 import { PlotState } from '../types/simulation';
 import { sharedWindUniforms } from './windShader';
@@ -368,11 +369,25 @@ export function CropInsects({ plot, parts, matrices, dayOfYear, weather, onInspe
   </group>;
 }
 
+// 果园树干昆虫的离地支配高度（相对局部地表，而非固定标高）
+const TRUNK_LIFT: Record<string, number> = { cicada: 1.6, longhorn: 1.2, stagbeetle: 1.1, rhinobeetle: 1.15 };
+
 export const InsectWorld: React.FC<Props> = ({ timeOfDay, dayOfYear, weather, onInspect }) => {
   const month = Math.min(12, Math.max(1, Math.ceil(dayOfYear / 30.4)));
   const night = timeOfDay >= 19 || timeOfDay <= 5;
+  const sampler = useGroundSampler();
 
-  const spawns = useMemo(() => planInsects(month, timeOfDay, weather), [month, timeOfDay, weather]);
+  const spawns = useMemo(() => {
+    const plan = planInsects(month, timeOfDay, weather);
+    if (!sampler) return plan;
+    // 果园区域 (x<-22) 的树干栖息虫随地形抬升——果树已改为贴地种植，昆虫同步
+    return plan.map((spawn) => {
+      const lift = TRUNK_LIFT[spawn.arch];
+      if (!lift || spawn.flying || spawn.pos[0] > -22) return spawn;
+      const gy = sampler(spawn.pos[0], spawn.pos[2]);
+      return { ...spawn, pos: [spawn.pos[0], gy + lift, spawn.pos[2]] as [number, number, number] };
+    });
+  }, [month, timeOfDay, weather, sampler]);
 
   const groups = useMemo(() => {
     const byModel = new Map<string, Spawn[]>();
