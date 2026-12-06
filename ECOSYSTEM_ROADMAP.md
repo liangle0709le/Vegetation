@@ -99,3 +99,14 @@ github.com 直连 TLS 常被干扰（schannel handshake fail），但：
 - playwright npm 包已重装 dev-dep；浏览器桥接 ms-playwright chromium_headless_shell-1255←1248 复制；录制脚本须放项目根目录运行（ESM 解析）
 - 弹窗关闭自愈逻辑：进入自由模式→直接自由玩→跳过指引，坐标级点击兜底
 - `_*.mjs` 已 gitignore；测试 `node --test tests/cropInsects.test.mjs` 5/5 过
+
+
+## 质感革命完成（通宵任务收官 bf64347）
+
+- ✅ 病斑点击→DiseaseCard 端到端实测通过（油菜菌核病卡弹出，含温湿条件/文献溯源）——关键修复：大棚薄膜+稻田水面 raycast 穿透
+- ✅ 交互完善：全局 ESC、hover pointer（大田/果树/病斑/昆虫）、卡片互斥
+- ✅ 性能回归：贴图系统上线后 120fps 满帧（全景+微距双测），50 贴图实例材质零开销，零 JS 错误
+- ✅ 果树双材质分离：TreeBark 树皮裂沟 / TreeCanopy 簇叶聚散，blender mat slot + 运行时按名分配
+- ✅ 微距终验 `renders/macro_rice.png`：稻叶脉络条纹、水面波光倒影、穗上昆虫清晰
+- ✅ 图集 7 张 1080p 重拍（含春花果园/冬态/夏稻/夜景流萤）
+- ✅ 线上部署同步验证 hash 一致
