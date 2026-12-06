@@ -6,7 +6,7 @@
 import React, { Suspense, useMemo } from 'react';
 import * as THREE from 'three';
 import { useGLTF } from '@react-three/drei';
-import { leafTextureForCrop } from './textureLib';
+import { leafTextureForCrop, detailTexture } from './textureLib';
 import { useGroundSampler } from './groundSampler';
 import { assetUrl } from './dracoConfig';
 import { CROP_METADATA } from '../engine/phenologyEngine';
@@ -68,6 +68,20 @@ function useHuggingPlane(patch: Patch, yOffset: number, sampler: (x: number, z: 
   }, [patch, yOffset, sampler, seg]);
 }
 
+
+const soilTexCache = new Map<string, THREE.CanvasTexture>();
+function soilTexFor(patch: Patch): THREE.CanvasTexture {
+  const key = `${patch.crop}`;
+  let tex = soilTexCache.get(key);
+  if (!tex) {
+    tex = detailTexture('soil').clone();
+    tex.needsUpdate = true;
+    tex.repeat.set(patch.w / 5, patch.d / 5);
+    soilTexCache.set(key, tex);
+  }
+  return tex;
+}
+
 const FieldPatch: React.FC<{ patch: Patch; stage: number; onInspect?: (crop: CropKey) => void }> = ({ patch, stage, onInspect }) => {
   const sampler = useGroundSampler();
   const gltf = useGLTF(assetUrl(`models/crops/${patch.crop}/${patch.crop}_stage_${stage}.glb`));
@@ -125,11 +139,11 @@ const FieldPatch: React.FC<{ patch: Patch; stage: number; onInspect?: (crop: Cro
     <group>
       {/* 田块土壤基底：逐顶点贴合地形起伏——点击弹出作物卡 */}
       <mesh position={[patch.cx, 0, patch.cz]} geometry={soilGeo} receiveShadow onClick={handleClick}>
-        <meshStandardMaterial color={patch.soil} roughness={0.95} />
+        <meshStandardMaterial color={patch.soil} roughness={0.95} map={soilTexFor(patch)} />
       </mesh>
       {patch.water && (
         <mesh position={[patch.cx, 0, patch.cz]} geometry={waterGeo} onClick={handleClick}>
-          <meshStandardMaterial color="#4a7a8e" roughness={0.15} metalness={0.3} transparent opacity={0.75} />
+          <meshStandardMaterial color="#6a9aae" roughness={0.15} metalness={0.3} transparent opacity={0.75} map={detailTexture('waterRipple')} />
         </mesh>
       )}
       <instancedMesh ref={instRef} args={[geometry, material, count]} castShadow onClick={handleClick} />
