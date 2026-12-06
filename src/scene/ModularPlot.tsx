@@ -7,6 +7,7 @@ import { createWindSwayMaterial } from './windShader';
 import { createWaterMaterial } from './waterMaterial';
 import { detailedSurface } from './surfaceDetail';
 import { CameraPreset, PlotId, PlotState } from '../types/simulation';
+import { CropInsects } from './InsectWorld';
 
 // SPEC.md Section 2.1 Socket Center Coordinates (X, Y, Z in Three.js)
 export const PLOT_CENTERS: Record<PlotId, [number, number, number]> = {
@@ -94,9 +95,12 @@ interface PlotProps {
   plot: PlotState;
   cameraPreset: CameraPreset;
   onSelectPlot: (plotId: PlotId) => void;
+  dayOfYear: number;
+  weather: string;
+  onInspectInsect: (species: string) => void;
 }
 
-export const ModularPlot: React.FC<PlotProps> = ({ plot, cameraPreset, onSelectPlot }) => {
+export const ModularPlot: React.FC<PlotProps> = ({ plot, cameraPreset, onSelectPlot, dayOfYear, weather, onInspectInsect }) => {
   const center = PLOT_CENTERS[plot.plotId];
 
   // 1. Dynamically load the swappable 8.8m×8.8m Farmland Tile GLB
@@ -336,6 +340,7 @@ export const ModularPlot: React.FC<PlotProps> = ({ plot, cameraPreset, onSelectP
       <primitive object={tileClone} />
       <InstancedCropLayer parts={healthyParts} matrices={healthyMatrices} colors={healthyColors} />
       <InstancedCropLayer parts={witheredParts} matrices={witheredMatrices} colors={witheredColors} />
+      <CropInsects plot={plot} parts={healthyParts} matrices={healthyMatrices} dayOfYear={dayOfYear} weather={weather} onInspect={onInspectInsect} />
     </group>
   );
 };

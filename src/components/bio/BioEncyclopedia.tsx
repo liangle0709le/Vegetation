@@ -2,7 +2,7 @@
 // 农田生物百科 —— 232 种昆虫/螨 + 122 种病害的可视化图鉴
 // 每条记录可溯源到文献编号；生命循环/发生条件/温湿度窗口全部结构化呈现。
 // ============================================================================
-import React, { useMemo, useState } from 'react';
+import { useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { INSECT_PESTS, InsectSpec } from '../../engine/bio/insectsPests';
 import { INSECT_ECO } from '../../engine/bio/insectsEco';
 import { DISEASES, DiseaseSpec } from '../../engine/bio/diseases';
@@ -50,11 +50,11 @@ function monthStrip(peak: string) {
     for (let m = a; a <= b ? m <= b : m <= b + 12; m++) active.add(((m - 1) % 12) + 1);
   });
   return (
-    <div style={{ display: 'flex', gap: 2 }}>
+    <span style={{ display: 'flex', gap: 2 }}>
       {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
-        <div key={m} title={`${m}月`} style={{ flex: 1, height: 8, borderRadius: 2, background: active.has(m) ? '#e8a83a' : '#22303a' }} />
+        <span key={m} title={`${m}月`} style={{ flex: 1, height: 8, borderRadius: 2, background: active.has(m) ? '#e8a83a' : '#22303a' }} />
       ))}
-    </div>
+    </span>
   );
 }
 
@@ -86,37 +86,32 @@ function RefIds({ ids }: { ids: number[] }) {
   );
 }
 
-function InsectCard({ sp, onClick }: { sp: InsectSpec; onClick: () => void }) {
+function InsectCard({ sp, selected, detailId, onClick }: { sp: InsectSpec; selected: boolean; detailId: string; onClick: () => void }) {
   return (
-    <div onClick={onClick} style={{ background: 'rgba(20,32,42,0.9)', border: '1px solid #2a3e4e', borderRadius: 8, padding: '8px 10px', cursor: 'pointer', transition: 'border-color .15s' }}
-      onMouseEnter={(e) => (e.currentTarget.style.borderColor = '#4a7a9e')}
-      onMouseLeave={(e) => (e.currentTarget.style.borderColor = '#2a3e4e')}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-        <span style={{ fontSize: 18 }}>{ARCH_ICON[sp.archetype] ?? '🐛'}</span>
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontSize: 13, color: '#e8f0f5', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{sp.name}</div>
-          <div style={{ fontSize: 10, color: '#68889e', fontStyle: 'italic', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{sp.latin}</div>
-        </div>
+    <button type="button" className="bio-card" aria-pressed={selected} aria-controls={detailId} onClick={onClick}>
+      <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+        <span aria-hidden="true" style={{ fontSize: 18 }}>{ARCH_ICON[sp.archetype] ?? '🐛'}</span>
+        <span style={{ flex: 1, minWidth: 0 }}>
+          <span style={{ display: 'block', fontSize: 13, color: '#e8f0f5', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{sp.name}</span>
+          <span style={{ display: 'block', fontSize: 10, color: '#68889e', fontStyle: 'italic', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{sp.latin}</span>
+        </span>
         <span style={{ fontSize: 10, color: TYPE_COLOR[sp.type], border: `1px solid ${TYPE_COLOR[sp.type]}`, borderRadius: 8, padding: '1px 6px', flexShrink: 0 }}>{TYPE_LABEL[sp.type]}</span>
-      </div>
-      <div style={{ fontSize: 10, color: '#8aa2b5', marginTop: 5 }}>{sp.order} · {sp.family} · {sp.sizeMm}mm</div>
-      <div style={{ marginTop: 5 }}>{monthStrip(sp.peakMonths)}</div>
-    </div>
+      </span>
+      <span style={{ display: 'block', fontSize: 10, color: '#8aa2b5', marginTop: 5 }}>{sp.order} · {sp.family} · {sp.sizeMm}mm</span>
+      <span style={{ display: 'block', marginTop: 5 }}>{monthStrip(sp.peakMonths)}</span>
+    </button>
   );
 }
 
-function InsectDetail({ sp, onClose }: { sp: InsectSpec; onClose: () => void }) {
+function InsectDetail({ sp }: { sp: InsectSpec }) {
   return (
-    <div style={{ position: 'absolute', inset: 0, background: 'rgba(8,14,20,0.92)', zIndex: 5, overflow: 'auto', padding: 18 }} onClick={onClose}>
-      <div onClick={(e) => e.stopPropagation()} style={{ maxWidth: 560, margin: '0 auto', background: '#101c26', border: '1px solid #3a5a72', borderRadius: 12, padding: 20 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <span style={{ fontSize: 34 }}>{ARCH_ICON[sp.archetype] ?? '🐛'}</span>
+    <article className="bio-detail-content">
+        <div className="bio-species-heading">
+          <span aria-hidden="true" style={{ fontSize: 34 }}>{ARCH_ICON[sp.archetype] ?? '🐛'}</span>
           <div>
-            <div style={{ fontSize: 20, color: '#eef6fa', fontWeight: 700 }}>{sp.name}</div>
+            <h3 style={{ fontSize: 20, color: '#eef6fa', fontWeight: 700, margin: 0 }}>{sp.name}</h3>
             <div style={{ fontSize: 12, color: '#7a98ac', fontStyle: 'italic' }}>{sp.latin}</div>
           </div>
-          <div style={{ flex: 1 }} />
-          <button onClick={onClose} style={{ background: 'none', border: '1px solid #3a5a72', color: '#9fc0d8', borderRadius: 6, padding: '4px 10px', cursor: 'pointer' }}>✕</button>
         </div>
         <div style={{ display: 'flex', gap: 8, marginTop: 12, flexWrap: 'wrap' }}>
           <span style={{ fontSize: 11, color: '#9fc8e8', background: '#1a3242', borderRadius: 4, padding: '2px 8px' }}>{sp.order} · {sp.family}</span>
@@ -144,44 +139,38 @@ function InsectDetail({ sp, onClose }: { sp: InsectSpec; onClose: () => void }) 
             </div>
           ) : null;
         })}
-      </div>
-    </div>
+    </article>
   );
 }
 
-function DiseaseCard({ d, onClick }: { d: DiseaseSpec; onClick: () => void }) {
+function DiseaseCard({ d, selected, detailId, onClick }: { d: DiseaseSpec; selected: boolean; detailId: string; onClick: () => void }) {
   const tc = { fungus: '#c8884a', bacterium: '#e85858', virus: '#a858e8', oomycete: '#58a8e8', nematode: '#8a8a5a', phytoplasma: '#e858a8' }[d.type];
   const tl = { fungus: '真菌', bacterium: '细菌', virus: '病毒', oomycete: '卵菌', nematode: '线虫', phytoplasma: '植原体' }[d.type];
   return (
-    <div onClick={onClick} style={{ background: 'rgba(20,32,42,0.9)', border: '1px solid #2a3e4e', borderRadius: 8, padding: '8px 10px', cursor: 'pointer' }}
-      onMouseEnter={(e) => (e.currentTarget.style.borderColor = '#4a7a9e')}
-      onMouseLeave={(e) => (e.currentTarget.style.borderColor = '#2a3e4e')}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-        <span style={{ fontSize: 15 }}>🍂</span>
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontSize: 13, color: '#e8f0f5', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{d.name}</div>
-          <div style={{ fontSize: 10, color: '#68889e', fontStyle: 'italic', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{d.latin}</div>
-        </div>
+    <button type="button" className="bio-card" aria-pressed={selected} aria-controls={detailId} onClick={onClick}>
+      <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+        <span aria-hidden="true" style={{ fontSize: 15 }}>🍂</span>
+        <span style={{ flex: 1, minWidth: 0 }}>
+          <span style={{ display: 'block', fontSize: 13, color: '#e8f0f5', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{d.name}</span>
+          <span style={{ display: 'block', fontSize: 10, color: '#68889e', fontStyle: 'italic', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{d.latin}</span>
+        </span>
         <span style={{ fontSize: 10, color: tc, border: `1px solid ${tc}`, borderRadius: 8, padding: '1px 6px', flexShrink: 0 }}>{tl}</span>
-      </div>
-      <div style={{ marginTop: 6 }}>{tempBar(d.temp[0], d.temp[1], d.temp[2])}</div>
-      <div style={{ fontSize: 10, color: '#8aa2b5', marginTop: 2 }}>RH≥{d.rhMin}%{d.wetHours > 0 ? ` · 需水膜${d.wetHours}h` : ''} · 高发 {d.months}月</div>
-    </div>
+      </span>
+      <span style={{ display: 'block', marginTop: 6 }}>{tempBar(d.temp[0], d.temp[1], d.temp[2])}</span>
+      <span style={{ display: 'block', fontSize: 10, color: '#8aa2b5', marginTop: 2 }}>RH≥{d.rhMin}%{d.wetHours > 0 ? ` · 需水膜${d.wetHours}h` : ''} · 高发 {d.months}月</span>
+    </button>
   );
 }
 
-function DiseaseDetail({ d, onClose }: { d: DiseaseSpec; onClose: () => void }) {
+function DiseaseDetail({ d }: { d: DiseaseSpec }) {
   return (
-    <div style={{ position: 'absolute', inset: 0, background: 'rgba(8,14,20,0.92)', zIndex: 5, overflow: 'auto', padding: 18 }} onClick={onClose}>
-      <div onClick={(e) => e.stopPropagation()} style={{ maxWidth: 560, margin: '0 auto', background: '#101c26', border: '1px solid #3a5a72', borderRadius: 12, padding: 20 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <span style={{ fontSize: 30 }}>🍂</span>
+    <article className="bio-detail-content">
+        <div className="bio-species-heading">
+          <span aria-hidden="true" style={{ fontSize: 30 }}>🍂</span>
           <div>
-            <div style={{ fontSize: 20, color: '#eef6fa', fontWeight: 700 }}>{d.name}</div>
+            <h3 style={{ fontSize: 20, color: '#eef6fa', fontWeight: 700, margin: 0 }}>{d.name}</h3>
             <div style={{ fontSize: 12, color: '#7a98ac', fontStyle: 'italic' }}>{d.latin}</div>
           </div>
-          <div style={{ flex: 1 }} />
-          <button onClick={onClose} style={{ background: 'none', border: '1px solid #3a5a72', color: '#9fc0d8', borderRadius: 6, padding: '4px 10px', cursor: 'pointer' }}>✕</button>
         </div>
         <h4 style={{ color: '#8ab8d8', fontSize: 12, margin: '14px 0 4px' }}>侵染温度窗口（三角响应：下限—最适—上限）</h4>
         {tempBar(d.temp[0], d.temp[1], d.temp[2])}
@@ -206,8 +195,7 @@ function DiseaseDetail({ d, onClose }: { d: DiseaseSpec; onClose: () => void }) 
             </div>
           ) : null;
         })}
-      </div>
-    </div>
+    </article>
   );
 }
 
@@ -217,61 +205,120 @@ const CROP_HOSTS = [...new Set(DISEASES.flatMap((d) => d.hosts))];
 
 export function BioEncyclopedia({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [tab, setTab] = useState<'insects' | 'diseases'>('insects');
-  const [q, setQ] = useState('');
-  const [order, setOrder] = useState('');
-  const [type, setType] = useState('');
-  const [host, setHost] = useState('');
-  const [selI, setSelI] = useState<InsectSpec | null>(null);
-  const [selD, setSelD] = useState<DiseaseSpec | null>(null);
+  const [filters, setFilters] = useState({ q: '', order: '', type: '', host: '' });
+  const { q, order, type, host } = filters;
+  const [selectedKey, setSelectedKey] = useState<string | null>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const detailScrollRef = useRef<HTMLDivElement>(null);
+  const browseScrollRef = useRef<HTMLElement>(null);
+  const id = useId();
+  const titleId = `${id}-title`;
+  const detailId = `${id}-detail`;
+  const detailHeadingId = `${id}-detail-heading`;
 
   const insects = useMemo(() => ALL_INSECTS.filter((i) =>
     (!q || i.name.includes(q) || i.latin.toLowerCase().includes(q.toLowerCase())) &&
     (!order || i.order === order) && (!type || i.type === type) && (!host || i.hosts.includes(host))), [q, order, type, host]);
   const diseases = useMemo(() => DISEASES.filter((d) =>
     (!q || d.name.includes(q) || d.latin.toLowerCase().includes(q.toLowerCase())) && (!host || d.hosts.includes(host))), [q, host]);
+  const selectedInsect = tab === 'insects' ? insects.find((sp) => sp.key === selectedKey) ?? insects[0] : undefined;
+  const selectedDisease = tab === 'diseases' ? diseases.find((d) => d.key === selectedKey) ?? diseases[0] : undefined;
+  const selected = selectedInsect ?? selectedDisease;
+  const selectionId = selected ? `${tab}:${selected.key}` : '';
+  const resultCount = tab === 'insects' ? insects.length : diseases.length;
+  const detailStatus = selected ? `已显示：${selected.name}` : '没有匹配物种';
+
+  const changeCategory = (next: typeof tab) => {
+    if (next === tab) return;
+    setTab(next);
+    setFilters({ q: '', order: '', type: '', host: '' });
+    setSelectedKey(null);
+  };
+  const changeFilter = (key: keyof typeof filters, value: string) => {
+    setFilters((previous) => ({ ...previous, [key]: value }));
+    setSelectedKey(null);
+  };
+
+  useLayoutEffect(() => {
+    if (!open || !dialogRef.current) return;
+    const dialog = dialogRef.current;
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    if (!dialog.open) dialog.showModal();
+    closeButtonRef.current?.focus({ preventScroll: true });
+    return () => {
+      if (dialog.open) dialog.close();
+      if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true });
+    };
+  }, [open]);
+
+  useLayoutEffect(() => {
+    if (detailScrollRef.current) detailScrollRef.current.scrollTop = 0;
+  }, [open, selectionId]);
+
+  useLayoutEffect(() => {
+    if (browseScrollRef.current) browseScrollRef.current.scrollTop = 0;
+  }, [open, tab, q, order, type, host]);
 
   if (!open) return null;
   return (
-    <div style={{ position: 'fixed', inset: 0, zIndex: 60, background: 'rgba(6,12,18,0.96)', display: 'flex', flexDirection: 'column' }}>
-      <div style={{ padding: '14px 20px 8px', display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
-        <div style={{ fontSize: 20, fontWeight: 700, color: '#eef6fa' }}>📖 农田生物百科</div>
-        <div style={{ fontSize: 12, color: '#68889e' }}>昆虫/螨 {INSECT_PESTS.length + INSECT_ECO.length} 种 · 病害 {DISEASES.length} 种 · 全部参数文献可溯源</div>
-        <div style={{ flex: 1 }} />
-        <button onClick={onClose} style={{ background: '#1a3242', border: '1px solid #3a5a72', color: '#c8e0f0', borderRadius: 8, padding: '6px 16px', cursor: 'pointer', fontSize: 13 }}>返回农田</button>
-      </div>
-      <div style={{ padding: '0 20px 10px', display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-        <button onClick={() => setTab('insects')} style={{ background: tab === 'insects' ? '#2a5a7a' : '#16242e', color: '#d8ecf8', border: '1px solid #3a5a72', borderRadius: 6, padding: '5px 14px', cursor: 'pointer', fontSize: 12 }}>🐛 昆虫与螨（{ALL_INSECTS.length}）</button>
-        <button onClick={() => setTab('diseases')} style={{ background: tab === 'diseases' ? '#2a5a7a' : '#16242e', color: '#d8ecf8', border: '1px solid #3a5a72', borderRadius: 6, padding: '5px 14px', cursor: 'pointer', fontSize: 12 }}>🍂 植物病害（{DISEASES.length}）</button>
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="搜索中文名或拉丁学名…" style={{ background: '#0e1a24', border: '1px solid #2a4a5e', borderRadius: 6, color: '#d8ecf8', padding: '5px 10px', fontSize: 12, width: 200 }} />
-        {tab === 'insects' && (
-          <>
-            <select value={order} onChange={(e) => setOrder(e.target.value)} style={{ background: '#0e1a24', border: '1px solid #2a4a5e', borderRadius: 6, color: '#a8c8dc', padding: '5px 8px', fontSize: 12 }}>
-              <option value="">全部目</option>
-              {ORDERS.map((o) => <option key={o} value={o}>{o}</option>)}
-            </select>
-            <select value={type} onChange={(e) => setType(e.target.value)} style={{ background: '#0e1a24', border: '1px solid #2a4a5e', borderRadius: 6, color: '#a8c8dc', padding: '5px 8px', fontSize: 12 }}>
-              <option value="">害虫+天敌+生态</option>
-              <option value="pest">仅害虫</option>
-              <option value="beneficial">仅天敌/益虫</option>
-              <option value="neutral">仅生态种</option>
-            </select>
-          </>
-        )}
-        <select value={host} onChange={(e) => setHost(e.target.value)} style={{ background: '#0e1a24', border: '1px solid #2a4a5e', borderRadius: 6, color: '#a8c8dc', padding: '5px 8px', fontSize: 12 }}>
-          <option value="">全部寄主</option>
-          {(tab === 'insects' ? HOSTS : CROP_HOSTS).map((h) => <option key={h} value={h}>{h}</option>)}
-        </select>
-        <span style={{ fontSize: 11, color: '#5a7a8e' }}>命中 {tab === 'insects' ? insects.length : diseases.length} 条</span>
-      </div>
-      <div style={{ flex: 1, overflow: 'auto', padding: '4px 20px 20px', position: 'relative' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 10 }}>
-          {tab === 'insects'
-            ? insects.map((sp) => <InsectCard key={sp.key} sp={sp} onClick={() => setSelI(sp)} />)
-            : diseases.map((d) => <DiseaseCard key={d.key} d={d} onClick={() => setSelD(d)} />)}
+    <dialog ref={dialogRef} className="bio-encyclopedia" aria-modal="true" aria-labelledby={titleId}
+      onCancel={(event) => { event.preventDefault(); onClose(); }}>
+      <header className="bio-encyclopedia-header">
+        <div>
+          <h1 id={titleId}>📖 农田生物百科</h1>
+          <p>昆虫/螨 {ALL_INSECTS.length} 种 · 病害 {DISEASES.length} 种 · 全部参数文献可溯源</p>
         </div>
-        {selI && <InsectDetail sp={selI} onClose={() => setSelI(null)} />}
-        {selD && <DiseaseDetail d={selD} onClose={() => setSelD(null)} />}
+        <button ref={closeButtonRef} type="button" className="bio-button bio-exit" onClick={onClose}>返回农田</button>
+      </header>
+      <div className="bio-encyclopedia-body">
+        <section className="bio-detail-panel" aria-labelledby={detailHeadingId}>
+          <header className="bio-detail-header">
+            <h2 id={detailHeadingId}>物种详情</h2>
+            <p role="status" aria-live="polite" aria-atomic="true" title={detailStatus}>{detailStatus}</p>
+          </header>
+          <div ref={detailScrollRef} id={detailId} className="bio-detail-scroll" tabIndex={0}
+            role="region" aria-label={selected ? `${selected.name}详细资料` : '物种详细资料'}>
+            {selectedInsect && <InsectDetail sp={selectedInsect} />}
+            {selectedDisease && <DiseaseDetail d={selectedDisease} />}
+            {!selected && <p className="bio-empty">当前筛选没有匹配物种，请在下方调整搜索或筛选条件。</p>}
+          </div>
+        </section>
+        <section ref={browseScrollRef} className="bio-browser" tabIndex={0} aria-label="分类、筛选与物种列表">
+          <div className="bio-filters">
+            <div className="bio-categories" role="group" aria-label="百科分类">
+              <button type="button" className="bio-button" aria-pressed={tab === 'insects'} onClick={() => changeCategory('insects')}>🐛 昆虫与螨（{ALL_INSECTS.length}）</button>
+              <button type="button" className="bio-button" aria-pressed={tab === 'diseases'} onClick={() => changeCategory('diseases')}>🍂 植物病害（{DISEASES.length}）</button>
+            </div>
+            <input className="bio-search" aria-label="搜索中文名或拉丁学名" value={q} onChange={(e) => changeFilter('q', e.target.value)} placeholder="搜索中文名或拉丁学名…" />
+            {tab === 'insects' && (
+              <>
+                <select aria-label="按目筛选" value={order} onChange={(e) => changeFilter('order', e.target.value)}>
+                  <option value="">全部目</option>
+                  {ORDERS.map((o) => <option key={o} value={o}>{o}</option>)}
+                </select>
+                <select aria-label="按生态类型筛选" value={type} onChange={(e) => changeFilter('type', e.target.value)}>
+                  <option value="">害虫+天敌+生态</option>
+                  <option value="pest">仅害虫</option>
+                  <option value="beneficial">仅天敌/益虫</option>
+                  <option value="neutral">仅生态种</option>
+                </select>
+              </>
+            )}
+            <select aria-label="按寄主筛选" value={host} onChange={(e) => changeFilter('host', e.target.value)}>
+              <option value="">全部寄主</option>
+              {(tab === 'insects' ? HOSTS : CROP_HOSTS).map((h) => <option key={h} value={h}>{h}</option>)}
+            </select>
+            <span className="bio-result-count">命中 {resultCount} 条</span>
+          </div>
+          <div className="bio-card-grid">
+            {tab === 'insects'
+              ? insects.map((sp) => <InsectCard key={sp.key} sp={sp} selected={selectedInsect?.key === sp.key} detailId={detailId} onClick={() => setSelectedKey(sp.key)} />)
+              : diseases.map((d) => <DiseaseCard key={d.key} d={d} selected={selectedDisease?.key === d.key} detailId={detailId} onClick={() => setSelectedKey(d.key)} />)}
+          </div>
+          {resultCount === 0 && <p className="bio-empty">未找到匹配物种，请尝试其他名称或放宽筛选条件。</p>}
+        </section>
       </div>
-    </div>
+    </dialog>
   );
 }

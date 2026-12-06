@@ -96,13 +96,16 @@ export const FarmlandCanvas: React.FC<FarmlandCanvasProps> = ({
             key={plot.plotId}
             plot={plot}
             cameraPreset={cameraPreset}
+            dayOfYear={state.dayOfYear}
+            weather={state.weather}
+            onInspectInsect={setObserved}
             onSelectPlot={(id) => onSelectPlot(id, false)}
           />
         ))}
 
         <WeatherParticles weather={state.weather} rainfall={state.rainfall} />
 
-        <InsectWorld timeOfDay={state.timeOfDay} dayOfYear={state.dayOfYear} weather={state.weather} plots={state.plots} onInspect={setObserved} />
+        <InsectWorld timeOfDay={state.timeOfDay} dayOfYear={state.dayOfYear} weather={state.weather} onInspect={setObserved} />
         <OrchardBand dayOfYear={state.dayOfYear} />
         <FarmlandLandscape dayOfYear={state.dayOfYear} />
       </Suspense>

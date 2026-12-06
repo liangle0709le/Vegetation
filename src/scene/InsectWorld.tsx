@@ -10,6 +10,9 @@ import { useFrame } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import { assetUrl } from './dracoConfig';
 import { ALL_INSECTS } from '../engine/bio/epidemiology';
+import { PlotState } from '../types/simulation';
+import { sharedWindUniforms } from './windShader';
+import { attachToCrop, CROP_PESTS, CropAttachment, cropSurfaces, createCropInsectModel, insectSeed, LADYBUG, PROCEDURAL_INSECTS, updateCropAttachment } from './cropInsects';
 
 // ── 虫型 → 数据库代表种 ──
 const ARCH_SPECIES: Record<string, string> = {
@@ -65,6 +68,10 @@ interface Spawn {
   phase: number;
   perchTilt?: number;
   glow?: boolean;
+  speciesKey?: string;
+  color?: string;
+  larva?: boolean;
+  attachment?: CropAttachment;
 }
 
 // ── 生态栖息地规划：什么节气、什么时间、哪里有什么虫 ──
@@ -76,7 +83,6 @@ function planInsects(month: number, hour: number, weather: string): Spawn[] {
   const warm = month >= 5 && month <= 10;
   const summer = month >= 6 && month <= 8;
   const spring = month >= 3 && month <= 5;
-  const autumn = month >= 9 && month <= 11;
   if (weather === 'rainy' || weather === 'snowy') {
     // 雨天雪天昆虫避雨——只留极少数静态的
     return out;
@@ -111,16 +117,6 @@ function planInsects(month: number, hour: number, weather: string): Spawn[] {
     for (let i = 0; i < 2; i++) add('bee', [-27 - i * 5.5, 2.3 + R() * 0.7, -19 + i * 0.8], 4.0, true, 1.5 + R() * 1.2, 0.45 + R() * 0.3);
     add('butterfly', [-28, 2.6, 12.3], 4.0, true, 2.5 + R(), 0.3); // 桃园粉花间蝶舞
   }
-  // —— 叶面栖息（特写可见）：蝗虫菜青虫瓢虫蚜虫——白天暖季，作物区 ——
-  if (warm) {
-    // 栖息位置抬到冠层顶部叶尖上——作物阶段4约0.8-1.8m高，虫子停在最上层叶片
-    add('locust', [-5.8, 0.95, -4.6], 3.4, false, 0, 0);
-    if (summer) add('locust', [5.6, 0.9, 4.8], 3.4, false, 0, 0);
-    add('caterpillar', [5.0, 0.86, -5.6], 4.0, false, 0, 0, false, 0.4);
-    add('ladybug', [-4.6, 0.88, 5.4], 5.0, false, 0, 0);
-    add('aphid', [4.8, 0.84, -4.8], 5.5, false, 0, 0);
-    if (autumn) add('mantis', [-5.4, 1.0, -5.0], 3.0, false, 0, 0);
-  }
   // —— 果园树干昆虫（锚定 OrchardBand 实际树位：梨 z-14/苹果 z-19/桃 z12/柑橘 z17，x -25~-40）——
   // 生态精确匹配：星天牛是梨树苹果头号蛀干害虫、蝉栖苹果枝、锹甲独角仙傍晚聚集桃树流汁处
   if (summer && isDay) {
@@ -147,8 +143,43 @@ function planInsects(month: number, hour: number, weather: string): Spawn[] {
 // ── 单个昆虫实体 ──
 const Insect: React.FC<{ spawn: Spawn; sourceScene: THREE.Group; onClick: (arch: string) => void; night: boolean }> = ({ spawn, sourceScene, onClick, night }) => {
   const group = useRef<THREE.Group>(null);
-  // 每个个体独立克隆——three.js 对象只能有一个父节点，共享会导致互相顶掉
-  const gltfScene = useMemo(() => sourceScene.clone(true), [sourceScene]);
+  const { gltfScene, ownedGeometries } = useMemo(() => {
+    const clone = sourceScene.clone(true);
+    const ownedGeometries: THREE.BufferGeometry[] = [];
+    const root = new THREE.Group();
+    if (!PROCEDURAL_INSECTS.has(spawn.arch)) clone.rotation.x = Math.PI / 2;
+    root.add(clone);
+    if (spawn.speciesKey) {
+      const target = new THREE.Color(spawn.color);
+      const tint = target.getHSL({ h: 0, s: 0, l: 0 });
+      const vertex = new THREE.Color();
+      const hsl = { h: 0, s: 0, l: 0 };
+      clone.traverse(object => {
+        if (!(object instanceof THREE.Mesh) || spawn.arch === 'ladybug') return;
+        const colors = object.geometry.getAttribute('color');
+        if (!colors) return;
+        object.geometry = object.geometry.clone();
+        ownedGeometries.push(object.geometry);
+        const adjusted = object.geometry.getAttribute('color');
+        for (let i = 0; i < adjusted.count; i++) {
+          vertex.fromBufferAttribute(adjusted, i).getHSL(hsl);
+          if (hsl.l < 0.025) continue;
+          vertex.setHSL(tint.h, tint.s, THREE.MathUtils.clamp(tint.l * (0.65 + hsl.l * 1.8), 0.03, 0.8));
+          adjusted.setXYZ(i, vertex.r, vertex.g, vertex.b);
+        }
+        adjusted.needsUpdate = true;
+      });
+      const bounds = new THREE.Box3().setFromObject(root);
+      const size = bounds.getSize(new THREE.Vector3());
+      const normalization = 1 / Math.max(size.x, size.z);
+      clone.position.set(-(bounds.min.x + bounds.max.x) / 2, -bounds.min.y, -(bounds.min.z + bounds.max.z) / 2).multiplyScalar(normalization);
+      clone.scale.multiplyScalar(normalization);
+    }
+    return { gltfScene: root, ownedGeometries };
+  }, [sourceScene, spawn.arch, spawn.speciesKey, spawn.color]);
+  useEffect(() => () => {
+    ownedGeometries.forEach(geometry => geometry.dispose());
+  }, [ownedGeometries]);
   const wings = useMemo(() => {
     const w: THREE.Object3D[] = [];
     gltfScene.traverse((o) => {
@@ -163,7 +194,9 @@ const Insect: React.FC<{ spawn: Spawn; sourceScene: THREE.Group; onClick: (arch:
     if (!g) return;
     const t = state.clock.elapsedTime;
 
-    if (spawn.flying) {
+    if (spawn.attachment) {
+      updateCropAttachment(spawn.attachment, sharedWindUniforms.uTime.value, sharedWindUniforms.uWindStrength.value, g.position, g.quaternion);
+    } else if (spawn.flying) {
       // 三维漫游：利萨茹轨迹 + 上下浮动
       const a = t * spawn.speed + spawn.phase;
       const x = spawn.pos[0] + Math.cos(a) * spawn.radius;
@@ -196,16 +229,17 @@ const Insect: React.FC<{ spawn: Spawn; sourceScene: THREE.Group; onClick: (arch:
   const hitSize = 0.09 * spawn.scale;
   return (
     <group
-      name={'insect-' + spawn.arch}
+      name={'insect-' + (spawn.speciesKey ?? spawn.arch)}
+      userData={{ speciesKey: spawn.speciesKey, archetype: spawn.arch, attached: !!spawn.attachment }}
       ref={group}
       scale={spawn.scale}
       rotation={[spawn.perchTilt ?? 0, 0, 0]}
       onClick={(e) => {
         e.stopPropagation();
-        onClick(spawn.arch);
+        onClick(spawn.speciesKey ? `${spawn.larva ? 'larva:' : ''}${spawn.speciesKey}` : spawn.arch);
       }}
     >
-      <primitive object={gltfScene} rotation={[Math.PI / 2, 0, 0]} />
+      <primitive object={gltfScene} />
       {spawn.glow && (
         <sprite ref={glowRef} position={[0, 0.02, 0]} scale={[0.09, 0.09, 1]}>
           <spriteMaterial map={glowTexture()} transparent blending={THREE.AdditiveBlending} depthWrite={false} />
@@ -213,7 +247,7 @@ const Insect: React.FC<{ spawn: Spawn; sourceScene: THREE.Group; onClick: (arch:
       )}
       {/* 放大隐形点击热区，方便点中小虫子 */}
       <mesh visible={false}>
-        <sphereGeometry args={[hitSize / spawn.scale + 0.012, 4, 4]} />
+        <sphereGeometry args={[spawn.attachment ? 0.6 : hitSize / spawn.scale + 0.012, 4, 4]} />
         <meshBasicMaterial />
       </mesh>
     </group>
@@ -222,7 +256,9 @@ const Insect: React.FC<{ spawn: Spawn; sourceScene: THREE.Group; onClick: (arch:
 
 // ── 物种信息弹出卡（文献溯源，自包含）──
 export function SpeciesCard({ arch, onClose }: { arch: string; onClose: () => void }) {
-  const sp = ALL_INSECTS.find(item => item.key === ARCH_SPECIES[arch]);
+  const isLarva = arch === 'caterpillar' || arch.startsWith('larva:');
+  const speciesKey = arch.startsWith('larva:') ? arch.slice(6) : ARCH_SPECIES[arch] ?? arch;
+  const sp = ALL_INSECTS.find(item => item.key === speciesKey);
   const [expanded, setExpanded] = useState(() => !window.matchMedia('(max-width: 767px), (max-height: 520px)').matches);
   const closeRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -237,14 +273,14 @@ export function SpeciesCard({ arch, onClose }: { arch: string; onClose: () => vo
     };
   }, []);
   if (!sp) return null;
-  const note = arch === 'caterpillar' ? '这是菜粉蝶的幼虫（菜青虫）。幼虫啃食十字花科叶片，受惊时可吐丝下垂。' : sp.detail;
+  const note = isLarva ? `当前观察为${sp.name}的幼虫。${sp.detail}` : sp.detail;
   return (
   <section aria-label="物种观察" className="species-observation" onKeyDown={e => {
     if (e.key === 'Escape') { e.stopPropagation(); onClose(); }
   }}>
     <header>
       <div className="min-w-0 flex-1">
-        <strong>{arch === 'caterpillar' ? '菜青虫（菜粉蝶幼虫）' : sp.name}</strong>
+        <strong>{isLarva ? `${sp.name}（幼虫）` : sp.name}</strong>
         <i className="block text-xs text-slate-300">{sp.latin}</i>
       </div>
       <button type="button" aria-controls="species-detail" aria-expanded={expanded} onClick={() => setExpanded(v => !v)}>{expanded ? '收起资料' : '展开资料'}</button>
@@ -276,49 +312,67 @@ interface Props {
   dayOfYear: number;
   weather: string;
   onInspect: (arch: string) => void;
-  plots?: { plotId: number; pestRisk: number; healthScore: number }[];
 }
 
-// 田块中心（与 ModularPlot.PLOT_CENTERS 一致）
-const PLOT_POS: Record<number, [number, number]> = { 0: [-5.2, -5.2], 1: [5.2, -5.2], 2: [-5.2, 5.2], 3: [5.2, 5.2] };
+function ProceduralInsect({ spawn, onInspect }: { spawn: Spawn; onInspect: (species: string) => void }) {
+  const scene = useMemo(() => createCropInsectModel(spawn.arch, spawn.color!), [spawn.arch, spawn.color]);
+  useEffect(() => () => {
+    const materials = new Set<THREE.Material>();
+    scene.traverse(object => {
+      if (!(object instanceof THREE.Mesh)) return;
+      object.geometry.dispose();
+      (Array.isArray(object.material) ? object.material : [object.material]).forEach(material => materials.add(material));
+    });
+    materials.forEach(material => material.dispose());
+  }, [scene]);
+  return <Insect spawn={spawn} sourceScene={scene} onClick={onInspect} night={false} />;
+}
 
-export const InsectWorld: React.FC<Props> = ({ timeOfDay, dayOfYear, weather, plots, onInspect }) => {
+export function CropInsects({ plot, parts, matrices, dayOfYear, weather, onInspect }: {
+  plot: PlotState;
+  parts: { geometry: THREE.BufferGeometry }[];
+  matrices: THREE.Matrix4[];
+  dayOfYear: number;
+  weather: string;
+  onInspect: (species: string) => void;
+}) {
+  const month = Math.min(12, Math.max(1, Math.ceil(dayOfYear / 30.4)));
+  const surfaceData = useMemo(() => cropSurfaces(parts.map(part => part.geometry)), [parts]);
+  const spawns = useMemo<Spawn[]>(() => {
+    if (!matrices.length || !surfaceData.surfaces.length || month < 3 || month > 11 || weather === 'rainy' || weather === 'snowy') return [];
+    const species = CROP_PESTS[plot.cropType];
+    const count = 2 + Math.round(Math.max(0, plot.pestRisk - 25) / 75 * 4);
+    const occupants = Array.from({ length: count }, (_, index) => species[index % species.length]);
+    if (plot.pestRisk > 45) occupants.push(LADYBUG);
+    const cropSeed = Array.from(plot.cropType).reduce((seed, character) => seed + character.charCodeAt(0), 0);
+    return occupants.map((occupant, index) => {
+      const seed = cropSeed + plot.plotId * 197 + index * 37;
+      const plantIndex = Math.floor((index + insectSeed(seed)) / occupants.length * matrices.length);
+      const matrix = matrices[plantIndex];
+      const plantScale = new THREE.Vector3().setFromMatrixScale(matrix);
+      return {
+        ...occupant,
+        pos: [0, 0, 0],
+        scale: Math.min(occupant.length, surfaceData.height * plantScale.y * 0.28),
+        flying: false, radius: 0, speed: 0, phase: insectSeed(seed) * Math.PI * 2,
+        attachment: attachToCrop(surfaceData.surfaces, matrix, seed),
+      };
+    });
+  }, [plot.cropType, plot.plotId, plot.pestRisk, matrices, surfaceData, month, weather]);
+  return <group name={`crop-insects-${plot.plotId}`} userData={{ crop: plot.cropType, stage: plot.growthStage }}>
+    {spawns.map((spawn, index) => <Suspense key={`${plot.cropType}-${spawn.speciesKey}-${index}`} fallback={null}>
+      {PROCEDURAL_INSECTS.has(spawn.arch)
+        ? <ProceduralInsect spawn={spawn} onInspect={onInspect} />
+        : <InsectGroup arch={spawn.arch} insects={[spawn]} night={false} onInspect={onInspect} />}
+    </Suspense>)}
+  </group>;
+}
+
+export const InsectWorld: React.FC<Props> = ({ timeOfDay, dayOfYear, weather, onInspect }) => {
   const month = Math.min(12, Math.max(1, Math.ceil(dayOfYear / 30.4)));
   const night = timeOfDay >= 19 || timeOfDay <= 5;
 
-  const spawns = useMemo(() => {
-    const base = planInsects(month, timeOfDay, weather);
-    // ── 虫口密度联动：招虫率高的田块害虫肉眼可见增多，天敌尾随而至（IPM 教学点）──
-    if (plots && month >= 5 && month <= 10 && weather !== 'rainy' && weather !== 'snowy') {
-      let extra = 100;
-      for (const plot of plots) {
-        const [cx, cz] = PLOT_POS[plot.plotId] || [0, 0];
-        const pressure = Math.max(0, plot.pestRisk - 25) / 75; // 25% 以下无明显虫口
-        if (pressure <= 0) continue;
-        const nPest = Math.round(pressure * 4);
-        for (let i = 0; i < nPest; i++) {
-          const r = Math.abs(Math.sin(extra * 37.7)) % 1;
-          const arch = i % 3 === 2 ? 'locust' : i % 3 === 1 ? 'caterpillar' : 'aphid';
-          const y = arch === 'aphid' ? 0.82 : 0.9;
-          extra++;
-          base.push({
-            arch, pos: [cx + (r - 0.5) * 6, y, cz + (((r * 7) % 1) - 0.5) * 6],
-            scale: arch === 'aphid' ? 5.5 : arch === 'caterpillar' ? 4 : 3.4,
-            flying: false, radius: 0, speed: 0, phase: r * 6.28, perchTilt: arch === 'caterpillar' ? 0.4 : 0,
-          });
-        }
-        // 天敌跟随：每块高虫口田来 1-2 只瓢虫（生物防治的直观演示）
-        if (pressure > 0.25) {
-          extra++;
-          base.push({
-            arch: 'ladybug', pos: [cx + 1.5, 0.88, cz - 1.5], scale: 5,
-            flying: false, radius: 0, speed: 0, phase: 1,
-          });
-        }
-      }
-    }
-    return base;
-  }, [month, timeOfDay, weather, plots]);
+  const spawns = useMemo(() => planInsects(month, timeOfDay, weather), [month, timeOfDay, weather]);
 
   const groups = useMemo(() => {
     const byModel = new Map<string, Spawn[]>();
