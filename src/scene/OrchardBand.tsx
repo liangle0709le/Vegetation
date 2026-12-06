@@ -36,7 +36,7 @@ function OrchardPart({ source, placements, onInspect }: { source: THREE.Mesh; pl
   }, [source, placements]);
   const texturedMat = useMemo(() => {
     const m = (source.material as THREE.MeshLambertMaterial).clone();
-    if (m.map === null) { m.map = detailTexture('stemFiber'); }
+    if (m.map === null) { m.map = detailTexture('canopy'); }
     return m;
   }, [source.material]);
   return <instancedMesh name={source.name} ref={ref} args={[source.geometry, texturedMat, placements.length]}

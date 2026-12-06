@@ -188,6 +188,47 @@ function drawBark(): THREE.CanvasTexture {
   return finalize(c, true);
 }
 
+// 簇叶冠层质感（灰度乘法）：模拟叶簇团块的明暗聚散——打破塑料球感
+function drawCanopy(): THREE.CanvasTexture {
+  const S = 256;
+  const [c, g] = makeCanvas(S, S);
+  g.fillStyle = '#e2e2e2';
+  g.fillRect(0, 0, S, S);
+  // 大叶簇团：多层叠压的亮斑/暗隙
+  for (let i = 0; i < 210; i++) {
+    const x = rand(i * 3.3) * S, y = rand(i * 7.9) * S;
+    const r = 7 + rand(i * 11.1) * 16;
+    const bright = rand(i * 13.7) > 0.42;
+    const gr = g.createRadialGradient(x, y, 0, x, y, r);
+    if (bright) {
+      gr.addColorStop(0, `rgba(255,255,252,${0.32 + rand(i) * 0.3})`);
+      gr.addColorStop(0.7, 'rgba(240,240,235,0.12)');
+    } else {
+      gr.addColorStop(0, `rgba(88,96,84,${0.3 + rand(i) * 0.32})`);
+      gr.addColorStop(0.7, 'rgba(120,126,114,0.1)');
+    }
+    gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gr;
+    g.beginPath();
+    g.arc(x, y, r, 0, Math.PI * 2);
+    g.fill();
+  }
+  // 细叶碎片笔触
+  for (let i = 0; i < 480; i++) {
+    const x = rand(i * 17.3) * S, y = rand(i * 19.7) * S;
+    const ang = rand(i * 23.9) * Math.PI;
+    const len = 2.5 + rand(i * 29.1) * 5;
+    const bright = rand(i * 31.7) > 0.5;
+    g.strokeStyle = bright ? 'rgba(245,248,240,0.35)' : 'rgba(100,108,96,0.32)';
+    g.lineWidth = 1 + rand(i * 5.1) * 1.2;
+    g.beginPath();
+    g.moveTo(x, y);
+    g.lineTo(x + Math.cos(ang) * len, y + Math.sin(ang) * len);
+    g.stroke();
+  }
+  return finalize(c, true);
+}
+
 // 耕土质感（全彩）：颗粒 + 土块 + 干湿深浅变化
 function drawSoil(): THREE.CanvasTexture {
   const S = 256;
@@ -263,7 +304,7 @@ function drawWaterRipple(): THREE.CanvasTexture {
 // ── 缓存与导出 ────────────────────────────────────────────────
 const cache = new Map<string, THREE.CanvasTexture>();
 
-export function detailTexture(kind: 'leafVein' | 'broadLeaf' | 'stemFiber' | 'bark' | 'soil' | 'waterRipple'): THREE.CanvasTexture {
+export function detailTexture(kind: 'leafVein' | 'broadLeaf' | 'stemFiber' | 'bark' | 'soil' | 'waterRipple' | 'canopy'): THREE.CanvasTexture {
   let tex = cache.get(kind);
   if (!tex) {
     switch (kind) {
@@ -273,6 +314,7 @@ export function detailTexture(kind: 'leafVein' | 'broadLeaf' | 'stemFiber' | 'ba
       case 'bark': tex = drawBark(); break;
       case 'soil': tex = drawSoil(); break;
       case 'waterRipple': tex = drawWaterRipple(); break;
+      case 'canopy': tex = drawCanopy(); break;
     }
     cache.set(kind, tex!);
   }
