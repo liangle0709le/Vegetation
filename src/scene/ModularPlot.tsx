@@ -131,6 +131,10 @@ export const ModularPlot: React.FC<PlotProps> = ({ plot, cameraPreset, onSelectP
         const isFilmOrWater = m.name.includes('Film') || m.name.includes('Water');
         m.castShadow = !isFilmOrWater;
         m.receiveShadow = !m.name.includes('Film');
+        // 薄膜/水面射线穿透：让点击到达棚内/水下作物、昆虫与病斑（田块选择由地面/作物承接）
+        if (isFilmOrWater) {
+          m.raycast = () => { /* pass-through */ };
+        }
         if (isFilmOrWater && m.material) {
           m.material = m.name.includes('Water')
             ? createWaterMaterial(m.material as THREE.Material, '#3e5d52', 0.78)
