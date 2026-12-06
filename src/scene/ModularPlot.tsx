@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
+import { useFrame } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import { assetUrl } from './dracoConfig';
 import { createWindSwayMaterial } from './windShader';
@@ -132,8 +133,14 @@ export const ModularPlot: React.FC<PlotProps> = ({ plot, cameraPreset, onSelectP
     return clone;
   }, [tileGltf.scene]);
 
+  const fanRefs = useRef<THREE.Object3D[]>([]);
+
   useEffect(() => {
+    const fans: THREE.Object3D[] = [];
     tileClone.traverse((obj) => {
+      if (obj.name.includes('GlassGH_Fan_')) {
+        fans.push(obj);
+      }
       if ((obj as THREE.Mesh).isMesh) {
         const m = obj as THREE.Mesh;
         if (m.name.includes('Paddy_Water')) {
@@ -149,7 +156,17 @@ export const ModularPlot: React.FC<PlotProps> = ({ plot, cameraPreset, onSelectP
         }
       }
     });
+    fanRefs.current = fans;
   }, [tileClone, plot.soilMoisture, isCloseUp]);
+
+  // 玻璃连栋温室负压风机实时转动动画
+  useFrame((_, delta) => {
+    if (fanRefs.current.length === 0) return;
+    const spin = delta * 8.5;
+    for (const fan of fanRefs.current) {
+      fan.rotation.z += spin;
+    }
+  });
 
   const healthyParts = useMemo(() => extractWindMeshParts(healthyGltf.scene), [healthyGltf.scene]);
   const witheredParts = useMemo(() => extractWindMeshParts(witheredGltf.scene), [witheredGltf.scene]);
@@ -243,6 +260,11 @@ export const ModularPlot: React.FC<PlotProps> = ({ plot, cameraPreset, onSelectP
 
         const lx = -4.0 + (ix + 0.5) * step + jx;
         const lz = -4.0 + (iz + 0.5) * step + jz;
+
+        // 日光温室避让东侧缓冲耳房操作间 (lx > 2.65 && lz < -1.75) 与北侧厚蓄热墙 (lz < -3.55)，彻底杜绝作物穿模
+        if (plot.terrainType === 'solar_greenhouse' && ((lx > 2.65 && lz < -1.75) || lz < -3.55)) {
+          continue;
+        }
 
         // 倒伏倾斜计算（部分植株呈 16°~52° 不规则倾倒）
         let tiltX = 0;

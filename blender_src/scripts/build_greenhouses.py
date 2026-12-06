@@ -26,11 +26,10 @@ COL = L.collection("greenhouses_build")
 COL_COLS = np.linspace(-3.6667, 3.6667, 6)
 
 
-def add_soil_and_ridges(mb, mat_soil=0, mat_ridge=1):
+def add_soil_and_ridges(mb, mat_soil=0, mat_ridge=1, skip_ne_workroom=False):
     """Standard 8.8m x 8.8m humus soil tile + 6 raised planting ridges."""
     humus = hexc("#4a3d2d")
     loam_top = hexc("#8a704c")
-    loam_side = hexc("#6a5539")
     # Subsoil block
     mb.box((0, 0, -0.115), (8.8, 8.8, 0.21), hexc("#3f3427"), mat=mat_soil)
     # Top soil grid
@@ -49,10 +48,19 @@ def add_soil_and_ridges(mb, mat_soil=0, mat_ridge=1):
             a = j * n + i
             f.append([a, a + 1, a + n + 1, a + n])
     mb.add(v, f, c, mat=mat_soil, smooth=True)
-    # 6 raised ridges
+    # 6 raised ridges (shorten rightmost ridge & north ends for solar greenhouse workroom & north wall)
     for xc in COL_COLS:
-        mb.box((xc, 0.0, 0.015), (0.46, 7.6, 0.045), loam_top, mat=mat_ridge)
-        mb.box((xc, 0.0, 0.039), (0.025, 7.55, 0.008), hexc("#1d1f20"), mat=mat_soil)  # drip tape
+        if skip_ne_workroom and xc > 2.5:
+            # Stop cleanly south of east buffer workroom (y in [-3.8, +1.7])
+            mb.box((xc, -1.05, 0.015), (0.46, 5.5, 0.045), loam_top, mat=mat_ridge)
+            mb.box((xc, -1.05, 0.039), (0.025, 5.45, 0.008), hexc("#1d1f20"), mat=mat_soil)
+        elif skip_ne_workroom:
+            # Keep clear of thick north thermal wall (y in [-3.8, +3.6])
+            mb.box((xc, -0.10, 0.015), (0.46, 7.4, 0.045), loam_top, mat=mat_ridge)
+            mb.box((xc, -0.10, 0.039), (0.025, 7.35, 0.008), hexc("#1d1f20"), mat=mat_soil)
+        else:
+            mb.box((xc, 0.0, 0.015), (0.46, 7.6, 0.045), loam_top, mat=mat_ridge)
+            mb.box((xc, 0.0, 0.039), (0.025, 7.55, 0.008), hexc("#1d1f20"), mat=mat_soil)
 
 
 def rod(mb, p0, p1, r, col, mat, seg=5):
@@ -69,7 +77,7 @@ def rod(mb, p0, p1, r, col, mat, seg=5):
 def build_solar_greenhouse():
     mb = MeshBuilder()
     M_SOIL, M_RIDGE, M_WALL, M_STEEL, M_QUILT = 0, 1, 2, 3, 4
-    add_soil_and_ridges(mb, M_SOIL, M_RIDGE)
+    add_soil_and_ridges(mb, M_SOIL, M_RIDGE, skip_ne_workroom=True)
 
     # Colors
     wall_c = hexc("#8b8378")      # 砖混/蓄热北墙
@@ -264,31 +272,24 @@ def build_glass_greenhouse():
     rod(mb, (-4.10, 4.32, 2.06), (4.10, 4.32, 2.06), 0.028, pipe_blue, M_STEEL, seg=6)
     mb.box((-4.05, 4.35, 0.30), (0.36, 0.32, 0.42), pipe_blue, mat=M_STEEL)
 
-    # 5) 3 Negative-Pressure Exhaust Fans on South Wall (南侧端墙 3 台大型负压轴流风机，每跨 1 台)
-    fan_housing = hexc("#b6c0ca")
-    fan_dark = hexc("#263038")
-    blade_c = hexc("#d8e0e8")
+    # 5) 3 Negative-Pressure Exhaust Fans on South Wall (南侧端墙 3 台大型负压轴流风机，外凸不穿膜 + 独立可旋转叶轮!)
+    fan_housing = hexc("#c4ced8")
+    fan_dark = hexc("#1c242b")
+    blade_c = hexc("#f1f5f9")
+    blade_tip = hexc("#38bdf8")
     for pk in span_peaks:
-        # Square galvanized fan box mounted on south wall (y = -4.24, z = 1.22)
-        mb.box((pk, -4.26, 1.22), (1.12, 0.24, 1.12), fan_housing, mat=M_STEEL)
-        # Dark interior air tunnel recess
-        mb.box((pk, -4.27, 1.22), (0.94, 0.26, 0.94), fan_dark, mat=M_STEEL)
-        # Circular fan shroud ring + central hub
-        mb.cyl((0, 0, 0), 0.14, 0.14, 0.18, blade_c, seg=10, caps=True, top_color=blade_c,
-               mat=M_STEEL, mtx=Matrix.Translation((pk, -4.22, 1.22)) @ Matrix.Rotation(math.pi / 2, 4, "X"))
-        # 6 axial fan blades radiating from hub
-        for b in range(6):
-            ang = b * math.pi / 3 + 0.2
-            m_blade = (
-                Matrix.Translation((pk, -4.30, 1.22))
-                @ Matrix.Rotation(ang, 4, "Y")
-                @ Matrix.Translation((0.26, 0.0, 0.0))
-                @ Matrix.Rotation(0.35, 4, "X")
-            )
-            mb.box((0, 0, 0), (0.38, 0.02, 0.14), blade_c, mat=M_STEEL, mtx=m_blade)
-        # Protective shutter louver bars across outside face
-        for lz in np.linspace(0.80, 1.64, 6):
-            mb.box((pk, -4.40, lz), (0.98, 0.02, 0.03), fan_housing, mat=M_STEEL)
+        # Clean exterior galvanized square housing protruding cleanly outside south glass wall (y: -4.22..-4.48)
+        mb.box((pk, -4.35, 1.22), (1.16, 0.24, 1.16), fan_housing, mat=M_STEEL)
+        # Recessed dark circular/square intake cavity behind blades (y: -4.23..-4.34, never overlaps blades!)
+        mb.box((pk, -4.28, 1.22), (0.98, 0.12, 0.98), fan_dark, mat=M_STEEL)
+        # Thin outer circular protective frame ring (4 crisp corner brackets + open view of spinning blades!)
+        for sx in (-0.49, 0.49):
+            mb.box((pk + sx, -4.48, 1.22), (0.04, 0.03, 1.02), fan_housing, mat=M_STEEL)
+        for sz in (-0.49, 0.49):
+            mb.box((pk, -4.48, 1.22 + sz), (1.02, 0.03, 0.04), fan_housing, mat=M_STEEL)
+        # Light cross-wire safety guard in front of rotor (very thin so spinning blades are crystal clear!)
+        rod(mb, (pk - 0.48, -4.50, 1.22), (pk + 0.48, -4.50, 1.22), 0.010, fan_housing, M_STEEL, seg=4)
+        rod(mb, (pk, -4.50, 0.74), (pk, -4.50, 1.70), 0.010, fan_housing, M_STEEL, seg=4)
 
     mats_base = [
         L.material("GG_Soil", rough=0.96),
@@ -297,6 +298,27 @@ def build_glass_greenhouse():
         L.material("GG_Steel", rough=0.32, metal=0.72),
     ]
     base_obj = mb.build("GlassGH_Base", mats_base, COL)
+
+    # 5b) Build 3 independent spinning fan rotor objects (origin at each hub so Three.js spins them smoothly!)
+    fan_mat = L.material("GG_FanRotor", rough=0.28, metal=0.65)
+    fan_objs = []
+    for fi, pk in enumerate(span_peaks):
+        rb = MeshBuilder()
+        # Central hub at local (0, 0, 0)
+        rb.cyl((0, 0, 0), 0.13, 0.13, 0.10, blade_tip, seg=12, caps=True, top_color=blade_tip,
+               mat=0, mtx=Matrix.Translation((0, 0.05, 0)) @ Matrix.Rotation(math.pi / 2, 4, "X"))
+        # 6 bright high-contrast axial blades radiating in X-Z plane (spinning around Blender Y / Three.js Z)
+        for b in range(6):
+            ang = b * math.pi / 3
+            m_b = (
+                Matrix.Rotation(ang, 4, "Y")
+                @ Matrix.Translation((0.28, 0.0, 0.0))
+                @ Matrix.Rotation(0.32, 4, "X")
+            )
+            rb.box((0, 0, 0), (0.38, 0.022, 0.16), blade_c if b % 2 == 0 else hexc("#bae6fd"), mat=0, mtx=m_b)
+        fobj = rb.build(f"GlassGH_Fan_{fi}", [fan_mat], COL)
+        fobj.location = (pk, -4.41, 1.22)
+        fan_objs.append(fobj)
 
     # Clear Glass Roof & Curtain Walls (named Greenhouse_Film so ModularPlot handles transparency!)
     fb = MeshBuilder()
@@ -323,7 +345,7 @@ def build_glass_greenhouse():
 
     root = bpy.data.objects.new("plot_glass_greenhouse", None)
     COL.objects.link(root)
-    for ch in (base_obj, film_obj):
+    for ch in (base_obj, film_obj, *fan_objs):
         ch.parent = root
     out_path = os.path.join(L.MODELS, "terrain", "plots", "plot_glass_greenhouse.glb")
     L.export_glb(root, out_path)
