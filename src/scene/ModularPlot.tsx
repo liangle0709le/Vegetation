@@ -8,6 +8,7 @@ import { createWaterMaterial } from './waterMaterial';
 import { detailedSurface } from './surfaceDetail';
 import { CameraPreset, PlotId, PlotState } from '../types/simulation';
 import { CropInsects } from './InsectWorld';
+import { LesionLayer } from './LesionLayer';
 
 // SPEC.md Section 2.1 Socket Center Coordinates (X, Y, Z in Three.js)
 export const PLOT_CENTERS: Record<PlotId, [number, number, number]> = {
@@ -340,6 +341,7 @@ export const ModularPlot: React.FC<PlotProps> = ({ plot, cameraPreset, onSelectP
       <primitive object={tileClone} />
       <InstancedCropLayer parts={healthyParts} matrices={healthyMatrices} colors={healthyColors} />
       <InstancedCropLayer parts={witheredParts} matrices={witheredMatrices} colors={witheredColors} />
+      <LesionLayer cropType={plot.cropType} matrices={healthyMatrices} pestRisk={plot.pestRisk} growthStage={plot.growthStage} plotId={plot.plotId} />
       <CropInsects plot={plot} parts={healthyParts} matrices={healthyMatrices} dayOfYear={dayOfYear} weather={weather} onInspect={onInspectInsect} />
     </group>
   );
