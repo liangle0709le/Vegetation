@@ -266,11 +266,12 @@ export function simulateTrial(
   let permanentDamage = 0;      // 灾害事件造成的不可逆损伤累积
   // 分类损伤计数：健康植株对病虫热害有基础抗性，同类损伤有累积上限，
   // 避免"压力→损伤→更弱→更多损伤"的非真实死亡螺旋
+  const isEnclosedGH = config.terrain === 'greenhouse' || config.terrain === 'solar_greenhouse';
   const isWellManaged =
     (agro.preferPaddy ? config.terrain === 'paddy' : config.terrain !== 'paddy') &&
     config.fertilizer >= 45 &&
     config.fertilizer <= 82 &&
-    config.terrain !== 'greenhouse';
+    (!isEnclosedGH || Boolean(config.ventilation));
   const dmgCap = {
     disease: isWellManaged ? 5 : 24,
     heat: config.irrigated ? 5 : 18,
@@ -314,12 +315,10 @@ export function simulateTrial(
     const w = weather[day];
     const doy = w.doy;
     // ---- 1. 热时间与 CropGrow 生理发育时间 PVT（RTE × RPE × RVE）[1][9][35][36] ----
-    // 设施拱棚春季放风降湿：外界气温升高(>18℃)且开启放风时，自动揭膜降温防闷棚
-    const activeTempBonus =
-      config.terrain === 'greenhouse' && config.ventilation && w.tMean > 18
-        ? 1.5
-        : terrain.tempBonus;
-    if (config.terrain === 'greenhouse' && config.ventilation && w.tMean > 18 && !ventNotified) {
+    // 设施温室春季放风降湿：小拱棚/日光温室开启放风，或玻璃连栋温室自带智能顶开窗通风
+    const autoVent = config.terrain === 'glass_greenhouse' || (isEnclosedGH && Boolean(config.ventilation));
+    const activeTempBonus = autoVent && w.tMean > 18 ? 1.5 : terrain.tempBonus;
+    if (isEnclosedGH && config.ventilation && w.tMean > 18 && !ventNotified) {
       ventNotified = true;
       events.push({ day, doy, type: 'info', message: `开启春季放风降湿：揭膜通风降低棚内高温高湿，有效阻断棚内病害蔓延 [13]`, refIds: [13] });
     }
@@ -494,10 +493,12 @@ export function simulateTrial(
     const fertLush = config.fertilizer > 80 ? 1.35 : config.fertilizer > 55 ? 1.0 : 0.8;
     const sunDryDiseaseBonus = config.crop === 'rice' && sunDried ? -10 : 0;
     const greenhouseHumidityPenalty =
-      config.terrain === 'greenhouse' && effTmean > 22
+      isEnclosedGH && effTmean > 22
         ? config.ventilation
           ? 2
           : 22
+        : config.terrain === 'glass_greenhouse' && effTmean > 26
+        ? 4
         : 0;
     let targetRisk = Math.max(5, 8 + humidMemory * 15 * fertLush + (sensitiveStage ? 12 : 0) + greenhouseHumidityPenalty + sunDryDiseaseBonus);
     if (config.crop === 'wheat' && stage === 3 && humidMemory >= 1.5) {

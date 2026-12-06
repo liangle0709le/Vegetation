@@ -426,8 +426,10 @@ export const AGRO_PROFILES: Record<string, CropAgroProfile> = {
 
 // 地形/设施改良参数（标注依据）
 export const TERRAIN_AGRO: Record<string, { tempBonus: number; moistureBonus: number; retention: number; citeKeys: string[]; note: string }> = {
-  paddy:      { tempBonus: 0,   moistureBonus: 35, retention: 0.9,  citeKeys: ['crop-cultivation'], note: '水层热容量大、缓冲温度；专为喜湿作物' },
-  dryland:    { tempBonus: 0,   moistureBonus: 0,  retention: 0.55, citeKeys: ['crop-cultivation'], note: '高畦排水畅通，防渍害' },
-  mulch:      { tempBonus: 2.2, moistureBonus: 18, retention: 0.75, citeKeys: ['cardinal-temps'],   note: '地膜覆盖提高地温约 2℃、减少蒸发' },
-  greenhouse: { tempBonus: 6.5, moistureBonus: 12, retention: 0.7,  citeKeys: ['cardinal-temps'],   note: '拱棚增温显著但高湿易诱发病害' },
+  paddy:            { tempBonus: 0,    moistureBonus: 35, retention: 0.9,  citeKeys: ['crop-cultivation'], note: '水层热容量大、缓冲温度；专为喜湿作物' },
+  dryland:          { tempBonus: 0,    moistureBonus: 0,  retention: 0.55, citeKeys: ['crop-cultivation'], note: '高畦排水畅通，防渍害' },
+  mulch:            { tempBonus: 2.2,  moistureBonus: 18, retention: 0.75, citeKeys: ['cardinal-temps'],   note: '地膜覆盖提高地温约 2℃、减少蒸发' },
+  greenhouse:       { tempBonus: 6.5,  moistureBonus: 12, retention: 0.7,  citeKeys: ['cardinal-temps'],   note: '小拱棚增温显著但高湿易诱发病害' },
+  solar_greenhouse: { tempBonus: 10.5, moistureBonus: 14, retention: 0.74, citeKeys: ['cardinal-temps', 'njau-cropgrow-book'], note: '中国特色日光温室：厚蓄热北墙+保温被，冬季不加温越冬，春季需及时放风排湿' },
+  glass_greenhouse: { tempBonus: 9.0,  moistureBonus: 12, retention: 0.76, citeKeys: ['cardinal-temps', 'njau-cropgrow-book'], note: 'Venlo 玻璃连栋温室：高透光率+顶开窗智能通风降湿，周年高产稳产' },
 };

@@ -12,7 +12,13 @@ export type CropType =
   | 'strawberry'
   | 'cucumber';
 
-export type PlotTerrainType = 'paddy' | 'dryland' | 'mulch' | 'greenhouse';
+export type PlotTerrainType =
+  | 'paddy'
+  | 'dryland'
+  | 'mulch'
+  | 'greenhouse'
+  | 'solar_greenhouse'
+  | 'glass_greenhouse';
 
 export type WeatherType = 'sunny' | 'cloudy' | 'rainy' | 'snowy' | 'drought';
 

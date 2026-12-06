@@ -33,6 +33,7 @@ interface CourseDemoCenterProps {
   onSyncPlots: (plots: PlotSync[] | null, env?: TeachingEnvSync) => void;
   onOpenAcademicModal: () => void;
   onOpenBioModal: () => void;
+  onOpenTeardownModal?: (type: 'solar' | 'glass') => void;
 }
 
 const SPEEDS = [0.5, 1, 2, 4] as const;
@@ -45,6 +46,7 @@ export const CourseDemoCenter: React.FC<CourseDemoCenterProps> = ({
   onSyncPlots,
   onOpenAcademicModal,
   onOpenBioModal,
+  onOpenTeardownModal,
 }) => {
   const [collegeId, setCollegeId] = useState<CollegeId>('agronomy');
   const [lessonId, setLessonId] = useState<string>('agronomy-wheat');
@@ -632,6 +634,22 @@ export const CourseDemoCenter: React.FC<CourseDemoCenterProps> = ({
                         📖 调出病虫害图鉴
                       </button>
                     )}
+                    {collegeId === 'horticulture' && onOpenTeardownModal && (
+                      <>
+                        <button
+                          onClick={() => onOpenTeardownModal('solar')}
+                          className="rounded-md border border-amber-400/50 bg-amber-500/15 px-2 py-1 text-[10px] font-semibold text-amber-200 hover:bg-amber-500/30"
+                        >
+                          🌞 日光温室拆解
+                        </button>
+                        <button
+                          onClick={() => onOpenTeardownModal('glass')}
+                          className="rounded-md border border-sky-400/50 bg-sky-500/15 px-2 py-1 text-[10px] font-semibold text-sky-200 hover:bg-sky-500/30"
+                        >
+                          🏛️ 玻璃连栋拆解
+                        </button>
+                      </>
+                    )}
                     <button
                       onClick={onOpenAcademicModal}
                       className="rounded-md border border-violet-400/40 bg-violet-500/15 px-2 py-1 text-[10px] text-violet-200 hover:bg-violet-500/25"
@@ -742,13 +760,15 @@ export const CourseDemoCenter: React.FC<CourseDemoCenterProps> = ({
                     <div className="space-y-2 rounded-xl border border-slate-800 bg-slate-950/70 p-2.5 text-[11px]">
                       <div>
                         <div className="mb-1 text-slate-300 font-medium">农田板块样式</div>
-                        <div className="grid grid-cols-4 gap-1">
+                        <div className="grid grid-cols-3 gap-1">
                           {(
                             [
                               { id: 'dryland', label: '旱地高畦' },
                               { id: 'paddy', label: '水田' },
                               { id: 'mulch', label: '地膜滴灌' },
                               { id: 'greenhouse', label: '小拱棚' },
+                              { id: 'solar_greenhouse', label: '日光温室' },
+                              { id: 'glass_greenhouse', label: '玻璃连栋' },
                             ] as Array<{ id: TrialTerrain; label: string }>
                           ).map((t) => (
                             <button

@@ -519,10 +519,10 @@ export const TEACHING_CROP_PRESETS: Record<CropType, TeachingCropPreset> = {
     panicleUnit: '万株/亩',
     grainUnit: '果/株',
     conditions: [
-      { plotIndex: 0, name: '1号田 · 小拱棚通风示范田', shortName: '拱棚通风', color: '#34d399', badge: '设施最优', description: '小拱棚早春增温防倒春寒，升温后开启放风降湿，坐果密、红果饱满、病险低。', config: { crop: 'tomato', terrain: 'greenhouse', fertilizer: 72, irrigated: true, ventilation: true, sowDoy: SOLAR_TERMS[1].dayOfYear, label: '拱棚通风示范' } },
-      { plotIndex: 1, name: '2号田 · 密闭闷棚高湿田', shortName: '闷棚高湿', color: '#f87171', badge: '未放风感病', description: '早春虽增温促早，但谷雨升温后未及时放风排湿，棚内高湿诱发灰霉与晚疫病。', config: { crop: 'tomato', terrain: 'greenhouse', fertilizer: 88, irrigated: true, ventilation: false, sowDoy: SOLAR_TERMS[1].dayOfYear, label: '密闭闷棚高湿' } },
-      { plotIndex: 2, name: '3号田 · 地膜滴灌高畦田', shortName: '地膜滴灌', color: '#38bdf8', badge: '露地保墒', description: '银黑地膜增温保墒、滴灌节水，露地通风病害低，但早春上市期晚于拱棚。', config: { crop: 'tomato', terrain: 'mulch', fertilizer: 72, irrigated: true, sowDoy: SOLAR_TERMS[1].dayOfYear, label: '地膜滴灌田' } },
-      { plotIndex: 3, name: '4号田 · 露地未覆膜对照田', shortName: '露地对照', color: '#fbbf24', badge: '倒春寒慢发', description: '早春雨水—惊蛰露地气温偏低，番茄低于 10℃ 生长停滞，成熟显著落后。', config: { crop: 'tomato', terrain: 'dryland', fertilizer: 68, irrigated: true, sowDoy: SOLAR_TERMS[1].dayOfYear, label: '露地未覆膜田' } },
+      { plotIndex: 0, name: '1号田 · 玻璃连栋智能温室', shortName: '玻璃连栋', color: '#34d399', badge: 'Venlo 智能', description: 'Venlo 三连跨玻璃幕墙 + 自动顶开窗通风排湿，透光均匀、坐果密、红果饱满、病险极低。', config: { crop: 'tomato', terrain: 'glass_greenhouse', fertilizer: 74, irrigated: true, ventilation: true, sowDoy: SOLAR_TERMS[1].dayOfYear, label: '玻璃连栋智能温室' } },
+      { plotIndex: 1, name: '2号田 · 日光温室（未放风对照）', shortName: '日光温室', color: '#f87171', badge: '蓄热保温', description: '中国特色蓄热北墙 + 保温被冬季增温 +10.5℃；但升温后未及时放风排湿易闷棚诱发灰霉病。', config: { crop: 'tomato', terrain: 'solar_greenhouse', fertilizer: 86, irrigated: true, ventilation: false, sowDoy: SOLAR_TERMS[1].dayOfYear, label: '日光温室(未放风)' } },
+      { plotIndex: 2, name: '3号田 · 小拱棚设施栽培', shortName: '小拱棚', color: '#38bdf8', badge: '简易设施', description: '简易镀锌拱架 + PO 膜，成本低且能防倒春寒，但保温与环境可控度弱于日光/连栋温室。', config: { crop: 'tomato', terrain: 'greenhouse', fertilizer: 72, irrigated: true, ventilation: true, sowDoy: SOLAR_TERMS[1].dayOfYear, label: '小拱棚设施田' } },
+      { plotIndex: 3, name: '4号田 · 露地未覆膜对照田', shortName: '露地对照', color: '#fbbf24', badge: '倒春寒慢发', description: '早春雨水—惊蛰露地气温偏低，番茄低于 10℃ 生长停滞，成熟显著落后于三大设施。', config: { crop: 'tomato', terrain: 'dryland', fertilizer: 68, irrigated: true, sowDoy: SOLAR_TERMS[1].dayOfYear, label: '露地未覆膜田' } },
     ],
     keyTerms: [
       { termIndex: 1, title: '雨水 · 早春定植与 10℃ 温度门槛', proverb: '早春番茄抢早市，设施增温是关键', mechanism: '番茄生物学下限 Tb=10℃，雨水露地日均温仅 9℃；小拱棚 +6.5℃ 增温让棚内率先突破 15℃ 壮苗缓苗。', compareTip: '对比 1/2 号拱棚快速拔高搭架，4 号露地仍停留在矮小幼苗期。' },
@@ -543,10 +543,10 @@ export const TEACHING_CROP_PRESETS: Record<CropType, TeachingCropPreset> = {
     panicleUnit: '万株/亩',
     grainUnit: '果/株',
     conditions: [
-      { plotIndex: 0, name: '1号田 · 小拱棚高垄促早田', shortName: '拱棚促早', color: '#34d399', badge: '冬季红果', description: '小拱棚 +6.5℃ 抵御严寒不休眠，配合春季放风控湿，白花早开、红果提前上市。', config: { crop: 'strawberry', terrain: 'greenhouse', fertilizer: 70, irrigated: true, ventilation: true, sowDoy: SOLAR_TERMS[16].dayOfYear, label: '拱棚促早田' } },
-      { plotIndex: 1, name: '2号田 · 地膜覆盖保墒田', shortName: '地膜保墒', color: '#38bdf8', badge: '护果洁净', description: '银黑地膜提地温 +2.2℃ 并阻隔果实贴泥腐烂，但严冬深寒期生长慢于拱棚。', config: { crop: 'strawberry', terrain: 'mulch', fertilizer: 70, irrigated: true, sowDoy: SOLAR_TERMS[16].dayOfYear, label: '地膜保墒田' } },
-      { plotIndex: 2, name: '3号田 · 露地越冬冻害田', shortName: '露地受冻', color: '#fbbf24', badge: '寒潮休眠', description: '无设施覆盖，小寒大寒低温触及草莓冻花阈值（-2℃），花芽受损、上市大幅推迟。', config: { crop: 'strawberry', terrain: 'dryland', fertilizer: 68, irrigated: true, sowDoy: SOLAR_TERMS[16].dayOfYear, label: '露地越冬田' } },
-      { plotIndex: 3, name: '4号田 · 积水高湿灰霉田', shortName: '积水灰霉', color: '#f87171', badge: '烂根烂果', description: '草莓浅根极怕积水，水田板块高湿烂根并诱发灰霉病/白粉病，红果寥寥。', config: { crop: 'strawberry', terrain: 'paddy', fertilizer: 86, irrigated: true, sowDoy: SOLAR_TERMS[16].dayOfYear, label: '积水灰霉田' } },
+      { plotIndex: 0, name: '1号田 · 日光温室严冬促早田', shortName: '日光温室', color: '#34d399', badge: '蓄热促早', description: '蓄热北墙 + 保温被增温 +10.5℃ 抵御严寒不休眠，配合春季放风控湿，冬季红果最早上市。', config: { crop: 'strawberry', terrain: 'solar_greenhouse', fertilizer: 72, irrigated: true, ventilation: true, sowDoy: SOLAR_TERMS[16].dayOfYear, label: '日光温室促早' } },
+      { plotIndex: 1, name: '2号田 · 玻璃连栋智能温室', shortName: '玻璃连栋', color: '#38bdf8', badge: 'Venlo 高产', description: '玻璃连栋温室采光均匀、顶开窗自动除湿，灰霉病极低，红果商品率最高。', config: { crop: 'strawberry', terrain: 'glass_greenhouse', fertilizer: 72, irrigated: true, ventilation: true, sowDoy: SOLAR_TERMS[16].dayOfYear, label: '玻璃连栋温室' } },
+      { plotIndex: 2, name: '3号田 · 地膜覆盖高垄田', shortName: '地膜高垄', color: '#fbbf24', badge: '护果保墒', description: '银黑地膜提地温 +2.2℃ 并防果贴泥，但严冬深寒期仍落后于日光/连栋温室。', config: { crop: 'strawberry', terrain: 'mulch', fertilizer: 70, irrigated: true, sowDoy: SOLAR_TERMS[16].dayOfYear, label: '地膜高垄田' } },
+      { plotIndex: 3, name: '4号田 · 露地积水受冻灰霉田', shortName: '露地渍冻', color: '#f87171', badge: '烂根冻花', description: '无设施覆盖叠加低洼积水，严冬冻花烂根并诱发灰霉病，红果寥寥。', config: { crop: 'strawberry', terrain: 'paddy', fertilizer: 84, irrigated: true, sowDoy: SOLAR_TERMS[16].dayOfYear, label: '露地渍冻田' } },
     ],
     keyTerms: [
       { termIndex: 22, title: '小寒 · 严冬设施保温破休眠', proverb: '数九寒天草莓红，全靠拱棚锁正温', mechanism: '草莓下限温度 Tb=5℃，小寒露地跌破 0℃ 停长受冻；1 号小拱棚维持正积温持续现蕾开花。', compareTip: '看 3D 瑞雪背景：1 号拱棚内一片翠绿早花，3 号露地与 4 号水田明显矮黄。' },
@@ -567,9 +567,9 @@ export const TEACHING_CROP_PRESETS: Record<CropType, TeachingCropPreset> = {
     panicleUnit: '万株/亩',
     grainUnit: '瓜/株',
     conditions: [
-      { plotIndex: 0, name: '1号田 · 拱棚通风滴灌示范田', shortName: '拱棚通风', color: '#34d399', badge: '设施高产', description: '早春小拱棚增温引蔓上架 + 升温自动放风排湿，瓜条顺直翠绿、霜霉病轻。', config: { crop: 'cucumber', terrain: 'greenhouse', fertilizer: 74, irrigated: true, ventilation: true, sowDoy: SOLAR_TERMS[2].dayOfYear, label: '拱棚通风示范' } },
-      { plotIndex: 1, name: '2号田 · 闷棚高湿霜霉病田', shortName: '闷棚霜霉', color: '#f87171', badge: '霜霉高发', description: '偏施氮肥（94%）且不放风，棚内高湿闷热导致黄瓜霜霉病暴发，叶片枯黄早衰。', config: { crop: 'cucumber', terrain: 'greenhouse', fertilizer: 94, irrigated: true, ventilation: false, sowDoy: SOLAR_TERMS[2].dayOfYear, label: '闷棚霜霉田' } },
-      { plotIndex: 2, name: '3号田 · 地膜滴灌高畦田', shortName: '地膜滴灌', color: '#38bdf8', badge: '稳健栽培', description: '地膜保墒防杂草 + 露地自然通风，霜霉病低，成熟略晚于拱棚。', config: { crop: 'cucumber', terrain: 'mulch', fertilizer: 72, irrigated: true, sowDoy: SOLAR_TERMS[2].dayOfYear, label: '地膜滴灌田' } },
+      { plotIndex: 0, name: '1号田 · 玻璃连栋智能温室', shortName: '玻璃连栋', color: '#34d399', badge: '智能防霜霉', description: 'Venlo 玻璃连栋温室自带顶开窗自动除湿与滴灌水肥，黄瓜长势旺、霜霉病极轻。', config: { crop: 'cucumber', terrain: 'glass_greenhouse', fertilizer: 74, irrigated: true, ventilation: true, sowDoy: SOLAR_TERMS[2].dayOfYear, label: '玻璃连栋温室' } },
+      { plotIndex: 1, name: '2号田 · 日光温室闷棚霜霉田', shortName: '日光闷棚', color: '#f87171', badge: '未放风霜霉', description: '日光温室偏施氮肥（94%）且春季不放风，高温高湿诱发黄瓜霜霉病早衰。', config: { crop: 'cucumber', terrain: 'solar_greenhouse', fertilizer: 94, irrigated: true, ventilation: false, sowDoy: SOLAR_TERMS[2].dayOfYear, label: '日光温室闷棚' } },
+      { plotIndex: 2, name: '3号田 · 地膜滴灌高畦田', shortName: '地膜滴灌', color: '#38bdf8', badge: '稳健栽培', description: '地膜保墒防杂草 + 露地自然通风，霜霉病低，成熟略晚于设施温室。', config: { crop: 'cucumber', terrain: 'mulch', fertilizer: 72, irrigated: true, sowDoy: SOLAR_TERMS[2].dayOfYear, label: '地膜滴灌田' } },
       { plotIndex: 3, name: '4号田 · 旱地缺水化瓜田', shortName: '缺水化瓜', color: '#fbbf24', badge: '干旱胁迫', description: '黄瓜浅根需水极多（结瓜期 76–80%FC），无灌溉导致幼瓜“化瓜”脱落、瓜短畸形。', config: { crop: 'cucumber', terrain: 'dryland', fertilizer: 70, irrigated: false, sowDoy: SOLAR_TERMS[2].dayOfYear, label: '缺水化瓜田' } },
     ],
     keyTerms: [

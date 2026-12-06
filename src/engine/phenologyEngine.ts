@@ -198,6 +198,18 @@ export const TERRAIN_METADATA: Record<
     moistureBonus: 12,
     desc: '2.15m 净高镀锌拱架与透光 PO 膜，有效抵御寒潮霜冻，但高温季需防棚内高湿病害。',
   },
+  solar_greenhouse: {
+    label: '日光温室板块 (蓄热北墙+保温被)',
+    tempBonus: 10.5,
+    moistureBonus: 14,
+    desc: '中国特色蓄热北墙 + 半拱形钢架 + 卷帘保温被，严冬不加温即可高效生产番茄/草莓，春季需放风降湿。',
+  },
+  glass_greenhouse: {
+    label: '玻璃连栋温室板块 (Venlo 智能温控)',
+    tempBonus: 9.0,
+    moistureBonus: 12,
+    desc: '现代 Venlo 三连跨玻璃幕墙 + 顶开窗自动通风系统，透光均匀、温湿可控，适合高端设施园艺周年生产。',
+  },
 };
 
 // Teaching-model heat sums at the start of each stage, followed by the end of maturity.
@@ -307,6 +319,8 @@ export function evaluateSimulation(
     const tallMaize = plot.cropType === 'maize' && plot.growthStage >= 2;
     const shadingPenalty = Boolean(southernPlot && (
       southernPlot.terrainType === 'greenhouse' ||
+      southernPlot.terrainType === 'solar_greenhouse' ||
+      southernPlot.terrainType === 'glass_greenhouse' ||
       (!tallMaize && southernPlot.cropType === 'maize' && southernPlot.growthStage >= 2)
     ));
 
@@ -328,7 +342,8 @@ export function evaluateSimulation(
     // Pest & disease risk (高温高湿 + 过量施氮 + 大棚密闭易诱发病虫害)
     let pest = 12;
     if (effTemp > 22 && rawMoisture > 72) pest += 28;
-    if (plot.terrainType === 'greenhouse' && effTemp > 26) pest += 24;
+    if ((plot.terrainType === 'greenhouse' || plot.terrainType === 'solar_greenhouse') && effTemp > 26) pest += 24;
+    if (plot.terrainType === 'glass_greenhouse' && effTemp > 30) pest += 8;
     if (plot.fertilizer > 80) pest += 22;
     if (dryCropInWater) pest += 25;
     pest = Math.max(5, Math.min(98, Math.round(pest)));

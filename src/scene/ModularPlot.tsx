@@ -171,8 +171,11 @@ export const ModularPlot: React.FC<PlotProps> = ({ plot, cameraPreset, onSelectP
     const baseY =
       plot.terrainType === 'mulch'
         ? 0.05
-        : plot.terrainType === 'dryland' || plot.terrainType === 'greenhouse'
-        ? 0.032
+        : plot.terrainType === 'dryland' ||
+          plot.terrainType === 'greenhouse' ||
+          plot.terrainType === 'solar_greenhouse' ||
+          plot.terrainType === 'glass_greenhouse'
+        ? 0.036
         : 0.0;
 
     // 2) 株高与株型联动（健康度矮化 + 缺肥矮瘦 / 高氮徒长）
