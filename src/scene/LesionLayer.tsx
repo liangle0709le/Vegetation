@@ -100,10 +100,12 @@ export const LesionLayer: React.FC<Props> = ({ cropType, matrices, pestRisk, gro
           'YXZ'
         );
         const quat = new THREE.Quaternion().setFromEuler(eu);
+        // 沿病斑平面法线外扩 2.5cm：避免与叶片共面被作物射线遮挡（点击可达性）
+        const normal = new THREE.Vector3(0, 0, 1).applyQuaternion(quat);
         out.push({
-          pos: new THREE.Vector3(px, py, pz),
+          pos: new THREE.Vector3(px + normal.x * 0.025, py + normal.y * 0.025, pz + normal.z * 0.025),
           quat,
-          size: kind.size * (0.85 + r2 * 0.5),
+          size: kind.size * (0.85 + r2 * 0.5) * 1.15,
           kind: kind.kind,
         });
       }
