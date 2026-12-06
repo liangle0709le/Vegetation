@@ -161,7 +161,7 @@ export function refId(key: string): number {
 // ============================================================================
 
 export interface CropAgroProfile {
-  crop: 'rice' | 'wheat' | 'rapeseed' | 'maize' | 'cotton' | 'soybean' | 'eggplant' | 'pear' | 'apple' | 'peach';
+  crop: 'rice' | 'wheat' | 'rapeseed' | 'maize' | 'cotton' | 'soybean' | 'eggplant' | 'tomato' | 'strawberry' | 'cucumber' | 'pear' | 'apple' | 'peach';
   label: string;
   // 三基点温度 [1][2]
   baseTemp: number;
@@ -319,6 +319,57 @@ export const AGRO_PROFILES: Record<string, CropAgroProfile> = {
     yieldBaseComponents: { paniclesPerMu: 1.6, grainsPerPanicle: 10, thousandGrainWeight: 20000 },
     citeKeys: ['cardinal-temps'],
   },
+  tomato: {
+    crop: 'tomato', label: '设施番茄',
+    baseTemp: 10,   // 喜温茄果类，生物学下限 10℃
+    optTemp: 25,    // 结果期最适 22-26℃
+    maxTemp: 35,    // >35℃ 花粉败育落花
+    frostLimit: 3,  // 露地不耐霜冻，设施小拱棚/大棚越冬栽培
+    gddTotal: 1280,
+    stageGddFraction: [0.1, 0.3, 0.56, 0.8, 1.0],
+    waterNeedPct: [60, 65, 72, 76, 68],
+    kc: [0.6, 1.15, 0.85], // FAO-56 番茄
+    preferPaddy: false,
+    baseYield: 4800, // kg/亩 设施鲜果
+    maxLai: 4.6,
+    photoperiodType: 'neutral',
+    yieldBaseComponents: { paniclesPerMu: 0.25, grainsPerPanicle: 12, thousandGrainWeight: 160000 }, // 0.25万株×12果×160g/果=4800kg
+    citeKeys: ['cardinal-temps', 'fao56', 'njau-cropgrow-book'],
+  },
+  strawberry: {
+    crop: 'strawberry', label: '设施草莓',
+    baseTemp: 5,    // 喜凉耐寒，5℃ 即可萌动生长
+    optTemp: 20,    // 开花结果最适 18-22℃
+    maxTemp: 30,    // >30℃ 休眠停长
+    frostLimit: -2, // 现蕾花期怕 -2℃ 低温冻花，地膜+小拱棚保花促早
+    gddTotal: 950,
+    stageGddFraction: [0.1, 0.3, 0.55, 0.78, 1.0],
+    waterNeedPct: [65, 68, 74, 78, 70],
+    kc: [0.45, 0.85, 0.75], // FAO-56 草莓
+    preferPaddy: false,
+    baseYield: 1800, // kg/亩 设施鲜果
+    maxLai: 3.4,
+    photoperiodType: 'short',
+    yieldBaseComponents: { paniclesPerMu: 0.6, grainsPerPanicle: 15, thousandGrainWeight: 20000 }, // 0.6万株×15果×20g/果=1800kg
+    citeKeys: ['cardinal-temps', 'fao56', 'njau-cropgrow-book'],
+  },
+  cucumber: {
+    crop: 'cucumber', label: '设施黄瓜',
+    baseTemp: 11,   // 喜温喜湿葫芦科，下限 10-12℃
+    optTemp: 26,    // 结瓜期最适 24-28℃
+    maxTemp: 35,
+    frostLimit: 4,  // 极怕霜冻，设施搭架高湿易发霜霉病
+    gddTotal: 1120,
+    stageGddFraction: [0.1, 0.28, 0.54, 0.78, 1.0],
+    waterNeedPct: [65, 70, 76, 80, 74],
+    kc: [0.6, 1.05, 0.85], // FAO-56 黄瓜
+    preferPaddy: false,
+    baseYield: 5200, // kg/亩 设施鲜瓜
+    maxLai: 5.0,
+    photoperiodType: 'short',
+    yieldBaseComponents: { paniclesPerMu: 0.26, grainsPerPanicle: 10, thousandGrainWeight: 200000 }, // 0.26万株×10瓜×200g/瓜=5200kg
+    citeKeys: ['cardinal-temps', 'fao56', 'njau-cropgrow-book'],
+  },
   pear: {
     crop: 'pear', label: '梨树',
     baseTemp: 7,    // 落叶果树萌芽生物学下限6-8℃
@@ -375,8 +426,15 @@ export const AGRO_PROFILES: Record<string, CropAgroProfile> = {
 
 // 地形/设施改良参数（标注依据）
 export const TERRAIN_AGRO: Record<string, { tempBonus: number; moistureBonus: number; retention: number; citeKeys: string[]; note: string }> = {
-  paddy:      { tempBonus: 0,   moistureBonus: 35, retention: 0.9,  citeKeys: ['crop-cultivation'], note: '水层热容量大、缓冲温度；专为喜湿作物' },
-  dryland:    { tempBonus: 0,   moistureBonus: 0,  retention: 0.55, citeKeys: ['crop-cultivation'], note: '高畦排水畅通，防渍害' },
-  mulch:      { tempBonus: 2.2, moistureBonus: 18, retention: 0.75, citeKeys: ['cardinal-temps'],   note: '地膜覆盖提高地温约 2℃、减少蒸发' },
-  greenhouse: { tempBonus: 6.5, moistureBonus: 12, retention: 0.7,  citeKeys: ['cardinal-temps'],   note: '拱棚增温显著但高湿易诱发病害' },
+  paddy:                     { tempBonus: 0,    moistureBonus: 35, retention: 0.9,  citeKeys: ['crop-cultivation'], note: '水层热容量大、缓冲温度；专为喜湿作物' },
+  dryland:                   { tempBonus: 0,    moistureBonus: 0,  retention: 0.55, citeKeys: ['crop-cultivation'], note: '高畦排水畅通，防渍害' },
+  mulch:                     { tempBonus: 2.2,  moistureBonus: 18, retention: 0.75, citeKeys: ['cardinal-temps'],   note: '地膜覆盖提高地温约 2℃、减少蒸发' },
+  greenhouse:                { tempBonus: 6.5,  moistureBonus: 12, retention: 0.70, citeKeys: ['cardinal-temps'],   note: '塑料大棚/拱棚：单跨高拱镀锌架+两侧卷膜通风，春提早秋延后' },
+  solar_greenhouse:          { tempBonus: 10.5, moistureBonus: 14, retention: 0.74, citeKeys: ['cardinal-temps', 'njau-cropgrow-book'], note: '中国特色日光温室：厚蓄热北墙+保温被+耳房操作间，严冬不加温越冬' },
+  glass_greenhouse:          { tempBonus: 9.0,  moistureBonus: 12, retention: 0.76, citeKeys: ['cardinal-temps', 'njau-cropgrow-book'], note: 'Venlo 玻璃连栋温室：高透光率+湿帘风机+顶开窗智能除湿' },
+  multispan_film_greenhouse: { tempBonus: 7.5,  moistureBonus: 13, retention: 0.73, citeKeys: ['cardinal-temps'],   note: '连栋薄膜温室：多跨圆拱膜空间大、土地利用率高，适合规模化蔬菜栽培' },
+  pc_sheet_greenhouse:       { tempBonus: 8.8,  moistureBonus: 12, retention: 0.75, citeKeys: ['cardinal-temps'],   note: 'PC 阳光板温室：双层中空聚碳酸酯板保温隔热、抗冰雹且散射光均匀' },
+  sawtooth_greenhouse:       { tempBonus: 5.5,  moistureBonus: 10, retention: 0.72, citeKeys: ['cardinal-temps'],   note: '锯齿形温室：顶部常开垂直防虫网自然拔风排热，专为高温高湿地区设计' },
+  photovoltaic_greenhouse:   { tempBonus: 7.2,  moistureBonus: 11, retention: 0.74, citeKeys: ['cardinal-temps'],   note: '光伏农光互补温室：棚顶发电+棚下种植，适度遮荫适合喜阴/耐弱光作物' },
+  geodesic_dome_greenhouse:  { tempBonus: 9.5,  moistureBonus: 13, retention: 0.76, citeKeys: ['cardinal-temps'],   note: '测地线球形穹顶温室：球壳比表面积小保温极佳、抗风抗雪且全向采光' },
 };

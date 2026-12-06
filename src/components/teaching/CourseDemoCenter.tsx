@@ -19,6 +19,7 @@ import type { PlotSync } from '../lab/ExperimentLab';
 import { FourPlotCharts } from './FourPlotCharts';
 import type { TeachingEnvSync } from './FourPlotTeachingMode';
 import type { TeachingHighlightZone } from './TeachingGuide';
+import type { GreenhouseTeardownType } from './GreenhouseTeardownModal';
 import { TeachingDockHeader, startWithFieldView } from './TeachingDockHeader';
 import { TeachingSummaryModal } from './TeachingSummaryModal';
 import { TermTooltip } from './TermTooltip';
@@ -33,6 +34,7 @@ interface CourseDemoCenterProps {
   onSyncPlots: (plots: PlotSync[] | null, env?: TeachingEnvSync) => void;
   onOpenAcademicModal: () => void;
   onOpenBioModal: () => void;
+  onOpenTeardownModal?: (type: GreenhouseTeardownType) => void;
 }
 
 const SPEEDS = [0.5, 1, 2, 4] as const;
@@ -45,6 +47,7 @@ export const CourseDemoCenter: React.FC<CourseDemoCenterProps> = ({
   onSyncPlots,
   onOpenAcademicModal,
   onOpenBioModal,
+  onOpenTeardownModal,
 }) => {
   const [collegeId, setCollegeId] = useState<CollegeId>('agronomy');
   const [lessonId, setLessonId] = useState<string>('agronomy-wheat');
@@ -355,7 +358,7 @@ export const CourseDemoCenter: React.FC<CourseDemoCenterProps> = ({
                   [
                     { id: 'agronomy', title: '🌾 农学院', sub: '作物栽培 (3课)' },
                     { id: 'plant-protection', title: '🛡️ 植保学院', sub: '病虫害 (2课)' },
-                    { id: 'horticulture', title: '🏡 园艺学院', sub: '设施园艺 (1课)' },
+                    { id: 'horticulture', title: '🏡 园艺学院', sub: '设施园艺 (4课)' },
                   ] as Array<{ id: CollegeId; title: string; sub: string }>
                 ).map((col) => (
                   <button
@@ -632,6 +635,28 @@ export const CourseDemoCenter: React.FC<CourseDemoCenterProps> = ({
                         📖 调出病虫害图鉴
                       </button>
                     )}
+                    {collegeId === 'horticulture' && onOpenTeardownModal && (
+                      <>
+                        <button
+                          onClick={() => onOpenTeardownModal('plastic-arch')}
+                          className="rounded-md border border-emerald-400/50 bg-emerald-500/15 px-2 py-1 text-[10px] font-semibold text-emerald-200 hover:bg-emerald-500/30"
+                        >
+                          🏗️ 8种温室拆解库
+                        </button>
+                        <button
+                          onClick={() => onOpenTeardownModal('solar')}
+                          className="rounded-md border border-amber-400/50 bg-amber-500/15 px-2 py-1 text-[10px] font-semibold text-amber-200 hover:bg-amber-500/30"
+                        >
+                          🌞 日光温室
+                        </button>
+                        <button
+                          onClick={() => onOpenTeardownModal('glass')}
+                          className="rounded-md border border-sky-400/50 bg-sky-500/15 px-2 py-1 text-[10px] font-semibold text-sky-200 hover:bg-sky-500/30"
+                        >
+                          🏛️ 玻璃连栋
+                        </button>
+                      </>
+                    )}
                     <button
                       onClick={onOpenAcademicModal}
                       className="rounded-md border border-violet-400/40 bg-violet-500/15 px-2 py-1 text-[10px] text-violet-200 hover:bg-violet-500/25"
@@ -741,14 +766,21 @@ export const CourseDemoCenter: React.FC<CourseDemoCenterProps> = ({
                     {/* 干预参数控件 */}
                     <div className="space-y-2 rounded-xl border border-slate-800 bg-slate-950/70 p-2.5 text-[11px]">
                       <div>
-                        <div className="mb-1 text-slate-300 font-medium">农田板块样式</div>
-                        <div className="grid grid-cols-4 gap-1">
+                        <div className="mb-1 text-slate-300 font-medium">农田与设施温室板块（11 种）</div>
+                        <div className="grid grid-cols-3 gap-1">
                           {(
                             [
                               { id: 'dryland', label: '旱地高畦' },
                               { id: 'paddy', label: '水田' },
                               { id: 'mulch', label: '地膜滴灌' },
-                              { id: 'greenhouse', label: '小拱棚' },
+                              { id: 'greenhouse', label: '塑料大棚' },
+                              { id: 'solar_greenhouse', label: '日光温室' },
+                              { id: 'glass_greenhouse', label: '玻璃连栋' },
+                              { id: 'multispan_film_greenhouse', label: '连栋薄膜' },
+                              { id: 'pc_sheet_greenhouse', label: 'PC阳光板' },
+                              { id: 'sawtooth_greenhouse', label: '锯齿形' },
+                              { id: 'photovoltaic_greenhouse', label: '光伏温室' },
+                              { id: 'geodesic_dome_greenhouse', label: '穹顶温室' },
                             ] as Array<{ id: TrialTerrain; label: string }>
                           ).map((t) => (
                             <button

@@ -1,4 +1,4 @@
-import React, { Suspense, useState } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
@@ -14,7 +14,11 @@ import { OrchardBand, FruitTreeCard } from './OrchardBand';
 import type { FruitSpecies } from './OrchardBand';
 import { FarmlandLandscape, CropCard, landscapeStageFor } from './FarmlandLandscape';
 import type { CropKey } from './FarmlandLandscape';
-import { CameraPreset, PlotId, SimulationState, WeatherType } from '../types/simulation';
+import { CameraPreset, CropType, PlotId, SimulationState, WeatherType } from '../types/simulation';
+
+type InsectObservation =
+  | { species: string; source: 'ambient' }
+  | { species: string; source: 'crop'; plotId: PlotId; cropType: CropType };
 
 interface WindTickerProps {
   weather: WeatherType;
@@ -75,9 +79,17 @@ export const FarmlandCanvas: React.FC<FarmlandCanvasProps> = ({
   onSelectPlot,
   onClickWeatherStation,
 }) => {
-  const [observed, setObserved] = useState<string | null>(null);
+  const [observed, setObserved] = useState<InsectObservation | null>(null);
   const [cropObserved, setCropObserved] = useState<CropKey | null>(null);
   const [fruitObserved, setFruitObserved] = useState<FruitSpecies | null>(null);
+  const observedCrop = observed?.source === 'crop'
+    ? state.plots.find(plot => plot.plotId === observed.plotId)?.cropType
+    : undefined;
+
+  useEffect(() => {
+    if (observed?.source === 'crop' && observed.cropType !== observedCrop) setObserved(null);
+  }, [observed, observedCrop]);
+
   return (
     <>
     <Canvas
@@ -115,18 +127,21 @@ export const FarmlandCanvas: React.FC<FarmlandCanvasProps> = ({
             key={plot.plotId}
             plot={plot}
             cameraPreset={cameraPreset}
+            dayOfYear={state.dayOfYear}
+            weather={state.weather}
+            onInspectInsect={species => setObserved({ species, source: 'crop', plotId: plot.plotId, cropType: plot.cropType })}
             onSelectPlot={(id) => onSelectPlot(id, false)}
           />
         ))}
 
         <WeatherParticles weather={state.weather} rainfall={state.rainfall} />
 
-        <InsectWorld timeOfDay={state.timeOfDay} dayOfYear={state.dayOfYear} weather={state.weather} plots={state.plots} onInspect={setObserved} />
+        <InsectWorld timeOfDay={state.timeOfDay} dayOfYear={state.dayOfYear} weather={state.weather} onInspect={species => setObserved({ species, source: 'ambient' })} />
         <OrchardBand dayOfYear={state.dayOfYear} onInspect={setFruitObserved} />
         <FarmlandLandscape dayOfYear={state.dayOfYear} onInspectCrop={setCropObserved} />
       </Suspense>
     </Canvas>
-    {observed && <SpeciesCard key={observed} arch={observed} onClose={() => setObserved(null)} />}
+    {observed && <SpeciesCard key={observed.species} arch={observed.species} onClose={() => setObserved(null)} />}
     {cropObserved && (
       <CropCard
         key={cropObserved}

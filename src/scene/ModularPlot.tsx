@@ -1,11 +1,13 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
+import { useFrame } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import { assetUrl } from './dracoConfig';
 import { createWindSwayMaterial } from './windShader';
 import { createWaterMaterial } from './waterMaterial';
 import { detailedSurface } from './surfaceDetail';
 import { CameraPreset, PlotId, PlotState } from '../types/simulation';
+import { CropInsects } from './InsectWorld';
 
 // SPEC.md Section 2.1 Socket Center Coordinates (X, Y, Z in Three.js)
 export const PLOT_CENTERS: Record<PlotId, [number, number, number]> = {
@@ -93,9 +95,12 @@ interface PlotProps {
   plot: PlotState;
   cameraPreset: CameraPreset;
   onSelectPlot: (plotId: PlotId) => void;
+  dayOfYear: number;
+  weather: string;
+  onInspectInsect: (species: string) => void;
 }
 
-export const ModularPlot: React.FC<PlotProps> = ({ plot, cameraPreset, onSelectPlot }) => {
+export const ModularPlot: React.FC<PlotProps> = ({ plot, cameraPreset, onSelectPlot, dayOfYear, weather, onInspectInsect }) => {
   const center = PLOT_CENTERS[plot.plotId];
 
   // 1. Dynamically load the swappable 8.8m×8.8m Farmland Tile GLB
@@ -132,8 +137,14 @@ export const ModularPlot: React.FC<PlotProps> = ({ plot, cameraPreset, onSelectP
     return clone;
   }, [tileGltf.scene]);
 
+  const fanRefs = useRef<THREE.Object3D[]>([]);
+
   useEffect(() => {
+    const fans: THREE.Object3D[] = [];
     tileClone.traverse((obj) => {
+      if (obj.name.includes('GlassGH_Fan_')) {
+        fans.push(obj);
+      }
       if ((obj as THREE.Mesh).isMesh) {
         const m = obj as THREE.Mesh;
         if (m.name.includes('Paddy_Water')) {
@@ -149,7 +160,17 @@ export const ModularPlot: React.FC<PlotProps> = ({ plot, cameraPreset, onSelectP
         }
       }
     });
+    fanRefs.current = fans;
   }, [tileClone, plot.soilMoisture, isCloseUp]);
+
+  // 玻璃连栋温室负压风机实时转动动画
+  useFrame((_, delta) => {
+    if (fanRefs.current.length === 0) return;
+    const spin = delta * 8.5;
+    for (const fan of fanRefs.current) {
+      fan.rotation.z += spin;
+    }
+  });
 
   const healthyParts = useMemo(() => extractWindMeshParts(healthyGltf.scene), [healthyGltf.scene]);
   const witheredParts = useMemo(() => extractWindMeshParts(witheredGltf.scene), [witheredGltf.scene]);
@@ -171,8 +192,8 @@ export const ModularPlot: React.FC<PlotProps> = ({ plot, cameraPreset, onSelectP
     const baseY =
       plot.terrainType === 'mulch'
         ? 0.05
-        : plot.terrainType === 'dryland' || plot.terrainType === 'greenhouse'
-        ? 0.032
+        : plot.terrainType === 'dryland' || plot.terrainType.includes('greenhouse')
+        ? 0.036
         : 0.0;
 
     // 2) 株高与株型联动（健康度矮化 + 缺肥矮瘦 / 高氮徒长）
@@ -240,6 +261,14 @@ export const ModularPlot: React.FC<PlotProps> = ({ plot, cameraPreset, onSelectP
 
         const lx = -4.0 + (ix + 0.5) * step + jx;
         const lz = -4.0 + (iz + 0.5) * step + jz;
+
+        // 日光温室避让东侧缓冲耳房操作间与北侧厚蓄热墙；球形穹顶温室避让圆形穹壳外角，彻底杜绝作物穿模
+        if (plot.terrainType === 'solar_greenhouse' && ((lx > 2.65 && lz < -1.75) || lz < -3.55)) {
+          continue;
+        }
+        if (plot.terrainType === 'geodesic_dome_greenhouse' && lx * lx + lz * lz > 3.55 * 3.55) {
+          continue;
+        }
 
         // 倒伏倾斜计算（部分植株呈 16°~52° 不规则倾倒）
         let tiltX = 0;
@@ -311,6 +340,7 @@ export const ModularPlot: React.FC<PlotProps> = ({ plot, cameraPreset, onSelectP
       <primitive object={tileClone} />
       <InstancedCropLayer parts={healthyParts} matrices={healthyMatrices} colors={healthyColors} />
       <InstancedCropLayer parts={witheredParts} matrices={witheredMatrices} colors={witheredColors} />
+      <CropInsects plot={plot} parts={healthyParts} matrices={healthyMatrices} dayOfYear={dayOfYear} weather={weather} onInspect={onInspectInsect} />
     </group>
   );
 };

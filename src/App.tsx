@@ -39,6 +39,7 @@ import { BioEncyclopedia } from './components/bio/BioEncyclopedia';
 import { ReferencesPanel } from './components/lab/ReferencesPanel';
 import { FourPlotTeachingMode, TeachingEnvSync } from './components/teaching/FourPlotTeachingMode';
 import { CourseDemoCenter } from './components/teaching/CourseDemoCenter';
+import { GreenhouseTeardownModal, GreenhouseTeardownType } from './components/teaching/GreenhouseTeardownModal';
 import { TeachingGuide, TeachingHighlightZone } from './components/teaching/TeachingGuide';
 import { AppMode, ModeSelectorModal } from './components/ModeSelectorModal';
 import {
@@ -109,6 +110,7 @@ export const App: React.FC = () => {
   const [showBio, setShowBio] = useState<boolean>(false);
   const [labFolded, setLabFolded] = useState(false);
   const [showReferences, setShowReferences] = useState<boolean>(false);
+  const [teardownModal, setTeardownModal] = useState<{ open: boolean; type: GreenhouseTeardownType }>({ open: false, type: 'solar' });
   const preLabSnapshot = useRef<SimulationState | null>(null);
 
   const [showOnboarding, setShowOnboarding] = useState<boolean>(false);
@@ -592,6 +594,14 @@ export const App: React.FC = () => {
                   title="CropGrow 公式说明 · 作物三基点参数表 · 标准参考文献目录"
                 >
                   🎓 学术背书
+                </button>
+
+                <button
+                  onClick={() => { setMobilePanel('none'); setTeardownModal({ open: true, type: 'solar' }); }}
+                  className="px-2.5 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/50 text-sky-100 text-xs font-semibold flex items-center gap-1 transition"
+                  title="打开日光温室 & 玻璃连栋温室交互式 3D 结构拆解教具"
+                >
+                  🏗️ 温室拆解
                 </button>
 
                 <button
@@ -1391,6 +1401,13 @@ export const App: React.FC = () => {
         onSyncPlots={handleTeachingSync}
         onOpenAcademicModal={() => setShowReferences(true)}
         onOpenBioModal={() => setShowBio(true)}
+        onOpenTeardownModal={(type) => setTeardownModal({ open: true, type })}
+      />
+
+      <GreenhouseTeardownModal
+        open={teardownModal.open}
+        initialType={teardownModal.type}
+        onClose={() => setTeardownModal((s) => ({ ...s, open: false }))}
       />
 
       <FourPlotTeachingMode

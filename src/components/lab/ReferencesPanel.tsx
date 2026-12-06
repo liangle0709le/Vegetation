@@ -62,7 +62,7 @@ export function ReferencesPanel({ open, onClose }: { open: boolean; onClose: () 
   if (!open) return null;
 
   const coreCrops = ['rice', 'wheat', 'rapeseed', 'maize'] as const;
-  const extendedCrops = ['cotton', 'soybean', 'eggplant', 'pear', 'apple', 'peach'] as const;
+  const extendedCrops = ['tomato', 'strawberry', 'cucumber', 'eggplant', 'cotton', 'soybean', 'pear', 'apple', 'peach'] as const;
 
   return (
     <div className="fixed inset-0 z-[95] flex items-center justify-center bg-black/65 backdrop-blur-sm p-3 sm:p-4" onClick={onClose}>

@@ -1,8 +1,29 @@
 // Strictly aligned with SPEC.md Section 4 Contract
 
-export type CropType = 'rice' | 'wheat' | 'rapeseed' | 'maize' | 'cotton' | 'soybean' | 'eggplant';
+export type CropType =
+  | 'rice'
+  | 'wheat'
+  | 'rapeseed'
+  | 'maize'
+  | 'cotton'
+  | 'soybean'
+  | 'eggplant'
+  | 'tomato'
+  | 'strawberry'
+  | 'cucumber';
 
-export type PlotTerrainType = 'paddy' | 'dryland' | 'mulch' | 'greenhouse';
+export type PlotTerrainType =
+  | 'paddy'
+  | 'dryland'
+  | 'mulch'
+  | 'greenhouse'
+  | 'solar_greenhouse'
+  | 'glass_greenhouse'
+  | 'multispan_film_greenhouse'
+  | 'pc_sheet_greenhouse'
+  | 'sawtooth_greenhouse'
+  | 'photovoltaic_greenhouse'
+  | 'geodesic_dome_greenhouse';
 
 export type WeatherType = 'sunny' | 'cloudy' | 'rainy' | 'snowy' | 'drought';
 
