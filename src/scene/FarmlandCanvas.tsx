@@ -1,6 +1,6 @@
 import React, { Suspense, useState } from 'react';
 import * as THREE from 'three';
-import { Canvas, useFrame } from '@react-three/fiber';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import './dracoConfig';
 import { sharedWindUniforms } from './windShader';
@@ -10,8 +10,10 @@ import { ModularPlot } from './ModularPlot';
 import { WeatherParticles } from './WeatherParticles';
 import { CameraRig } from './CameraRig';
 import { InsectWorld, SpeciesCard } from './InsectWorld';
-import { OrchardBand } from './OrchardBand';
-import { FarmlandLandscape } from './FarmlandLandscape';
+import { OrchardBand, FruitTreeCard } from './OrchardBand';
+import type { FruitSpecies } from './OrchardBand';
+import { FarmlandLandscape, CropCard, landscapeStageFor } from './FarmlandLandscape';
+import type { CropKey } from './FarmlandLandscape';
 import { CameraPreset, PlotId, SimulationState, WeatherType } from '../types/simulation';
 
 interface WindTickerProps {
@@ -42,6 +44,20 @@ const LoadingOverlay: React.FC = () => (
   </Html>
 );
 
+// 开发调试钩子：暴露 three 场景供外部脚本做几何审计（不影响生产行为）
+const DevSceneHook: React.FC = () => {
+  const scene = useThree((s) => s.scene);
+  const camera = useThree((s) => s.camera);
+  React.useEffect(() => {
+    if (import.meta.env.DEV) {
+      const w = window as unknown as { __SCENE?: THREE.Scene; __CAMERA?: THREE.Camera };
+      w.__SCENE = scene;
+      w.__CAMERA = camera;
+    }
+  }, [scene, camera]);
+  return null;
+};
+
 interface FarmlandCanvasProps {
   state: SimulationState;
   activePlotId: PlotId;
@@ -60,6 +76,8 @@ export const FarmlandCanvas: React.FC<FarmlandCanvasProps> = ({
   onClickWeatherStation,
 }) => {
   const [observed, setObserved] = useState<string | null>(null);
+  const [cropObserved, setCropObserved] = useState<CropKey | null>(null);
+  const [fruitObserved, setFruitObserved] = useState<FruitSpecies | null>(null);
   return (
     <>
     <Canvas
@@ -75,6 +93,7 @@ export const FarmlandCanvas: React.FC<FarmlandCanvasProps> = ({
     >
       <WindShaderClock weather={state.weather} />
       <CameraRig preset={cameraPreset} autoRotate={autoRotateCamera} />
+      <DevSceneHook />
 
       <Suspense fallback={<LoadingOverlay />}>
         <CelestialAndLighting
@@ -103,11 +122,22 @@ export const FarmlandCanvas: React.FC<FarmlandCanvasProps> = ({
         <WeatherParticles weather={state.weather} rainfall={state.rainfall} />
 
         <InsectWorld timeOfDay={state.timeOfDay} dayOfYear={state.dayOfYear} weather={state.weather} plots={state.plots} onInspect={setObserved} />
-        <OrchardBand dayOfYear={state.dayOfYear} />
-        <FarmlandLandscape dayOfYear={state.dayOfYear} />
+        <OrchardBand dayOfYear={state.dayOfYear} onInspect={setFruitObserved} />
+        <FarmlandLandscape dayOfYear={state.dayOfYear} onInspectCrop={setCropObserved} />
       </Suspense>
     </Canvas>
     {observed && <SpeciesCard key={observed} arch={observed} onClose={() => setObserved(null)} />}
+    {cropObserved && (
+      <CropCard
+        key={cropObserved}
+        crop={cropObserved}
+        stage={landscapeStageFor(cropObserved, state.dayOfYear)}
+        onClose={() => setCropObserved(null)}
+      />
+    )}
+    {fruitObserved && (
+      <FruitTreeCard key={fruitObserved} species={fruitObserved} onClose={() => setFruitObserved(null)} />
+    )}
     </>
   );
 };

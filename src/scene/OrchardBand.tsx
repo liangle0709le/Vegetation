@@ -20,7 +20,7 @@ function seasonOf(day: number): Season {
   return 'base';
 }
 
-function OrchardPart({ source, placements }: { source: THREE.Mesh; placements: THREE.Matrix4[] }) {
+function OrchardPart({ source, placements, onInspect }: { source: THREE.Mesh; placements: THREE.Matrix4[]; onInspect?: () => void }) {
   const ref = useRef<THREE.InstancedMesh>(null);
   useLayoutEffect(() => {
     const batch = ref.current;
@@ -31,10 +31,11 @@ function OrchardPart({ source, placements }: { source: THREE.Mesh; placements: T
     batch.computeBoundingSphere();
   }, [source, placements]);
   return <instancedMesh name={source.name} ref={ref} args={[source.geometry, source.material, placements.length]}
-    castShadow={source.castShadow} receiveShadow={source.receiveShadow} />;
+    castShadow={source.castShadow} receiveShadow={source.receiveShadow}
+    onClick={onInspect ? (e) => { e.stopPropagation(); onInspect(); } : undefined} />;
 }
 
-function OrchardRow({ row, season }: { row: (typeof rows)[number]; season: Season }) {
+function OrchardRow({ row, season, onInspect }: { row: (typeof rows)[number]; season: Season; onInspect?: (species: Species) => void }) {
   const variant = row.species === 'citrus' || season === 'base' ? row.species : row.species + '_' + season;
   const { scene } = useGLTF(assetUrl('models/trees/' + variant + '.glb'));
   const parts = useMemo(() => {
@@ -53,11 +54,72 @@ function OrchardRow({ row, season }: { row: (typeof rows)[number]; season: Seaso
     return tree.matrix;
   }), [row]);
   return <group name={'orchard-' + variant}>{parts.map(part =>
-    <OrchardPart key={part.uuid} source={part} placements={placements} />)}</group>;
+    <OrchardPart key={part.uuid} source={part} placements={placements} onInspect={onInspect ? () => onInspect(row.species) : undefined} />)}</group>;
 }
 
-export function OrchardBand({ dayOfYear = 200 }: { dayOfYear?: number }) {
+// 果树物种卡——联动植保数据库：寄主病害/害虫与天牛蛀干等生态关系
+const FRUIT_META: Record<Species, { label: string; latin: string; summary: string; disease: string; insect: string; seasonNote: string }> = {
+  pear: {
+    label: '梨树', latin: 'Pyrus pyrifolia',
+    summary: '蔷薇科梨属落叶乔木，江南砂梨系统。春季白花先叶开放， 依赖蜂类传粉坐果。',
+    disease: '梨黑星病：阴雨48h+5mm降水即可侵染，适温17℃——梅雨期是高发窗口',
+    insect: '星天牛蛀干害虫——夏日在梨树干可见，幼虫蛀食木质部',
+    seasonNote: '惊蛰-谷雨繁花 · 夏秋挂果 · 冬季落叶',
+  },
+  apple: {
+    label: '苹果树', latin: 'Malus domestica',
+    summary: '蔷薇科苹果属，粉白花冠。花后疏果定产，秋季着色采收。',
+    disease: '苹果轮纹病/炭疽病：果实近成熟期高温高湿诱发烂果',
+    insect: '蝉夏季栖于枝干刺吸汁液，鸣声是盛夏标志',
+    seasonNote: '清明花期粉白 · 秋季红果 · 冬季只剩骨架枝',
+  },
+  peach: {
+    label: '桃树', latin: 'Prunus persica',
+    summary: '蔷薇科李属，先花后叶，花粉红色。树体易流胶，是鞘翅目甲虫的"食堂"。',
+    disease: '桃褐腐病/疮痂病：雨季果实腐烂与枝枯',
+    insect: '夏夜锹甲/独角仙聚集流汁处争食——傍晚来桃园能撞见',
+    seasonNote: '惊蛰粉花满树 · 夏季挂果 · 落叶早',
+  },
+  citrus: {
+    label: '柑橘树', latin: 'Citrus reticulata',
+    summary: '芸香科常绿小乔木——冬季依然绿叶，是果园里唯一的常绿树种（物候对照教学点）。',
+    disease: '柑橘黄龙病（木虱传播，毁灭性）/溃疡病',
+    insect: '柑橘凤蝶幼虫（花椒凤蝶）啃食嫩叶',
+    seasonNote: '四季常绿 · 秋冬橙果挂枝',
+  },
+};
+
+export function FruitTreeCard({ species, onClose }: { species: Species; onClose: () => void }) {
+  const meta = FRUIT_META[species];
+  if (!meta) return null;
+  return (
+    <section aria-label="果树观察" className="species-observation" onKeyDown={(e) => {
+      if (e.key === 'Escape') { e.stopPropagation(); onClose(); }
+    }}>
+      <header>
+        <div className="min-w-0 flex-1">
+          <strong>{meta.label}</strong>
+          <i className="block text-xs text-slate-300">{meta.latin} · 西坡梯田果园</i>
+        </div>
+        <button type="button" aria-label="关闭果树观察" onClick={onClose} autoFocus>关闭</button>
+      </header>
+      <div>
+        <div className="mt-2 text-xs text-slate-200 leading-relaxed">{meta.summary}</div>
+        <div className="mt-2 grid grid-cols-1 gap-1.5 text-[10px] text-slate-400">
+          <div className="rounded bg-slate-800/70 px-1.5 py-1">🦠 {meta.disease}</div>
+          <div className="rounded bg-slate-800/70 px-1.5 py-1">🐛 {meta.insect}</div>
+          <div className="rounded bg-slate-800/70 px-1.5 py-1">📅 {meta.seasonNote}</div>
+        </div>
+        <div className="mt-1.5 text-[10px] text-sky-400/90">翻节气时间轴看四季形态变换：春花/夏果/冬枝</div>
+      </div>
+    </section>
+  );
+}
+
+export type { Species as FruitSpecies };
+
+export function OrchardBand({ dayOfYear = 200, onInspect }: { dayOfYear?: number; onInspect?: (species: Species) => void }) {
   const season = seasonOf(dayOfYear);
   return <group name="orchard">{rows.map(row =>
-    <Suspense key={row.species} fallback={null}><OrchardRow row={row} season={season} /></Suspense>)}</group>;
+    <Suspense key={row.species} fallback={null}><OrchardRow row={row} season={season} onInspect={onInspect} /></Suspense>)}</group>;
 }

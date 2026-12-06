@@ -7,6 +7,7 @@ import React, { Suspense, useMemo } from 'react';
 import * as THREE from 'three';
 import { useGLTF } from '@react-three/drei';
 import { assetUrl } from './dracoConfig';
+import { CROP_METADATA } from '../engine/phenologyEngine';
 
 type CropKey = 'rice' | 'wheat' | 'maize' | 'cotton' | 'soybean';
 
@@ -19,11 +20,13 @@ interface Patch {
   soil: string;
 }
 
-// 谷地开阔区五大田块（避开村落建筑群与河道，分布在东/南/北三面缓坡下）
+// 谷地开阔区五大田块——选址经 Village_Water 河道点云逐点验证（margin 1.2m 零冲突）：
+// 河道在 x>12 东侧向南拐弯泛滥（z 覆盖 -18~33），东侧不可布田；
+// 南侧 z26-38 为干燥开阔谷地，北带 z-25~-35 夹在河道(z-19~-12)与北侧水库(z-40)之间。
 const PATCHES: Patch[] = [
-  { crop: 'rice', cx: 22, cz: 12, w: 16, d: 11, rows: 9, cols: 13, water: true, soil: '#5a4a38' },
-  { crop: 'wheat', cx: 24, cz: -8, w: 17, d: 12, rows: 8, cols: 14, soil: '#6e5a42' },
-  { crop: 'maize', cx: 12, cz: -18, w: 14, d: 9, rows: 6, cols: 10, soil: '#655040' },
+  { crop: 'rice', cx: 2, cz: 34, w: 15, d: 8, rows: 7, cols: 13, water: true, soil: '#5a4a38' },
+  { crop: 'wheat', cx: -20, cz: 30, w: 14, d: 9, rows: 7, cols: 12, soil: '#6e5a42' },
+  { crop: 'maize', cx: 8, cz: -30, w: 12, d: 9, rows: 6, cols: 10, soil: '#655040' },
   { crop: 'cotton', cx: -2, cz: 20, w: 13, d: 9, rows: 6, cols: 10, soil: '#6a5138' },
   { crop: 'soybean', cx: -14, cz: 19, w: 11, d: 8, rows: 6, cols: 9, soil: '#6e5a42' },
 ];
@@ -44,7 +47,9 @@ function stageFor(crop: CropKey, doy: number): number {
   }
 }
 
-const FieldPatch: React.FC<{ patch: Patch; stage: number }> = ({ patch, stage }) => {
+const STAGE_LABELS = ['萌发/备耕', '幼苗出土', '营养生长', '生殖生长(抽穗/现蕾)', '成熟收获'];
+
+const FieldPatch: React.FC<{ patch: Patch; stage: number; onInspect?: (crop: CropKey) => void }> = ({ patch, stage, onInspect }) => {
   const gltf = useGLTF(assetUrl(`models/crops/${patch.crop}/${patch.crop}_stage_${stage}.glb`));
 
   const { geometry, material } = useMemo(() => {
@@ -85,32 +90,66 @@ const FieldPatch: React.FC<{ patch: Patch; stage: number }> = ({ patch, stage })
   }, [patch, geometry]);
 
   if (!geometry || !material) return null;
+  const handleClick = (e: { stopPropagation: () => void }) => {
+    e.stopPropagation();
+    onInspect?.(patch.crop);
+  };
   return (
     <group>
-      {/* 田块土壤基底（水田带灌溉水面） */}
-      <mesh position={[patch.cx, -0.02, patch.cz]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+      {/* 田块土壤基底（水田带灌溉水面）——点击弹出作物卡 */}
+      <mesh position={[patch.cx, -0.02, patch.cz]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow onClick={handleClick}>
         <planeGeometry args={[patch.w + 1.2, patch.d + 1.2]} />
         <meshStandardMaterial color={patch.soil} roughness={0.95} />
       </mesh>
       {patch.water && (
-        <mesh position={[patch.cx, 0.03, patch.cz]} rotation={[-Math.PI / 2, 0, 0]}>
+        <mesh position={[patch.cx, 0.03, patch.cz]} rotation={[-Math.PI / 2, 0, 0]} onClick={handleClick}>
           <planeGeometry args={[patch.w + 0.6, patch.d + 0.6]} />
           <meshStandardMaterial color="#4a7a8e" roughness={0.15} metalness={0.3} transparent opacity={0.75} />
         </mesh>
       )}
-      <instancedMesh ref={instRef} args={[geometry, material, count]} castShadow />
+      <instancedMesh ref={instRef} args={[geometry, material, count]} castShadow onClick={handleClick} />
     </group>
   );
 };
 
-export const FarmlandLandscape: React.FC<{ dayOfYear: number }> = ({ dayOfYear }) => {
+// 大田作物信息卡——风格对齐 SpeciesCard，数据源自农学元数据与实时节气物候
+export function CropCard({ crop, stage, onClose }: { crop: CropKey; stage: number; onClose: () => void }) {
+  const meta = CROP_METADATA[crop];
+  if (!meta) return null;
+  return (
+    <section aria-label="大田作物观察" className="species-observation" onKeyDown={(e) => {
+      if (e.key === 'Escape') { e.stopPropagation(); onClose(); }
+    }}>
+      <header>
+        <div className="min-w-0 flex-1">
+          <strong>{meta.label}</strong>
+          <i className="block text-xs text-slate-300">周边商品粮大田 · 当前物候：{STAGE_LABELS[stage] ?? '收获后'}</i>
+        </div>
+        <button type="button" aria-label="关闭作物观察" onClick={onClose} autoFocus>关闭</button>
+      </header>
+      <div>
+        <div className="mt-2 text-xs text-slate-200 leading-relaxed">{meta.summary}</div>
+        <div className="mt-2 grid grid-cols-2 gap-1.5 text-[10px] text-slate-400">
+          <div className="rounded bg-slate-800/70 px-1.5 py-1">三基点 {meta.baseTemp}/{meta.optTemp}/{meta.maxTemp}℃</div>
+          <div className="rounded bg-slate-800/70 px-1.5 py-1">标准亩产 {meta.baseYield}kg · {meta.preferPaddy ? '水田作物' : '旱地作物'}</div>
+        </div>
+        <div className="mt-1.5 text-[10px] text-sky-400/90">这块大田随节气自动演替生长阶段——翻节气时间轴观察全年茬口</div>
+      </div>
+    </section>
+  );
+}
+
+export const FarmlandLandscape: React.FC<{ dayOfYear: number; onInspectCrop?: (crop: CropKey) => void }> = ({ dayOfYear, onInspectCrop }) => {
   return (
     <group>
       {PATCHES.map((p) => (
         <Suspense key={p.crop} fallback={null}>
-          <FieldPatch patch={p} stage={stageFor(p.crop, dayOfYear)} />
+          <FieldPatch patch={p} stage={stageFor(p.crop, dayOfYear)} onInspect={onInspectCrop} />
         </Suspense>
       ))}
     </group>
   );
 };
+
+export type { CropKey };
+export { stageFor as landscapeStageFor };
