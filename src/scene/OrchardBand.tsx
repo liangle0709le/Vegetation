@@ -36,7 +36,10 @@ function OrchardPart({ source, placements, onInspect }: { source: THREE.Mesh; pl
   }, [source, placements]);
   const texturedMat = useMemo(() => {
     const m = (source.material as THREE.MeshLambertMaterial).clone();
-    if (m.map === null) { m.map = detailTexture('canopy'); }
+    if (m.map === null) {
+      // 双材质分离：树皮裂沟贴树干，簇叶质感贴树冠（按 blender 材质名识别）
+      m.map = detailTexture(m.name.toLowerCase().includes('bark') ? 'bark' : 'canopy');
+    }
     return m;
   }, [source.material]);
   return <instancedMesh name={source.name} ref={ref} args={[source.geometry, texturedMat, placements.length]}

@@ -15,13 +15,13 @@ from df_lib import hexc, mix, MeshBuilder  # noqa: E402
 OUT = os.path.join(L.MODELS, "trees")
 
 
-def tube(mb, a, b, r0, r1, color, seg=5):
+def tube(mb, a, b, r0, r1, color, seg=5, mat=0):
     a, b = Vector(a), Vector(b)
     d = b - a
     q = d.normalized().to_track_quat('Z', 'Y')
     from mathutils import Matrix
     mtx = Matrix.Translation(a) @ q.to_matrix().to_4x4()
-    mb.cyl((0, 0, 0), r0, r1, d.length, color, seg=seg, mtx=mtx)
+    mb.cyl((0, 0, 0), r0, r1, d.length, color, seg=seg, mtx=mtx, mat=mat)
 
 
 def fruit_tree(species, leaf, fruit, fruit_r, nfruit, crown_n, seed0):
@@ -48,7 +48,7 @@ def fruit_tree(species, leaf, fruit, fruit_r, nfruit, crown_n, seed0):
             # bottom darker (shade side), top lighter
             t = max(0, min(1, (pw[2] - (cz - br)) / (2 * br)))
             return mix(deep, leaf, 0.3 + t * 0.7)
-        mb.blob((cx, cy, cz), br, cf, subdiv=1, squash=(1, 1, 0.85), jitter=0.16, seed=seed0 * 10 + i)
+        mb.blob((cx, cy, cz), br, cf, subdiv=1, squash=(1, 1, 0.85), jitter=0.16, seed=seed0 * 10 + i, mat=1)
     # fruit dots scattered in lower crown
     for i in range(nfruit):
         ang = rnd.random() * math.pi * 2
@@ -57,7 +57,7 @@ def fruit_tree(species, leaf, fruit, fruit_r, nfruit, crown_n, seed0):
         cz = 1.7 + rnd.random() * 0.9
         def ff(pl, pw):
             return fruit
-        mb.blob((cx, cy, cz), fruit_r, ff, subdiv=1, jitter=0.03, seed=seed0 * 100 + i)
+        mb.blob((cx, cy, cz), fruit_r, ff, subdiv=1, jitter=0.03, seed=seed0 * 100 + i, mat=1)
     return mb
 
 
@@ -70,14 +70,16 @@ SPECS = {
 
 
 def main():
-    mat = L.material('TreeVCol', rough=0.85, double_sided=True)
+    bark_m = L.material('TreeBark', rough=0.9, double_sided=True)
+    leaf_m = L.material('TreeCanopy', rough=0.8, double_sided=True)
+    mat = [bark_m, leaf_m]
     os.makedirs(OUT, exist_ok=True)
     col = L.collection('orchard_build')
     for species, kw in SPECS.items():
         mb = fruit_tree(species, **kw)
         L.remove_object_tree('TRoot')
         root = L.empty('TRoot', col)
-        mb.build(species, [mat], col, parent=root)
+        mb.build(species, mat, col, parent=root)
         L.export_glb(root, os.path.join(OUT, f"{species}.glb"))
         print(f"  [{species}] tris={mb.tris}")
     print("[orchard] done")
@@ -115,13 +117,13 @@ def seasonal_tree(species, leaf, blossom, seed0):
                 def cf(pl, pw, cx=cx, cz=cz, br=br):
                     t = max(0, min(1, (pw[2] - (cz - br)) / (2 * br)))
                     return mix(deep, blossom, 0.35 + t * 0.65)
-                mb.blob((cx, cy, cz), br, cf, subdiv=1, squash=(1, 1, 0.85), jitter=0.2, seed=seed0 * 10 + i)
+                mb.blob((cx, cy, cz), br, cf, subdiv=1, squash=(1, 1, 0.85), jitter=0.2, seed=seed0 * 10 + i, mat=1)
         outs[variant] = mb
     return outs
 
 
 def main2():
-    mat2 = L.material('TreeVCol2', rough=0.85, double_sided=True)
+    mat2 = [L.material('TreeBark2', rough=0.9, double_sided=True), L.material('TreeCanopy2', rough=0.8, double_sided=True)]
     spring_c = {'pear': hexc('#F0EDE4'), 'apple': hexc('#F0D8DC'), 'peach': hexc('#F0B8C8'), 'citrus': hexc('#F0EDE4')}
     col2 = L.collection('orchard_seasonal')
     for species, kw in SPECS.items():
@@ -133,7 +135,7 @@ def main2():
                 continue  # 柑橘冬态与常态同（常绿）
             L.remove_object_tree('TRoot2')
             root = L.empty('TRoot2', col2)
-            mb.build(f"{species}_{variant}", [mat2], col2, parent=root)
+            mb.build(f"{species}_{variant}", mat2, col2, parent=root)
             L.export_glb(root, os.path.join(OUT, f"{species}_{variant}.glb"))
             print(f"  [{species}_{variant}] tris={mb.tris}")
     print("[orchard seasonal] done")
