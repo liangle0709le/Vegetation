@@ -164,5 +164,5 @@ export function buildLeafCardMesh(data: {
 /** 从树种/叶色估计卡片染色基准 */
 export function tintForSpecies(leafColor: THREE.ColorRepresentation): THREE.Color {
   // 卡片素材本身偏浅灰绿——目标色 × 增强系数
-  return new THREE.Color(leafColor).multiplyScalar(1.5);
+  return new THREE.Color(leafColor).multiplyScalar(2.1);
 }

@@ -48,7 +48,7 @@ const detailLayers = {
     diffuseColor.rgb *= mix(vec3(0.49,0.60,0.58),vec3(1.44,1.38,1.20),leafLight);
     // 真实叶片纹理（ambientCG ScatteredLeaves009, CC0）——叶面色相碎裂感
     vec3 leafTex = texture2D(farmLeaves, canopyUV * 0.9).rgb;
-    diffuseColor.rgb *= mix(vec3(1.0), leafTex * 2.0, 0.55);
+    diffuseColor.rgb *= 1.0 + (dot(leafTex, vec3(0.35,0.5,0.15)) - 0.38) * 0.7;
     diffuseColor.rgb *= 0.78 + 0.5 * dot(leafTex, vec3(0.35,0.5,0.15));
   `,
   ground: `
@@ -85,17 +85,12 @@ const detailLayers = {
                        * (0.81 + 0.30 * tileWeathering.g);
     // 真实陶瓦纹理（ambientCG RoofingTiles013A, CC0）沿屋面世界投影
     vec3 roofTex = texture2D(farmRoof, vec2(dot(farmWorld.xz, eave) / 1.4, dot(farmWorld.xz, uphill) / 1.9)).rgb;
-    diffuseColor.rgb *= mix(vec3(1.0), roofTex * 2.05, 0.62);
+    diffuseColor.rgb *= 1.0 + (dot(roofTex, vec3(0.35,0.5,0.15)) - 0.4) * 0.85;
   `,
   grassland: `
-    // 真实草地（ambientCG Grass007, CC0）双尺度：宏观色斑打破平绿 + 近景草叶细节
-    vec3 grassMacro = texture2D(farmGrass, farmWorld.xz * 0.045).rgb;
-    vec3 grassDetail = texture2D(farmGrass, farmWorld.xz * 0.62).rgb;
-    vec3 grassTex = mix(grassMacro, grassDetail, 0.42);
-    // 强调制：纹理色相对比直接驱动冷暖明暗变化
-    float glum = dot(grassTex, vec3(0.35, 0.5, 0.15));
-    diffuseColor.rgb *= mix(vec3(1.0), grassTex * 2.1, 0.62);
-    diffuseColor.rgb *= 0.72 + 0.62 * glum;
+    // 草地细节（ambientCG Grass007, CC0）——只取亮度变化，无色相污染、无宏观脏斑
+    vec3 grassTex = texture2D(farmGrass, farmWorld.xz * 0.38).rgb;
+    diffuseColor.rgb *= 1.0 + (dot(grassTex, vec3(0.35,0.5,0.15)) - 0.36) * 0.72;
   `,
   soilGround: `
     // 交互大田矩形内挖除 procedural 作物/土壤——防双层种植
@@ -104,14 +99,10 @@ const detailLayers = {
   if (abs(farmWorld.x - (-25.0)) < 6.5 && abs(farmWorld.z - (25.0)) < 4.5) discard;
   if (abs(farmWorld.x - (-12.0)) < 6.5 && abs(farmWorld.z - (35.0)) < 4.5) discard;
   if (abs(farmWorld.x - (6.0)) < 6.0 && abs(farmWorld.z - (19.0)) < 4.5) discard;
-    // 真实耕土（ambientCG Ground048, CC0）双尺度团粒结构
-    vec3 soilMacro = texture2D(farmSoil, farmWorld.xz * 0.09).rgb;
-    vec3 soilDetail = texture2D(farmSoil, farmWorld.xz * 0.8).rgb;
-    vec3 soilTex = mix(soilMacro, soilDetail, 0.45);
-    float slum = dot(soilTex, vec3(0.45, 0.35, 0.2));
-    diffuseColor.rgb *= mix(vec3(1.0), soilTex * 2.0, 0.66);
-    diffuseColor.rgb *= 0.7 + 0.66 * slum;
-    diffuseColor.rgb *= vec3(1.08, 0.9, 0.74); // 耕土暖棕——消除远观"水泥板"错觉
+    // 耕土团粒细节（ambientCG Ground048, CC0）——亮度归一，暖棕保留
+    vec3 soilTex = texture2D(farmSoil, farmWorld.xz * 0.5).rgb;
+    diffuseColor.rgb *= 1.0 + (dot(soilTex, vec3(0.35,0.5,0.15)) - 0.36) * 0.8;
+    diffuseColor.rgb *= vec3(1.08, 0.94, 0.8); // 耕土暖棕——消除远观"水泥板"错觉
   `,
   plaster: `
     vec2 wallUV = vec2(farmWorld.x + farmWorld.z, farmWorld.y);
@@ -119,27 +110,28 @@ const detailLayers = {
     diffuseColor.rgb *= vec3(0.87,0.86,0.85) + vec3(0.21,0.20,0.19) * lime.g;
     // 真实抹灰墙面（ambientCG Plaster007, CC0）——污渍与抹痕
     vec3 plasterTex = texture2D(farmPlaster, wallUV * vec2(0.22, 0.22)).rgb;
-    diffuseColor.rgb *= mix(vec3(1.0), plasterTex * 1.75, 0.55);
+    diffuseColor.rgb *= 1.0 + (dot(plasterTex, vec3(0.35,0.5,0.15)) - 0.42) * 0.55;
   `,
 
   wood: `
     // 真实木纹（ambientCG Planks037A, CC0）——板材肌理沿表面主方向
     vec2 woodUV = vec2(farmWorld.x + farmWorld.z, farmWorld.y * 1.4);
     vec3 woodTex = texture2D(farmWood, woodUV * 0.45).rgb;
-    diffuseColor.rgb *= mix(vec3(1.0), woodTex * 1.9, 0.66);
+    diffuseColor.rgb *= 1.0 + (dot(woodTex, vec3(0.35,0.5,0.15)) - 0.36) * 0.8;
   `,
   stone: `
     // 真实砖石（ambientCG Bricks097, CC0）——驳岸/桥/石阶
     vec2 stoneUV = vec2(farmWorld.x + farmWorld.z, farmWorld.y);
     vec3 stoneTex = texture2D(farmStone, stoneUV * 0.4).rgb;
-    diffuseColor.rgb *= mix(vec3(1.0), stoneTex * 1.85, 0.7);
+    diffuseColor.rgb *= 1.0 + (dot(stoneTex, vec3(0.35,0.5,0.15)) - 0.38) * 0.85;
   `,
   road: `
     // 真实碎石土路（ambientCG Ground111, CC0）世界空间平铺
     vec3 roadTex = texture2D(farmGravel, farmWorld.xz * 0.5).rgb;
     vec3 roadFine = texture2D(farmGravel, farmWorld.xz * 1.9).rgb;
-    diffuseColor.rgb *= mix(vec3(1.0), mix(roadTex, roadFine, 0.35) * 1.9, 0.68);
-    diffuseColor.rgb *= vec3(1.04, 0.88, 0.72); // 乡村土路暖棕化——碎石灰调去混凝土感
+    float rlum = dot(mix(roadTex, roadFine, 0.35), vec3(0.35,0.5,0.15));
+    diffuseColor.rgb *= 1.0 + (rlum - 0.36) * 0.9;
+    diffuseColor.rgb *= vec3(1.05, 0.95, 0.82); // 乡村土路暖棕化——碎石灰调去混凝土感
   `,
 };
 
