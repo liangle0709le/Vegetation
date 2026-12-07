@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { grassPBR, soilPBR } from './realTextures';
 
 // One offline, mipmapped detail texture shared by the banks, crop rows and tree crowns.
 // The native vertex colours still determine the colour of each field and species.
@@ -73,6 +74,18 @@ const detailLayers = {
     diffuseColor.rgb *= (0.96 + 0.14 * fade.x * flute - 0.22 * fade.y * (lip - 0.28))
                        * (0.81 + 0.30 * tileWeathering.g);
   `,
+  grassland: `
+    vec3 grassTex = texture2D(farmGrass, farmWorld.xz * 0.42).rgb;
+    vec3 grassFine = texture2D(farmGrass, farmWorld.xz * 1.7).rgb;
+    vec3 grassMix = mix(grassTex, grassFine, 0.35);
+    diffuseColor.rgb *= mix(vec3(1.0), grassMix * 1.9, 0.42);
+  `,
+  soilGround: `
+    vec3 soilTex = texture2D(farmSoil, farmWorld.xz * 0.38).rgb;
+    vec3 soilFine = texture2D(farmSoil, farmWorld.xz * 1.4).rgb;
+    vec3 soilMix = mix(soilTex, soilFine, 0.3);
+    diffuseColor.rgb *= mix(vec3(1.0), soilMix * 2.1, 0.5);
+  `,
   plaster: `
     vec2 wallUV = vec2(farmWorld.x + farmWorld.z, farmWorld.y);
     vec3 lime = texture2D(farmGrain, wallUV * vec2(0.78, 0.24)).rgb;
@@ -85,7 +98,9 @@ function surfaceType(name: string): keyof typeof detailLayers | undefined {
   if (/^VF_(Foliage|LeafBoughs)$/.test(name)) return 'foliage';
   if (/^(VH_Roof|VB_DarkTile)$/.test(name)) return 'roof';
   if (/^(VH_Wall|VB_WhiteWall)$/.test(name)) return 'plaster';
-  if (/VG_(Terrain|FieldSoil|FieldBund|CountryRoad)|Gravel|Loam|Humus|PaddyMud|GH_Ridge|SubsoilEarth|GrassBund/.test(name)) return 'ground';
+  if (/VG_Terrain|GrassBund/.test(name)) return 'grassland';
+  if (/VG_(FieldSoil|FieldBund)|Loam|Humus|PaddyMud|GH_Ridge|SubsoilEarth/.test(name)) return 'soilGround';
+  if (/VG_CountryRoad|Gravel/.test(name)) return 'ground';
 }
 
 export function detailedSurface(source: THREE.Material): THREE.Material {
@@ -99,6 +114,8 @@ export function detailedSurface(source: THREE.Material): THREE.Material {
   material.customProgramCacheKey = () => `farm-detail-${kind}`;
   material.onBeforeCompile = (shader) => {
     shader.uniforms.farmGrain = { value: grain };
+    shader.uniforms.farmGrass = { value: grassPBR().map };
+    shader.uniforms.farmSoil = { value: soilPBR().map };
     shader.vertexShader = 'varying vec3 farmWorld;\n' + shader.vertexShader.replace('#include <project_vertex>', `
       #include <project_vertex>
       vec4 samplePoint = vec4(transformed, 1.0);
@@ -107,7 +124,7 @@ export function detailedSurface(source: THREE.Material): THREE.Material {
       #endif
       farmWorld = (modelMatrix * samplePoint).xyz;
     `);
-    shader.fragmentShader = 'varying vec3 farmWorld; uniform sampler2D farmGrain;\n' + shader.fragmentShader;
+    shader.fragmentShader = 'varying vec3 farmWorld; uniform sampler2D farmGrain; uniform sampler2D farmGrass; uniform sampler2D farmSoil;\n' + shader.fragmentShader;
     shader.fragmentShader = shader.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + detailLayers[kind]);
   };
   materials.set(source, material);

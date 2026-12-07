@@ -4,6 +4,7 @@ import { useGLTF } from '@react-three/drei';
 import { assetUrl } from './dracoConfig';
 import { useGroundSampler } from './groundSampler';
 import { detailTexture } from './textureLib';
+import { barkPBR } from './realTextures';
 import { useHoverCursor } from './hoverCursor';
 
 type Species = 'pear' | 'apple' | 'peach' | 'citrus';
@@ -36,9 +37,15 @@ function OrchardPart({ source, placements, onInspect }: { source: THREE.Mesh; pl
   }, [source, placements]);
   const texturedMat = useMemo(() => {
     const m = (source.material as THREE.MeshLambertMaterial).clone();
-    if (m.map === null) {
-      // 双材质分离：树皮裂沟贴树干，簇叶质感贴树冠（按 blender 材质名识别）
-      m.map = detailTexture(m.name.toLowerCase().includes('bark') ? 'bark' : 'canopy');
+    // 双材质分离：真实树皮 PBR 贴树干，簇叶质感贴树冠（按 blender 材质名识别）
+    if (m.name.toLowerCase().includes('bark')) {
+      const pbr = barkPBR(1, 2);
+      m.map = pbr.map;
+      (m as unknown as THREE.MeshStandardMaterial).normalMap = pbr.normalMap;
+      // 树皮真实色已含棕色，顶点色乘法会过暗——提亮补偿
+      m.color.setRGB(1.35, 1.25, 1.15);
+    } else if (m.map === null) {
+      m.map = detailTexture('canopy');
     }
     return m;
   }, [source.material]);

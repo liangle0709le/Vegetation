@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { useGLTF } from '@react-three/drei';
 import { leafTextureForCrop, detailTexture } from './textureLib';
 import { useHoverCursor } from './hoverCursor';
+import { soilPBR } from './realTextures';
 import { useGroundSampler } from './groundSampler';
 import { assetUrl } from './dracoConfig';
 import { CROP_METADATA } from '../engine/phenologyEngine';
@@ -71,16 +72,8 @@ function useHuggingPlane(patch: Patch, yOffset: number, sampler: (x: number, z: 
 
 
 const soilTexCache = new Map<string, THREE.CanvasTexture>();
-function soilTexFor(patch: Patch): THREE.CanvasTexture {
-  const key = `${patch.crop}`;
-  let tex = soilTexCache.get(key);
-  if (!tex) {
-    tex = detailTexture('soil').clone();
-    tex.needsUpdate = true;
-    tex.repeat.set(patch.w / 5, patch.d / 5);
-    soilTexCache.set(key, tex);
-  }
-  return tex;
+function soilTexFor(patch: Patch): THREE.Texture {
+  return soilPBR(patch.w / 5, patch.d / 5).map;
 }
 
 const FieldPatch: React.FC<{ patch: Patch; stage: number; onInspect?: (crop: CropKey) => void }> = ({ patch, stage, onInspect }) => {
@@ -141,7 +134,7 @@ const FieldPatch: React.FC<{ patch: Patch; stage: number; onInspect?: (crop: Cro
     <group>
       {/* 田块土壤基底：逐顶点贴合地形起伏——点击弹出作物卡 */}
       <mesh position={[patch.cx, 0, patch.cz]} geometry={soilGeo} receiveShadow onClick={handleClick} {...hover}>
-        <meshStandardMaterial color={patch.soil} roughness={0.95} map={soilTexFor(patch)} />
+        <meshStandardMaterial color={'#c8bca8'} roughness={0.95} map={soilTexFor(patch)} normalMap={soilPBR().normalMap} normalScale={new THREE.Vector2(0.7, 0.7)} />
       </mesh>
       {patch.water && (
         <mesh position={[patch.cx, 0, patch.cz]} geometry={waterGeo} onClick={handleClick} {...hover}>
