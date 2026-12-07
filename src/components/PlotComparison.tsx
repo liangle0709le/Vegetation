@@ -47,10 +47,10 @@ export function PlotComparison({ open, plots, onClose }: PlotComparisonProps) {
               <tr key={plot.plotId} className="border-t border-slate-700">
                 <th scope="row" className="px-2.5 py-3 text-white">
                   {plot.plotId + 1} 号田
-                  <span className="block font-normal text-slate-400">{CROP_METADATA[plot.cropType].label.split(' (')[0]} · 阶段 {plot.growthStage}</span>
+                  <span className="block font-normal text-slate-400">{(CROP_METADATA[plot.cropType] ?? CROP_METADATA.wheat).label.split(' (')[0]} · 阶段 {plot.growthStage}</span>
                 </th>
                 <td className="px-2.5 py-3">
-                  {TERRAIN_METADATA[plot.terrainType].label.split(' (')[0]}
+                  {(TERRAIN_METADATA[plot.terrainType] ?? TERRAIN_METADATA.dryland).label.split(' (')[0]}
                   <span className="block text-slate-400">{plot.irrigated ? '灌溉中' : '已关闸'}</span>
                 </td>
                 <td className="px-2.5 py-3 tabular-nums">{plot.fertilizer}%</td>

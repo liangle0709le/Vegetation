@@ -254,7 +254,7 @@ export const App: React.FC = () => {
 
   const currentSolarTerm = SOLAR_TERMS[simState.solarTermIndex] || SOLAR_TERMS[0];
   const activePlot = simState.plots[activePlotId];
-  const activeCropMeta = CROP_METADATA[activePlot.cropType];
+  const activeCropMeta = CROP_METADATA[activePlot.cropType] ?? CROP_METADATA.wheat;
 
   useEffect(() => {
     const timeline = timelineRef.current;
@@ -384,11 +384,13 @@ export const App: React.FC = () => {
       const nextPlots = prev.plots.map((plot, i) => {
         const sy = sync.find((x) => x.plotIndex === i);
         if (!sy) return plot;
+        const safeCrop = (sy.cropType in CROP_METADATA ? sy.cropType : plot.cropType) as CropType;
+        const safeTerrain = (sy.terrainType in TERRAIN_METADATA ? sy.terrainType : plot.terrainType) as PlotTerrainType;
         return {
           ...plot,
-          terrainType: sy.terrainType as PlotTerrainType,
-          cropType: sy.cropType as CropType,
-          growthStage: sy.stage as GrowthStage,
+          terrainType: safeTerrain,
+          cropType: safeCrop,
+          growthStage: Math.max(0, Math.min(4, Math.round(sy.stage))) as GrowthStage,
           stageProgress: sy.stageProgress,
           accumulatedTemp: sy.gdd,
           healthScore: sy.health,
@@ -417,11 +419,13 @@ export const App: React.FC = () => {
       const nextPlots = prev.plots.map((plot, i) => {
         const sy = sync.find((x) => x.plotIndex === i);
         if (!sy) return plot;
+        const safeCrop = (sy.cropType in CROP_METADATA ? sy.cropType : plot.cropType) as CropType;
+        const safeTerrain = (sy.terrainType in TERRAIN_METADATA ? sy.terrainType : plot.terrainType) as PlotTerrainType;
         return {
           ...plot,
-          terrainType: sy.terrainType as PlotTerrainType,
-          cropType: sy.cropType as CropType,
-          growthStage: sy.stage as GrowthStage,
+          terrainType: safeTerrain,
+          cropType: safeCrop,
+          growthStage: Math.max(0, Math.min(4, Math.round(sy.stage))) as GrowthStage,
           stageProgress: sy.stageProgress,
           accumulatedTemp: sy.gdd,
           healthScore: sy.health,

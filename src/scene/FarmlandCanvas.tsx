@@ -17,6 +17,7 @@ import type { FruitSpecies } from './OrchardBand';
 import { FarmlandLandscape, CropCard, landscapeStageFor } from './FarmlandLandscape';
 import { DiseaseCard } from './DiseaseCard';
 import type { CropKey } from './FarmlandLandscape';
+import { ErrorBoundary } from '../components/ErrorBoundary';
 import { CameraPreset, CropType, PlotId, SimulationState, WeatherType } from '../types/simulation';
 
 type InsectObservation =
@@ -109,6 +110,7 @@ export const FarmlandCanvas: React.FC<FarmlandCanvasProps> = ({
 
   return (
     <>
+    <ErrorBoundary fallbackTitle="3D 农田场景加载或渲染异常">
     <Canvas
       shadows
       dpr={[1, 1.5]}
@@ -175,6 +177,7 @@ export const FarmlandCanvas: React.FC<FarmlandCanvasProps> = ({
         <InsectWorld timeOfDay={state.timeOfDay} dayOfYear={state.dayOfYear} weather={state.weather} onInspect={species => { setObserved({ species, source: 'ambient' }); setCropObserved(null); setFruitObserved(null); }} />
       </Suspense>
     </Canvas>
+    </ErrorBoundary>
     {observed && <SpeciesCard key={observed.species} arch={observed.species} onClose={() => setObserved(null)} />}
     {cropObserved && (
       <CropCard

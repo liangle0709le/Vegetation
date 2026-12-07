@@ -251,7 +251,7 @@ export const WorldEnvironment: React.FC<Props> = ({
       {SIGN_SPECS.map((spec, idx) => {
         const plot = plots[spec.plotId];
         const isSelected = activePlotId === spec.plotId;
-        const cropLabel = CROP_METADATA[plot.cropType].label.split(' ')[0];
+        const cropLabel = (CROP_METADATA[plot.cropType] ?? CROP_METADATA.wheat).label.split(' ')[0];
         return (
           <group
             key={spec.plotId}
