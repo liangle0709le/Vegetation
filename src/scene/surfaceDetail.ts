@@ -57,6 +57,12 @@ const detailLayers = {
     diffuseColor.rgb *= 0.64 + 0.26*loam.r + 0.22*loam.g + 0.20*broadGrain.b;
   `,
   plantedRows: `
+    // 交互大田矩形内挖除 procedural 作物/土壤——防双层种植
+  if (abs(farmWorld.x - (-10.0)) < 7.5 && abs(farmWorld.z - (24.0)) < 4.5) discard;
+  if (abs(farmWorld.x - (6.0)) < 7.0 && abs(farmWorld.z - (29.0)) < 4.5) discard;
+  if (abs(farmWorld.x - (-25.0)) < 6.5 && abs(farmWorld.z - (25.0)) < 4.5) discard;
+  if (abs(farmWorld.x - (-12.0)) < 6.5 && abs(farmWorld.z - (35.0)) < 4.5) discard;
+  if (abs(farmWorld.x - (6.0)) < 6.0 && abs(farmWorld.z - (19.0)) < 4.5) discard;
     vec3 bedGrain = texture2D(farmGrain, farmWorld.xz * 0.43).rgb;
     vec3 plantedGrain = texture2D(farmGrain, farmWorld.xz * 1.65).rgb;
     vec3 rowFace = normalize(cross(dFdx(farmWorld), dFdy(farmWorld)));
@@ -92,6 +98,12 @@ const detailLayers = {
     diffuseColor.rgb *= 0.72 + 0.62 * glum;
   `,
   soilGround: `
+    // 交互大田矩形内挖除 procedural 作物/土壤——防双层种植
+  if (abs(farmWorld.x - (-10.0)) < 7.5 && abs(farmWorld.z - (24.0)) < 4.5) discard;
+  if (abs(farmWorld.x - (6.0)) < 7.0 && abs(farmWorld.z - (29.0)) < 4.5) discard;
+  if (abs(farmWorld.x - (-25.0)) < 6.5 && abs(farmWorld.z - (25.0)) < 4.5) discard;
+  if (abs(farmWorld.x - (-12.0)) < 6.5 && abs(farmWorld.z - (35.0)) < 4.5) discard;
+  if (abs(farmWorld.x - (6.0)) < 6.0 && abs(farmWorld.z - (19.0)) < 4.5) discard;
     // 真实耕土（ambientCG Ground048, CC0）双尺度团粒结构
     vec3 soilMacro = texture2D(farmSoil, farmWorld.xz * 0.09).rgb;
     vec3 soilDetail = texture2D(farmSoil, farmWorld.xz * 0.8).rgb;
@@ -99,6 +111,7 @@ const detailLayers = {
     float slum = dot(soilTex, vec3(0.45, 0.35, 0.2));
     diffuseColor.rgb *= mix(vec3(1.0), soilTex * 2.0, 0.66);
     diffuseColor.rgb *= 0.7 + 0.66 * slum;
+    diffuseColor.rgb *= vec3(1.08, 0.9, 0.74); // 耕土暖棕——消除远观"水泥板"错觉
   `,
   plaster: `
     vec2 wallUV = vec2(farmWorld.x + farmWorld.z, farmWorld.y);
@@ -126,6 +139,7 @@ const detailLayers = {
     vec3 roadTex = texture2D(farmGravel, farmWorld.xz * 0.5).rgb;
     vec3 roadFine = texture2D(farmGravel, farmWorld.xz * 1.9).rgb;
     diffuseColor.rgb *= mix(vec3(1.0), mix(roadTex, roadFine, 0.35) * 1.9, 0.68);
+    diffuseColor.rgb *= vec3(1.04, 0.88, 0.72); // 乡村土路暖棕化——碎石灰调去混凝土感
   `,
 };
 

@@ -490,9 +490,9 @@ FIELD_KINDS = {
     #        soil, row colour, spacing, ridge height
     "rice": (hexc("#5f6b50"), hexc("#7fa84c"), 0.95, 0.16),
     "veg": (hexc("#6b5a40"), hexc("#46783a"), 1.15, 0.26),
-    "young": (hexc("#857455"), hexc("#9cb862"), 0.9, 0.14),
+    "young": (hexc("#6e5f43"), hexc("#9cb862"), 0.9, 0.14),
     "rape": (hexc("#6b5e42"), hexc("#c4b55a"), 1.0, 0.24),
-    "fallow": (hexc("#80684e"), hexc("#69543e"), 1.0, 0.12),
+    "fallow": (hexc("#68543c"), hexc("#69543e"), 1.0, 0.12),
     "lush": (hexc("#5a4c37"), hexc("#588a40"), 1.05, 0.3),
 }
 FIELD_WEIGHTS = [("veg", 4), ("young", 3), ("rice", 3), ("lush", 4), ("rape", 1), ("fallow", 1)]
@@ -597,7 +597,7 @@ for args, kw in [((6, -4, 26, 80, 190, 350), {}),                 # south/south-
 rect_field_system(-31, -3.2, -31, -17.2, size=((9, 13), (6.5, 8)))   # trial strips south of the station
 rect_field_system(3.2, 12.5, -31, -17.2, size=((9, 10), (6.5, 8)))
 rect_field_system(24, 64, -18, 34, rot=math.radians(8))
-rect_field_system(-58, -22, -6, 36, rot=math.radians(-6))
+rect_field_system(-58, -38, -6, 36, rot=math.radians(-6))  # 东界-38（rot-6°剪切+3.8m，实际到-34）：让出 x-33..-22 给玉米大田
 print(f"[village] fields placed: {len(FIELDS)}")
 
 ZONES.append(POND_ZONE)
@@ -1094,6 +1094,8 @@ for key, (acc, cnt, mats, top) in pts_by_cell.items():
         continue
     legacy_trees.append((p, kind, top))
 for p, kind, top in legacy_trees:
+    if in_water(p.x, p.y, margin=1.5):
+        continue  # 原位树落水即弃种
     if "Willow" in kind:
         name = "Tree_Willow"
     elif "Bamboo" in kind:
@@ -1143,7 +1145,7 @@ for k in range(28):
     t = k / 28 * math.tau
     x = POND["cx"] + (POND["rx"] + 4.5) * math.cos(t) * pc - (POND["ry"] + 4.5) * math.sin(t) * ps
     y = POND["cy"] + (POND["rx"] + 4.5) * math.cos(t) * ps + (POND["ry"] + 4.5) * math.sin(t) * pc
-    if rng.random() < 0.6 and not excluded(x, y, margin=0.2, structures=False, skip=("field",)):
+    if rng.random() < 0.6 and not excluded(x, y, margin=1.4, structures=False, skip=("field",)) and not in_water(x, y, margin=1.8):
         place(TREES, rng.choice(["Tree_Willow", "Tree_Camphor_B"]), near_grp, x, y, rng.uniform(0.8, 1.1))
 
 # 3) hedgerows & shrubs along field edges and garden clumps

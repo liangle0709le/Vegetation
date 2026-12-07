@@ -62,6 +62,12 @@ export const CameraRig: React.FC<Props> = ({ preset, autoRotate }) => {
     isTransitioning.current = true;
   }, [preset, camera, portraitAspect]);
 
+  useEffect(() => {
+    if (import.meta.env.DEV && controlsRef.current) {
+      (window as unknown as { __CONTROLS?: OrbitControlsImpl }).__CONTROLS = controlsRef.current;
+    }
+  });
+
   useFrame((_, delta) => {
     if (!controlsRef.current) return;
     if (isTransitioning.current) {

@@ -57,9 +57,10 @@ const DevSceneHook: React.FC = () => {
   const camera = useThree((s) => s.camera);
   React.useEffect(() => {
     if (import.meta.env.DEV) {
-      const w = window as unknown as { __SCENE?: THREE.Scene; __CAMERA?: THREE.Camera };
+      const w = window as unknown as { __SCENE?: THREE.Scene; __CAMERA?: THREE.Camera; __THREE?: typeof THREE };
       w.__SCENE = scene;
       w.__CAMERA = camera;
+      w.__THREE = THREE;
     }
   }, [scene, camera]);
   return null;
