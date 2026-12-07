@@ -139,7 +139,7 @@
 
 .species-observation {
   position: absolute;
-  z-index: 6;
+  z-index: 40;
   top: max(6rem, env(safe-area-inset-top));
   left: 50%;
   transform: translateX(-50%);

@@ -10,6 +10,8 @@ import { CelestialAndLighting } from './CelestialAndLighting';
 import { WorldEnvironment } from './WorldEnvironment';
 import { ModularPlot } from './ModularPlot';
 import { WeatherParticles } from './WeatherParticles';
+import { LocustSwarm } from './LocustSwarm';
+import { EarthquakeShake } from './EarthquakeShake';
 import { CameraRig } from './CameraRig';
 import { InsectWorld, SpeciesCard } from './InsectWorld';
 import { OrchardBand, FruitTreeCard } from './OrchardBand';
@@ -71,6 +73,8 @@ interface FarmlandCanvasProps {
   activePlotId: PlotId;
   cameraPreset: CameraPreset;
   autoRotateCamera: boolean;
+  disaster?: import('../engine/disasters').DisasterType | null;
+  disasterKey?: number;
   onSelectPlot: (plotId: PlotId, openProverbModal?: boolean) => void;
   onClickWeatherStation: () => void;
 }
@@ -80,6 +84,8 @@ export const FarmlandCanvas: React.FC<FarmlandCanvasProps> = ({
   activePlotId,
   cameraPreset,
   autoRotateCamera,
+  disaster = null,
+  disasterKey = 0,
   onSelectPlot,
   onClickWeatherStation,
 }) => {
@@ -127,6 +133,7 @@ export const FarmlandCanvas: React.FC<FarmlandCanvasProps> = ({
           timeOfDay={state.timeOfDay}
           solarTermIndex={state.solarTermIndex}
           weather={state.weather}
+          disaster={disaster}
         />
 
         <WorldEnvironment
@@ -150,7 +157,9 @@ export const FarmlandCanvas: React.FC<FarmlandCanvasProps> = ({
           />
         ))}
 
-        <WeatherParticles weather={state.weather} rainfall={state.rainfall} />
+        <WeatherParticles weather={state.weather} rainfall={state.rainfall} disaster={disaster} />
+        {disaster === 'locust' && <LocustSwarm />}
+        {disaster === 'earthquake' && <EarthquakeShake key={disasterKey} />}
 
         <InsectWorld timeOfDay={state.timeOfDay} dayOfYear={state.dayOfYear} weather={state.weather} onInspect={species => { setObserved({ species, source: 'ambient' }); setCropObserved(null); setFruitObserved(null); }} />
         <OrchardBand dayOfYear={state.dayOfYear} onInspect={(sp) => { setFruitObserved(sp); setCropObserved(null); setObserved(null); }} />

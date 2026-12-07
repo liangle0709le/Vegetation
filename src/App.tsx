@@ -26,6 +26,7 @@ import {
   Wind,
 } from 'lucide-react';
 import { FarmlandCanvas } from './scene/FarmlandCanvas';
+import { DISASTERS, rollDisaster, rollWeatherForTerm, seasonOfDayOfYear, type ActiveDisaster, type DisasterType } from './engine/disasters';
 import {
   HighlightZone,
   OnboardingGuide,
@@ -95,6 +96,9 @@ export const App: React.FC = () => {
   const [showScienceModal, setShowScienceModal] = useState<boolean>(false);
   const [showScenarioDrawer, setShowScenarioDrawer] = useState<boolean>(false);
   const [mobilePanel, setMobilePanel] = useState<'none' | 'tools' | 'weather' | 'plot' | 'calendar'>('none');
+  const [disaster, setDisaster] = useState<ActiveDisaster | null>(null);
+  const [disasterKey, setDisasterKey] = useState(0);
+  const [disasterDismissed, setDisasterDismissed] = useState(false);
   const [consoleFolded, setConsoleFolded] = useState(false);
   const [showComparison, setShowComparison] = useState(false);
   const timelineRef = useRef<HTMLDivElement>(null);
@@ -216,6 +220,17 @@ export const App: React.FC = () => {
 
   const handleSelectSolarTerm = (idx: number) => {
     const term = SOLAR_TERMS[idx];
+    // 天气不再按节气固定——按季节概率 roll（冬季也有晴天！）
+    const season = seasonOfDayOfYear(term.dayOfYear);
+    const rolledWeather = rollWeatherForTerm(term.defaultWeather, season) as SimulationState['weather'];
+    // 灾害 roll：无活跃灾害时按季节概率判定
+    if (!disaster) {
+      const rolled = rollDisaster(term.dayOfYear);
+      if (rolled) {
+        // 延迟一拍触发，先让节气切换完成
+        window.setTimeout(() => triggerDisaster(rolled), 60);
+      }
+    }
     setSimState((prev) =>
       evaluateSimulation(
         {
@@ -226,12 +241,46 @@ export const App: React.FC = () => {
           temperature: term.defaultTemp,
           rainfall: term.defaultRainfall,
           sunlight: term.defaultSunlight,
-          weather: term.defaultWeather,
+          weather: rolledWeather,
         },
         prev.plots,
         autoSyncStageWithTerm
       )
     );
+  };
+
+  // 触发灾害：环境改写 + 作物损害一次结算（健康损失持续——灾害的"灾后遗症"）
+  const triggerDisaster = (type: DisasterType) => {
+    const spec = DISASTERS[type];
+    setDisaster({ type, remainingDays: spec.durationDays, triggeredAtTerm: simState.solarTermName });
+    setDisasterKey((k) => k + 1);
+    setDisasterDismissed(false);
+    setSimState((prev) => {
+      const { plots, ...environment } = prev;
+      const env = { ...environment };
+      if (spec.env.sunlightMul) env.sunlight = Math.round(env.sunlight * spec.env.sunlightMul);
+      if (spec.env.tempAdd) env.temperature = Math.round((env.temperature + spec.env.tempAdd) * 10) / 10;
+      if (spec.env.rainfallSet) env.rainfall = spec.env.rainfallSet;
+      if (spec.env.weatherOverride) env.weather = spec.env.weatherOverride;
+      // 先让 sandbox 按灾后环境重算，再在结果上结算灾害直接损害（否则会被重算覆盖）
+      const evaluated = evaluateSimulation(env, plots, false);
+      const hitPlots = evaluated.plots.map((plot) => {
+        let hit = spec.impact.healthHit;
+        // 台风对高秆作物（玉米/水稻 3 期以上）倒伏加重
+        if (spec.impact.extraForTallCrops && (plot.cropType === 'maize' || plot.cropType === 'rice') && plot.growthStage >= 3) {
+          hit += spec.impact.extraForTallCrops;
+        }
+        if (spec.impact.greenhouseHit && plot.terrainType === 'greenhouse') {
+          hit += spec.impact.greenhouseHit;
+        }
+        return {
+          ...plot,
+          healthScore: Math.max(5, Math.round((plot.healthScore - hit) * 10) / 10),
+          estimatedYield: Math.round(plot.estimatedYield * spec.impact.yieldMul),
+        };
+      }) as SimulationState['plots'];
+      return { ...evaluated, plots: hitPlots };
+    });
   };
 
   const updateGlobalEnv = (
@@ -497,6 +546,8 @@ export const App: React.FC = () => {
           activePlotId={activePlotId}
           cameraPreset={cameraPreset}
           autoRotateCamera={autoRotateCamera || appMode === null}
+          disaster={disaster?.type ?? null}
+          disasterKey={disasterKey}
           onSelectPlot={handleSelectPlotFrom3D}
           onClickWeatherStation={() => {
             if (!showLab && appMode === 'free') {
@@ -505,6 +556,33 @@ export const App: React.FC = () => {
             }
           }}
         />
+
+        {/* 灾害事件横幅——机理/农谚/防御教学卡 */}
+        {disaster && !disasterDismissed && (
+          <div className="fixed top-20 left-1/2 -translate-x-1/2 z-[45] w-[min(30rem,calc(100%-2rem))] rounded-2xl border border-amber-500/50 bg-slate-900/92 backdrop-blur-md shadow-2xl p-4 space-y-2">
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="text-2xl">{DISASTERS[disaster.type].icon}</span>
+                <div>
+                  <strong className="text-amber-300 text-base">{DISASTERS[disaster.type].name}来袭</strong>
+                  <div className="text-[10px] text-slate-400">触发于{disaster.triggeredAtTerm} · 预计持续{disaster.remainingDays}天</div>
+                </div>
+              </div>
+              <button type="button" onClick={() => setDisasterDismissed(true)}
+                className="text-xs px-2 py-1 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 shrink-0">知道了</button>
+            </div>
+            <div className="text-xs text-amber-100/90 leading-relaxed border-l-2 border-amber-500/60 pl-2">
+              {DISASTERS[disaster.type].folklore}
+            </div>
+            <div className="text-xs text-slate-300 leading-relaxed">
+              <span className="text-rose-300 font-medium">灾害机理：</span>{DISASTERS[disaster.type].mechanism}
+            </div>
+            <div className="text-xs text-slate-300 leading-relaxed">
+              <span className="text-emerald-300 font-medium">农业防御：</span>{DISASTERS[disaster.type].defense}
+            </div>
+            <div className="text-[10px] text-slate-500">四田健康度与产量预估已按灾害强度结算——点「模拟 7 天」观察灾后恢复</div>
+          </div>
+        )}
       </div>
 
       {/* Mouse Gesture Hint Pill */}
@@ -826,6 +904,31 @@ export const App: React.FC = () => {
               <div className="text-[10px]">{w.label.split(' ')[1]}</div>
             </button>
           ))}
+        </div>
+
+        {/* 灾害演练——教学演示手动触发 */}
+        <div className="rounded-xl bg-slate-800/50 border border-slate-700/60 p-2">
+          <div className="text-[10px] text-slate-400 mb-1.5 flex items-center justify-between">
+            <span>⚠️ 灾害演练（教学演示）</span>
+            {disaster && <span className="text-amber-300">进行中：{DISASTERS[disaster.type].name} 余{disaster.remainingDays}天</span>}
+          </div>
+          <div className="grid grid-cols-6 gap-1">
+            {(Object.keys(DISASTERS) as DisasterType[]).map((key) => (
+              <button
+                key={key}
+                type="button"
+                title={DISASTERS[key].name}
+                onClick={() => triggerDisaster(key)}
+                className={`py-1 rounded-lg text-sm transition border ${
+                  disaster?.type === key
+                    ? 'bg-amber-500/30 border-amber-400'
+                    : 'bg-slate-800/70 border-transparent hover:bg-slate-700'
+                }`}
+              >
+                {DISASTERS[key].icon}
+              </button>
+            ))}
+          </div>
         </div>
 
         <div className="space-y-2 text-xs">
@@ -1330,7 +1433,24 @@ export const App: React.FC = () => {
             </button>
             <button
               type="button"
-              onClick={() => setSimState((state) => advanceSimulation(state, 7))}
+              onClick={() => {
+                setSimState((state) => {
+                  const next = advanceSimulation(state, 7);
+                  // 7 天后天气随季节重新 roll——晴天不再缺席冬天
+                  const season = seasonOfDayOfYear(next.dayOfYear);
+                  next.weather = rollWeatherForTerm(next.weather, season) as SimulationState['weather'];
+                  return next;
+                });
+                // 灾害持续天数消耗
+                setDisaster((d) => {
+                  if (!d) {
+                    // 无活跃灾害时，7 天推进也有小概率遭遇灾害
+                    return d;
+                  }
+                  const left = d.remainingDays - 7;
+                  return left > 0 ? { ...d, remainingDays: left } : null;
+                });
+              }}
               className="rounded-lg px-2 py-1 text-xs font-semibold bg-emerald-400 text-slate-950 hover:bg-emerald-300"
               title="按当前气象与管理条件推进七天"
             >

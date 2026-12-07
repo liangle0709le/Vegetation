@@ -18,7 +18,7 @@ export function CinematicPostFX() {
 
   const composer = useMemo(() => {
     const c = new EffectComposer(gl, {
-      multisampling: 4, // WebGL2 MSAA——补偿 composer 丢失的默认抗锯齿
+      multisampling: 2, // WebGL2 MSAA——补偿 composer 丢失的默认抗锯齿（2x 兼顾性能）
       frameBufferType: THREE.HalfFloatType,
     });
     c.addPass(new RenderPass(scene, camera));
@@ -37,8 +37,21 @@ export function CinematicPostFX() {
 
   useEffect(() => () => composer.dispose(), [composer]);
 
-  useFrame((_, delta) => {
+  // 自适应性能：滚动 fps 低于阈值持续则禁用 AO pass（保帧率优先）
+  const perfRef = useMemo(() => ({ acc: 0, frames: 0, lowTime: 0, degraded: false }), []);
+
+  useFrame((state, delta) => {
     if (photoModeState.active) return; // 光追照片模式接管中
+    const perf = perfRef;
+    if (!perf.degraded && delta > 0) {
+      const fps = 1 / delta;
+      perf.lowTime = fps < 42 ? perf.lowTime + delta : 0;
+      if (perf.lowTime > 2.5) {
+        perf.degraded = true;
+        const aoPass = composer.passes.find((p) => p instanceof N8AOPostPass);
+        if (aoPass) { aoPass.enabled = false; console.info('[perf] 帧率不足，已自动关闭 AO 保流畅'); }
+      }
+    }
     composer.render(delta);
   }, 1);
 

@@ -10,7 +10,18 @@ interface Props {
   timeOfDay: number;       // 0 ~ 24
   solarTermIndex: number;  // 0 ~ 23
   weather: WeatherType;
+  disaster?: import('../engine/disasters').DisasterType | null;
 }
+
+// 灾害大气改写表：zenith/horizon 色调 + 雾密度 + 隐藏日盘
+const DISASTER_ATMO: Record<string, { zenith: string; horizon: string; fog: number; dimSun: number }> = {
+  sandstorm:  { zenith: '#b0702e', horizon: '#e0aa58', fog: 0.0155, dimSun: 0.5 },
+  haze:       { zenith: '#8f948e', horizon: '#b8b4a4', fog: 0.0150, dimSun: 0.35 },
+  typhoon:    { zenith: '#39434e', horizon: '#6a7680', fog: 0.0160, dimSun: 1.0 },
+  stormSurge: { zenith: '#46525c', horizon: '#7d8a94', fog: 0.0120, dimSun: 1.0 },
+  locust:     { zenith: '#8a8458', horizon: '#c8bd8a', fog: 0.0055, dimSun: 0.1 },
+  earthquake: { zenith: '#00000000', horizon: '#00000000', fog: 0, dimSun: 0 },
+};
 
 // Sun & moon ride a 285 m celestial sphere inside the 340 m sky dome, beyond the far ranges.
 const ORBIT_RADIUS = 285;
@@ -81,7 +92,7 @@ function createSkyMaterial() {
   });
 }
 
-export const CelestialAndLighting: React.FC<Props> = ({ timeOfDay, solarTermIndex, weather }) => {
+export const CelestialAndLighting: React.FC<Props> = ({ timeOfDay, solarTermIndex, weather, disaster }) => {
   const { scene: threeScene, camera } = useThree();
   const skyGltf = useGLTF(assetUrl('models/terrain/sky_dome.glb'));
   const sunGltf = useGLTF(assetUrl('models/props/sun.glb'));
@@ -186,6 +197,14 @@ export const CelestialAndLighting: React.FC<Props> = ({ timeOfDay, solarTermInde
     } else if (weather === 'drought') {
       work.horizon.lerp(HAZE_DROUGHT, 0.35 * dayFactor);
     }
+    // ---- 灾害大气改写：沙尘暴橙黄/雾霾灰黄/台风 storm dark/蝗灾昏黄
+    const datmo = disaster ? DISASTER_ATMO[disaster] : null;
+    if (datmo && datmo.fog > 0) {
+      const dk = Math.min(1, 0.55 + 0.45 * dayFactor);
+      work.zenith.lerp(new THREE.Color(datmo.zenith), dk * 0.95);
+      work.horizon.lerp(new THREE.Color(datmo.horizon), dk);
+      atmosphere.overcast = true;
+    }
     atmosphere.zenith.copy(work.zenith);
     atmosphere.horizon.copy(work.horizon);
 
@@ -196,8 +215,9 @@ export const CelestialAndLighting: React.FC<Props> = ({ timeOfDay, solarTermInde
     u.uGlow.value = sunY > -0.05 ? (isOvercast ? 0.15 : 0.55 + duskFactor * 0.9) : nightFactor * 0.08;
 
     // Exponential atmospheric fog matching horizon
-    const density =
+    let density =
       weather === 'rainy' ? 0.0095 : weather === 'snowy' ? 0.0085 : weather === 'cloudy' ? 0.006 : weather === 'drought' ? 0.0052 : 0.0034;
+    if (datmo && datmo.fog > 0) density = Math.max(density, datmo.fog);
     if (!(threeScene.fog instanceof THREE.FogExp2)) {
       threeScene.fog = new THREE.FogExp2(work.horizon.getHex(), density);
     }
@@ -217,7 +237,7 @@ export const CelestialAndLighting: React.FC<Props> = ({ timeOfDay, solarTermInde
     if (sunGroupRef.current) {
       sunGroupRef.current.position.copy(sunDir).multiplyScalar(ORBIT_RADIUS);
       sunGroupRef.current.quaternion.copy(camera.quaternion);
-      sunGroupRef.current.visible = weather !== 'rainy' && weather !== 'snowy' && sunY > -0.06;
+      sunGroupRef.current.visible = weather !== 'rainy' && weather !== 'snowy' && sunY > -0.06 && !(datmo && datmo.dimSun >= 1);
     }
     if (moonGroupRef.current) {
       moonGroupRef.current.position.copy(moonDir).multiplyScalar(ORBIT_RADIUS);
@@ -237,7 +257,8 @@ export const CelestialAndLighting: React.FC<Props> = ({ timeOfDay, solarTermInde
     // Main directional light (tracks Sun by day, Moon by night!)
     const light = dirLightRef.current;
     if (light) {
-      const weatherMult = isOvercast ? 0.38 : weather === 'drought' ? 1.15 : 1.0;
+      let weatherMult = isOvercast ? 0.38 : weather === 'drought' ? 1.15 : 1.0;
+      if (datmo && datmo.dimSun > 0) weatherMult *= (1 - datmo.dimSun * 0.75);
       if (sunY > -0.02) {
         light.position.copy(sunDir).multiplyScalar(90);
         work.light.copy(SUN_LOW).lerp(SUN_HIGH, THREE.MathUtils.smoothstep(sunY, 0.04, 0.45));
