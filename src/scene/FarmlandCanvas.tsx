@@ -1,5 +1,6 @@
 import React, { Suspense, useEffect, useState } from 'react';
 import * as THREE from 'three';
+import { CinematicPostFX } from './CinematicPostFX';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import './dracoConfig';
@@ -116,6 +117,7 @@ export const FarmlandCanvas: React.FC<FarmlandCanvasProps> = ({
       <WindShaderClock weather={state.weather} />
       <CameraRig preset={cameraPreset} autoRotate={autoRotateCamera} />
       <DevSceneHook />
+      <CinematicPostFX />
 
       <Suspense fallback={<LoadingOverlay />}>
         <CelestialAndLighting
