@@ -698,79 +698,87 @@ export const App: React.FC = () => {
                   🏛️ {activeCollege ? `${COLLEGE_LABELS[activeCollege]} ▾` : '选择学院'}
                 </button>
 
-                <button
-                  onClick={() => {
-                    if (!activeCollege) {
-                      handleOpenCollegeDirectory();
-                      return;
-                    }
-                    handleSelectTeachingTab('course');
-                  }}
-                  className={`px-2.5 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1 transition ${
-                    activeCollege !== null && teachingTab === 'course' && !showLab && !showTeachingMode
-                      ? 'bg-teal-400 text-slate-950 border-teal-300 shadow'
-                      : 'bg-teal-500/20 hover:bg-teal-500/35 border-teal-400/50 text-teal-100'
-                  }`}
-                  title="查看当前学院专属课程演示"
-                >
-                  🎯 院内课程
-                </button>
+                {activeCollege !== null && (
+                  <>
+                    <button
+                      onClick={() => handleSelectTeachingTab('course')}
+                      className={`px-2.5 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1 transition ${
+                        teachingTab === 'course' && !showLab && !showTeachingMode
+                          ? 'bg-teal-400 text-slate-950 border-teal-300 shadow'
+                          : 'bg-teal-500/20 hover:bg-teal-500/35 border-teal-400/50 text-teal-100'
+                      }`}
+                      title="当前学院专属示范课例"
+                    >
+                      🎯 示范课例
+                    </button>
 
-                <button
-                  onClick={() => handleSelectTeachingTab('fourplot')}
-                  className={`px-2.5 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1 transition ${
-                    teachingTab === 'fourplot' && showTeachingMode
-                      ? 'bg-emerald-400 text-slate-950 border-emerald-300 shadow'
-                      : 'bg-emerald-500/20 hover:bg-emerald-500/35 border-emerald-400/50 text-emerald-100'
-                  }`}
-                  title="冬小麦 / 水稻 / 油菜 / 玉米四田二十四节气全周期平行对比推演"
-                >
-                  📚 四田全周期推演
-                </button>
+                    <button
+                      onClick={() => handleSelectTeachingTab('lab')}
+                      className={`px-2.5 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1 transition ${
+                        teachingTab === 'lab' && showLab
+                          ? 'bg-purple-400 text-slate-950 border-purple-300 shadow'
+                          : 'bg-purple-500/25 hover:bg-purple-500/40 border-purple-400/50 text-purple-100'
+                      }`}
+                      title="当前学院专属对照探究实验 · 自定义天气参数 · CSV导出"
+                    >
+                      🔬 院内实验
+                    </button>
 
-                <button
-                  onClick={() => handleSelectTeachingTab('lab')}
-                  className={`px-2.5 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1 transition ${
-                    teachingTab === 'lab' && showLab
-                      ? 'bg-purple-400 text-slate-950 border-purple-300 shadow'
-                      : 'bg-purple-500/25 hover:bg-purple-500/40 border-purple-400/50 text-purple-100'
-                  }`}
-                  title="10个单变量对照实验 · 自定义天气参数 · CSV导出"
-                >
-                  🔬 探究实验室
-                </button>
+                    {(activeCollege === 'agronomy' || activeCollege === 'horticulture') && (
+                      <button
+                        onClick={() => handleSelectTeachingTab('fourplot')}
+                        className={`px-2.5 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1 transition ${
+                          teachingTab === 'fourplot' && showTeachingMode
+                            ? 'bg-emerald-400 text-slate-950 border-emerald-300 shadow'
+                            : 'bg-emerald-500/20 hover:bg-emerald-500/35 border-emerald-400/50 text-emerald-100'
+                        }`}
+                        title={
+                          activeCollege === 'horticulture'
+                            ? '园艺作物（番茄/草莓/黄瓜/茄子）四田全周期平行推演'
+                            : '大田作物（冬小麦/水稻/油菜/夏玉米）四田全周期平行推演'
+                        }
+                      >
+                        📚 {activeCollege === 'horticulture' ? '园艺四田' : '大田四田'}
+                      </button>
+                    )}
 
-                <button
-                  onClick={() => setShowBio(true)}
-                  className="px-2.5 py-1.5 rounded-xl bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-400/50 text-emerald-100 text-xs font-semibold flex items-center gap-1 transition"
-                  title="232种昆虫/螨 + 122种病害图鉴 · 发生条件与文献溯源"
-                >
-                  📖 生物百科
-                </button>
+                    {activeCollege === 'plant-protection' && (
+                      <button
+                        onClick={() => setShowBio(true)}
+                        className="px-2.5 py-1.5 rounded-xl bg-amber-500/25 hover:bg-amber-500/40 border border-amber-400/50 text-amber-100 text-xs font-semibold flex items-center gap-1 transition"
+                        title="232种昆虫/螨 + 122种病害图鉴 · 发生条件与文献溯源"
+                      >
+                        📖 生物百科
+                      </button>
+                    )}
+
+                    {activeCollege === 'horticulture' && (
+                      <button
+                        onClick={() => { setMobilePanel('none'); setTeardownModal({ open: true, type: 'solar' }); }}
+                        className="px-2.5 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/50 text-sky-100 text-xs font-semibold flex items-center gap-1 transition"
+                        title="打开日光温室 & 玻璃连栋温室交互式 3D 结构拆解教具"
+                      >
+                        🏗️ 温室拆解
+                      </button>
+                    )}
+                  </>
+                )}
 
                 <button
                   onClick={() => setShowReferences(true)}
-                  className="px-2.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-100 text-xs font-semibold flex items-center gap-1 transition"
+                  className="px-2.5 py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-amber-400/40 text-amber-200 text-xs font-semibold flex items-center gap-1 transition"
                   title="CropGrow 公式说明 · 作物三基点参数表 · 标准参考文献目录"
                 >
                   🎓 学术背书
                 </button>
 
                 <button
-                  onClick={() => { setMobilePanel('none'); setTeardownModal({ open: true, type: 'solar' }); }}
-                  className="px-2.5 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/50 text-sky-100 text-xs font-semibold flex items-center gap-1 transition"
-                  title="打开日光温室 & 玻璃连栋温室交互式 3D 结构拆解教具"
-                >
-                  🏗️ 温室拆解
-                </button>
-
-                <button
                   onClick={() => { setMobilePanel('none'); setShowTeachingGuide(true); }}
-                  className="px-2.5 py-1.5 rounded-xl bg-pink-500/20 hover:bg-pink-500/35 border border-pink-400/50 text-pink-200 text-xs font-semibold flex items-center gap-1 transition"
+                  className="p-1.5 rounded-xl bg-pink-500/20 hover:bg-pink-500/35 border border-pink-400/50 text-pink-200 transition"
                   title="查看教学模式 4 步使用说明"
+                  aria-label="教学指引"
                 >
-                  <HelpCircle className="w-3.5 h-3.5" />
-                  教学指引
+                  <HelpCircle className="w-4 h-4" />
                 </button>
 
                 <button
@@ -1625,6 +1633,8 @@ export const App: React.FC = () => {
             onOpenAcademicModal={() => setShowReferences(true)}
             onOpenBioModal={() => setShowBio(true)}
             onOpenTeardownModal={(type) => setTeardownModal({ open: true, type })}
+            onOpenLab={() => handleSelectTeachingTab('lab')}
+            onOpenFourPlot={() => handleSelectTeachingTab('fourplot')}
             onSwitchCollege={handleOpenCollegeDirectory}
           />
         )}
@@ -1640,6 +1650,7 @@ export const App: React.FC = () => {
         {appMode === 'teaching' && teachingTab === 'fourplot' && showTeachingMode && (
           <FourPlotTeachingMode
             open={true}
+            collegeId={activeCollege}
             highlightZone={teachingHighlightZone}
             onClose={() => handleSelectTeachingTab('course')}
             onSyncPlots={handleTeachingSync}
@@ -1659,6 +1670,7 @@ export const App: React.FC = () => {
           <ExperimentLab
             open={showLab}
             folded={labFolded}
+            collegeId={appMode === 'teaching' ? activeCollege : null}
             onFoldChange={setLabFolded}
             onClose={() => {
               setShowLab(false);

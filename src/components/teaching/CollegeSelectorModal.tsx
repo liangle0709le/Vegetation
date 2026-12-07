@@ -34,7 +34,7 @@ export const COLLEGE_DIRECTORY: CollegeDirectoryItem[] = [
       '水稻“够苗晒田”控蘖与水旱错配',
       '夏玉米“卡脖旱”与水肥一体化',
     ],
-    featuredTool: '包含 3 门大田栽培核心课例',
+    featuredTool: '含 3 门示范课 · 6 项探究实验 · 大田四田推演',
   },
   {
     id: 'plant-protection',
@@ -51,7 +51,7 @@ export const COLLEGE_DIRECTORY: CollegeDirectoryItem[] = [
       '小麦赤霉病流行窗口与农业防治',
       '稻田害虫积温世代测报与天敌控害（IPM）',
     ],
-    featuredTool: '包含 2 门植保核心课例 · 联动生物百科',
+    featuredTool: '含 2 门示范课 · 3 项探究实验 · 354 种生物百科',
   },
   {
     id: 'horticulture',
@@ -70,7 +70,7 @@ export const COLLEGE_DIRECTORY: CollegeDirectoryItem[] = [
       '设施架黄瓜放风降湿防霜霉与缺水化瓜',
       '十字花科油菜：小拱棚越冬保温与放风权衡',
     ],
-    featuredTool: '包含 4 门设施园艺课例 · 联动温室 3D 拆解',
+    featuredTool: '含 4 门示范课 · 2 项探究实验 · 园艺四田推演 · 温室 3D 拆解',
   },
 ];
 

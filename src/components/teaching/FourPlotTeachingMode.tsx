@@ -29,35 +29,52 @@ export interface TeachingEnvSync {
   weather: WeatherType;
 }
 
+import type { CollegeId } from './courseDemoPresets';
+
 interface FourPlotTeachingModeProps {
   open: boolean;
+  collegeId?: CollegeId | null;
   highlightZone?: TeachingHighlightZone;
   onClose: () => void;
   onSyncPlots: (plots: PlotSync[] | null, env?: TeachingEnvSync) => void;
   onOpenAcademicModal: () => void;
 }
 
-const CROP_TABS: Array<{ crop: CropType; label: string; icon: string }> = [
-  { crop: 'wheat', label: '冬小麦', icon: '🌾' },
-  { crop: 'rice', label: '水稻', icon: '🌱' },
-  { crop: 'rapeseed', label: '油菜', icon: '🌼' },
-  { crop: 'maize', label: '夏玉米', icon: '🌽' },
-  { crop: 'tomato', label: '番茄', icon: '🍅' },
-  { crop: 'strawberry', label: '草莓', icon: '🍓' },
-  { crop: 'cucumber', label: '黄瓜', icon: '🥒' },
-  { crop: 'eggplant', label: '茄子', icon: '🍆' },
+const CROP_TABS: Array<{ crop: CropType; label: string; icon: string; college: 'agronomy' | 'horticulture' }> = [
+  { crop: 'wheat', label: '冬小麦', icon: '🌾', college: 'agronomy' },
+  { crop: 'rice', label: '水稻', icon: '🌱', college: 'agronomy' },
+  { crop: 'rapeseed', label: '油菜', icon: '🌼', college: 'agronomy' },
+  { crop: 'maize', label: '夏玉米', icon: '🌽', college: 'agronomy' },
+  { crop: 'tomato', label: '番茄', icon: '🍅', college: 'horticulture' },
+  { crop: 'strawberry', label: '草莓', icon: '🍓', college: 'horticulture' },
+  { crop: 'cucumber', label: '黄瓜', icon: '🥒', college: 'horticulture' },
+  { crop: 'eggplant', label: '茄子', icon: '🍆', college: 'horticulture' },
 ];
 
 const SPEEDS = [0.5, 1, 2, 4] as const;
 
 export const FourPlotTeachingMode: React.FC<FourPlotTeachingModeProps> = ({
   open,
+  collegeId,
   highlightZone = 'none',
   onClose,
   onSyncPlots,
   onOpenAcademicModal,
 }) => {
-  const [crop, setCrop] = useState<CropType>('wheat');
+  const visibleCropTabs = useMemo(() => {
+    if (collegeId === 'horticulture') return CROP_TABS.filter((t) => t.college === 'horticulture');
+    if (collegeId === 'agronomy') return CROP_TABS.filter((t) => t.college === 'agronomy');
+    return CROP_TABS;
+  }, [collegeId]);
+
+  const [crop, setCrop] = useState<CropType>(() => visibleCropTabs[0]?.crop ?? 'wheat');
+
+  useEffect(() => {
+    if (!visibleCropTabs.some((t) => t.crop === crop)) {
+      const first = visibleCropTabs[0];
+      if (first) setCrop(first.crop);
+    }
+  }, [visibleCropTabs, crop]);
   const [currentDay, setCurrentDay] = useState<number>(0);
   const [playing, setPlaying] = useState<boolean>(false);
   const [speed, setSpeed] = useState<(typeof SPEEDS)[number]>(1);
@@ -290,13 +307,13 @@ export const FourPlotTeachingMode: React.FC<FourPlotTeachingModeProps> = ({
             : 'top-[5.2rem] bottom-3 w-[min(25.5rem,calc(100vw-1.5rem))]'
         } ${highlightZone === 'right-dock' ? 'guide-highlight-zone' : ''}`}
       >
-        <TeachingDockHeader title="四田全周期推演" lesson={CROP_TABS.find(tab => tab.crop === crop)!.label + " · 四田推演"} term={currentTermObj.name}
+        <TeachingDockHeader title={collegeId === 'horticulture' ? '🏡 园艺作物四田推演' : collegeId === 'agronomy' ? '🌾 大田作物四田推演' : '四田全周期推演'} lesson={(visibleCropTabs.find(tab => tab.crop === crop) ?? visibleCropTabs[0]).label + " · 四田推演"} term={currentTermObj.name}
           day={currentDay + 1} days={totalDays} panelId="four-plot-controls" folded={folded} playing={playing}
           onFold={() => setFolded(value => !value)} onPlay={togglePlayback} onSummary={() => setShowSummary(true)} onClose={handleClose} />
         <div id="four-plot-controls" hidden={folded} className="flex-1 min-h-0 overflow-y-auto p-3 space-y-2.5">
-            {/* 4 种作物切换 */}
+            {/* 本学院作物切换 */}
             <div className="grid grid-cols-4 gap-1">
-              {CROP_TABS.map((tab) => (
+              {visibleCropTabs.map((tab) => (
                 <button
                   key={tab.crop}
                   onClick={() => setCrop(tab.crop)}

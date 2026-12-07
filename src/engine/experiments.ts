@@ -7,8 +7,11 @@
 
 import type { TrialConfig, WeatherControl } from './trialEngine';
 
+export type ExperimentCollegeId = 'agronomy' | 'plant-protection' | 'horticulture';
+
 export interface ExperimentTemplate {
   id: string;
+  colleges: ExperimentCollegeId[];
   title: string;
   icon: string;
   question: string;            // 研究问题
@@ -36,6 +39,7 @@ const seasonal = (over: Partial<WeatherControl> = {}): WeatherControl => ({
 export const EXPERIMENT_TEMPLATES: ExperimentTemplate[] = [
   {
     id: 'thermal-time-law',
+    colleges: ['agronomy'],
     title: '积温法则：作物日历由"温度累计"决定',
     icon: '🌡️',
     question: '同一品种在偏冷、正常、偏暖三种年份里，哪一天抽穗？决定它的是日历天数还是积温？',
@@ -65,6 +69,7 @@ export const EXPERIMENT_TEMPLATES: ExperimentTemplate[] = [
   },
   {
     id: 'vernalization-mystery',
+    colleges: ['agronomy'],
     title: '春化之谜：为什么冬小麦必须"过冬"才能抽穗',
     icon: '❄️',
     question: '同样是冬小麦，秋播能正常抽穗结实，春播会发生什么事？',
@@ -93,6 +98,7 @@ export const EXPERIMENT_TEMPLATES: ExperimentTemplate[] = [
   },
   {
     id: 'nitrogen-gradient',
+    colleges: ['agronomy'],
     title: '氮肥梯度：肥料是不是越多越好？',
     icon: '🧪',
     question: '施肥量从严重不足到过量，玉米产量会怎样变化？存在"最佳施肥点"吗？',
@@ -123,6 +129,7 @@ export const EXPERIMENT_TEMPLATES: ExperimentTemplate[] = [
   },
   {
     id: 'terrain-mismatch',
+    colleges: ['agronomy'],
     title: '水土错配：把水稻种进旱地、把小麦泡进水田',
     icon: '🌊',
     question: '作物对它的"立地环境"有多挑剔？错配的土地会怎样惩罚错误的种植决策？',
@@ -153,6 +160,7 @@ export const EXPERIMENT_TEMPLATES: ExperimentTemplate[] = [
   },
   {
     id: 'cold-dew-wind',
+    colleges: ['agronomy'],
     title: '寒露风：一场" timed badly "的低温如何毁掉一季晚稻',
     icon: '🍂',
     question: '同样的水稻，早十天播种和晚二十天播种，秋收会有天壤之别吗？灾难是如何"掐点"发生的？',
@@ -181,6 +189,7 @@ export const EXPERIMENT_TEMPLATES: ExperimentTemplate[] = [
   },
   {
     id: 'mulch-greenhouse',
+    colleges: ['horticulture'],
     title: '地膜与大棚：设施农业如何"偷"来热量',
     icon: '🏠',
     question: '同一个寒冬，露地、地膜、小拱棚里的油菜，谁能安全越冬？设施到底"值"多少温度？',
@@ -210,6 +219,7 @@ export const EXPERIMENT_TEMPLATES: ExperimentTemplate[] = [
   },
   {
     id: 'dry-hot-wind',
+    colleges: ['agronomy'],
     title: '干热风：灌浆期的"隐形收割机"',
     icon: '🔥',
     question: '小麦灌浆后期最怕的不是下雨而是"又干又热又刮风"？一个干热风过程能吹掉多少产量？',
@@ -239,6 +249,7 @@ export const EXPERIMENT_TEMPLATES: ExperimentTemplate[] = [
 
   {
     id: 'disease-climate-window',
+    colleges: ['plant-protection'],
     title: '病害的气象窗口',
     icon: '🍂',
     question: '稻瘟病不是"运气"——它在什么样的温湿度组合下暴发？能否用气象条件预测？',
@@ -267,6 +278,7 @@ export const EXPERIMENT_TEMPLATES: ExperimentTemplate[] = [
   },
   {
     id: 'insect-degree-days',
+    colleges: ['plant-protection'],
     title: '虫子的积温时钟',
     icon: '🐛',
     question: '棉铃虫什么时候羽化、什么时候进入幼虫危害期——虫子也遵守积温法则吗？',
@@ -296,6 +308,7 @@ export const EXPERIMENT_TEMPLATES: ExperimentTemplate[] = [
   },
   {
     id: 'orchard-disease-rain',
+    colleges: ['plant-protection', 'horticulture'],
     title: '果园雨季与黑星病',
     icon: '🍐',
     question: '梨树黑星病为什么总在雨季暴发？春季第一场透雨和病害流行的关系是什么？',

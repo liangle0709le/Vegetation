@@ -36,6 +36,8 @@ interface CourseDemoCenterProps {
   onOpenAcademicModal: () => void;
   onOpenBioModal: () => void;
   onOpenTeardownModal?: (type: GreenhouseTeardownType) => void;
+  onOpenLab?: () => void;
+  onOpenFourPlot?: () => void;
   onSwitchCollege?: () => void;
 }
 
@@ -72,6 +74,8 @@ export const CourseDemoCenter: React.FC<CourseDemoCenterProps> = ({
   onOpenAcademicModal,
   onOpenBioModal,
   onOpenTeardownModal,
+  onOpenLab,
+  onOpenFourPlot,
   onSwitchCollege,
 }) => {
   const [lessonId, setLessonId] = useState<string>(() => {
@@ -429,6 +433,46 @@ export const CourseDemoCenter: React.FC<CourseDemoCenterProps> = ({
                   ))}
                 </div>
               )}
+
+              {/* 院内融合工具直达（探究实验 / 四田推演 / 生物百科 / 温室拆解） */}
+              <div className="flex flex-wrap gap-1">
+                {onOpenLab && (
+                  <button
+                    type="button"
+                    onClick={onOpenLab}
+                    className="flex-1 min-w-[5.8rem] rounded-lg border border-purple-400/40 bg-purple-500/15 hover:bg-purple-500/30 px-2 py-1 text-[10px] font-semibold text-purple-200 transition"
+                  >
+                    🔬 院内探究实验
+                  </button>
+                )}
+                {onOpenFourPlot && (collegeId === 'agronomy' || collegeId === 'horticulture') && (
+                  <button
+                    type="button"
+                    onClick={onOpenFourPlot}
+                    className="flex-1 min-w-[5.8rem] rounded-lg border border-emerald-400/40 bg-emerald-500/15 hover:bg-emerald-500/30 px-2 py-1 text-[10px] font-semibold text-emerald-200 transition"
+                  >
+                    📚 {collegeId === 'horticulture' ? '园艺四田推演' : '大田四田推演'}
+                  </button>
+                )}
+                {collegeId === 'plant-protection' && (
+                  <button
+                    type="button"
+                    onClick={onOpenBioModal}
+                    className="flex-1 min-w-[5.8rem] rounded-lg border border-amber-400/40 bg-amber-500/15 hover:bg-amber-500/30 px-2 py-1 text-[10px] font-semibold text-amber-200 transition"
+                  >
+                    📖 病虫害生物百科
+                  </button>
+                )}
+                {collegeId === 'horticulture' && onOpenTeardownModal && (
+                  <button
+                    type="button"
+                    onClick={() => onOpenTeardownModal('solar')}
+                    className="flex-1 min-w-[5.8rem] rounded-lg border border-sky-400/40 bg-sky-500/15 hover:bg-sky-500/30 px-2 py-1 text-[10px] font-semibold text-sky-200 transition"
+                  >
+                    🏗️ 温室 3D 拆解
+                  </button>
+                )}
+              </div>
 
               {/* 园艺学院设施拱棚专属交互开关：春季放风降湿 */}
               {demo.supportsVentilationToggle && (() => {

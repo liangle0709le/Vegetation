@@ -3,7 +3,7 @@
 // 提出问题 → 作出假设 → 设计/确认实验 → 运行收集证据 → 分析与结论
 // ============================================================================
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { EXPERIMENT_TEMPLATES, ExperimentTemplate } from '../../engine/experiments';
+import { EXPERIMENT_TEMPLATES, ExperimentCollegeId, ExperimentTemplate } from '../../engine/experiments';
 import {
   generateWeatherSeries, simulateTrial, TrialResult, WeatherControl,
 } from '../../engine/trialEngine';
@@ -31,11 +31,18 @@ export interface PlotSync {
 interface Props {
   open: boolean;
   folded: boolean;
+  collegeId?: ExperimentCollegeId | null;
   onFoldChange: (folded: boolean) => void;
   onClose: () => void;
   onSyncPlots?: (sync: PlotSync[] | null) => void;
   onOpenReferences?: () => void;
 }
+
+const COLLEGE_LAB_NAME: Record<ExperimentCollegeId, string> = {
+  agronomy: '🌾 农学院',
+  'plant-protection': '🛡️ 植物保护学院',
+  horticulture: '🏡 园艺学院',
+};
 
 const EVENT_STYLE: Record<string, { color: string; icon: string }> = {
   stage: { color: 'text-emerald-300', icon: '🌱' },
@@ -61,7 +68,7 @@ function stageProgressOf(crop: string, cumGdd: number, stage: number): number {
   return Math.max(0, Math.min(1, (frac - cur) / Math.max(0.05, next - cur)));
 }
 
-export function ExperimentLab({ open, folded, onFoldChange, onClose, onSyncPlots, onOpenReferences }: Props) {
+export function ExperimentLab({ open, folded, collegeId, onFoldChange, onClose, onSyncPlots, onOpenReferences }: Props) {
   const [step, setStep] = useState<Step>('pick');
   const [template, setTemplate] = useState<ExperimentTemplate | null>(null);
   const [hypothesis, setHypothesis] = useState('');
@@ -72,6 +79,19 @@ export function ExperimentLab({ open, folded, onFoldChange, onClose, onSyncPlots
   const [speed, setSpeed] = useState(8); // 天/秒
   const [checkedPoints, setCheckedPoints] = useState<Record<number, boolean>>({});
   const timerRef = useRef<number | null>(null);
+
+  const visibleTemplates = useMemo(
+    () => (collegeId ? EXPERIMENT_TEMPLATES.filter((t) => t.colleges.includes(collegeId)) : EXPERIMENT_TEMPLATES),
+    [collegeId]
+  );
+
+  // 切换学院时重置已选实验，避免跨学院残留
+  useEffect(() => {
+    setStep('pick');
+    setTemplate(null);
+    setPlaying(false);
+    setResults([]);
+  }, [collegeId]);
 
   const duration = template?.durationDays ?? 100;
 
@@ -201,7 +221,9 @@ export function ExperimentLab({ open, folded, onFoldChange, onClose, onSyncPlots
         <div className="flex items-center gap-3">
           <span className="text-xl">🔬</span>
           <div>
-            <h1 className="text-base font-bold text-slate-100">探究实验室</h1>
+            <h1 className="text-base font-bold text-slate-100">
+              {collegeId ? `${COLLEGE_LAB_NAME[collegeId]} · 院内探究实验` : '探究实验室'}
+            </h1>
             <p className="text-[10px] text-slate-400">提出问题 → 作出假设 → 控制变量实验 → 收集证据 → 得出结论 [11]</p>
           </div>
         </div>
@@ -225,10 +247,12 @@ export function ExperimentLab({ open, folded, onFoldChange, onClose, onSyncPlots
         {/* ========== 步骤1：选任务 ========== */}
         {step === 'pick' && (
           <div className="max-w-5xl mx-auto">
-            <h2 className="text-lg font-bold text-slate-100 mb-1">选择一张探究任务卡</h2>
+            <h2 className="text-lg font-bold text-slate-100 mb-1">
+              {collegeId ? `${COLLEGE_LAB_NAME[collegeId]}专属探究任务（${visibleTemplates.length} 项）` : '选择一张探究任务卡'}
+            </h2>
             <p className="text-xs text-slate-400 mb-4">每张任务卡都是一个真实的农学问题，参数来自公开发表的文献与气象行业标准。</p>
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
-              {EXPERIMENT_TEMPLATES.map((t) => (
+              {visibleTemplates.map((t) => (
                 <button
                   key={t.id}
                   onClick={() => { setTemplate(t); setHypothesis(''); setConclusion(''); setCheckedPoints({}); setResults([]); setStep('hypothesis'); }}
