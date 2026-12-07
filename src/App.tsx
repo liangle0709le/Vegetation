@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import {
   BookOpen,
   Camera,
@@ -33,16 +33,40 @@ import {
   PresetScenarioId,
   SCENARIO_CARDS,
 } from './components/OnboardingGuide';
-import { AdvancedTutorial, GranularSpotlight } from './components/AdvancedTutorial';
-import { PlotComparison } from './components/PlotComparison';
-import { ExperimentLab, PlotSync } from './components/lab/ExperimentLab';
-import { BioEncyclopedia } from './components/bio/BioEncyclopedia';
-import { ReferencesPanel } from './components/lab/ReferencesPanel';
-import { FourPlotTeachingMode, TeachingEnvSync } from './components/teaching/FourPlotTeachingMode';
-import { CourseDemoCenter } from './components/teaching/CourseDemoCenter';
-import { GreenhouseTeardownModal, GreenhouseTeardownType } from './components/teaching/GreenhouseTeardownModal';
-import { TeachingGuide, TeachingHighlightZone } from './components/teaching/TeachingGuide';
+import type { GranularSpotlight } from './components/AdvancedTutorial';
+import type { PlotSync } from './components/lab/ExperimentLab';
+import type { TeachingEnvSync } from './components/teaching/FourPlotTeachingMode';
+import type { GreenhouseTeardownType } from './components/teaching/GreenhouseTeardownModal';
+import type { TeachingHighlightZone } from './components/teaching/TeachingGuide';
 import { AppMode, ModeSelectorModal } from './components/ModeSelectorModal';
+
+const AdvancedTutorial = lazy(() =>
+  import('./components/AdvancedTutorial').then((m) => ({ default: m.AdvancedTutorial }))
+);
+const PlotComparison = lazy(() =>
+  import('./components/PlotComparison').then((m) => ({ default: m.PlotComparison }))
+);
+const ExperimentLab = lazy(() =>
+  import('./components/lab/ExperimentLab').then((m) => ({ default: m.ExperimentLab }))
+);
+const BioEncyclopedia = lazy(() =>
+  import('./components/bio/BioEncyclopedia').then((m) => ({ default: m.BioEncyclopedia }))
+);
+const ReferencesPanel = lazy(() =>
+  import('./components/lab/ReferencesPanel').then((m) => ({ default: m.ReferencesPanel }))
+);
+const FourPlotTeachingMode = lazy(() =>
+  import('./components/teaching/FourPlotTeachingMode').then((m) => ({ default: m.FourPlotTeachingMode }))
+);
+const CourseDemoCenter = lazy(() =>
+  import('./components/teaching/CourseDemoCenter').then((m) => ({ default: m.CourseDemoCenter }))
+);
+const GreenhouseTeardownModal = lazy(() =>
+  import('./components/teaching/GreenhouseTeardownModal').then((m) => ({ default: m.GreenhouseTeardownModal }))
+);
+const TeachingGuide = lazy(() =>
+  import('./components/teaching/TeachingGuide').then((m) => ({ default: m.TeachingGuide }))
+);
 import {
   advanceSimulation,
   CROP_METADATA,
@@ -1503,67 +1527,85 @@ export const App: React.FC = () => {
       />
 
       {/* Hands-On Advanced Course (Swap Tiles, Swap Seeds, Read Data & Rescue Challenge!) */}
-      <AdvancedTutorial
-        isOpen={showAdvancedTutorial}
-        simState={simState}
-        activePlotId={activePlotId}
-        onClose={() => setShowAdvancedTutorial(false)}
-        onSpotlightChange={handleSpotlightChange}
-        onFocusPlot4={() => {
-          setActivePlotId(3);
-          setCameraPreset('plot_3');
-        }}
-        onSetupSickFieldChallenge={setupSickFieldChallenge}
-      />
+      <Suspense fallback={null}>
+        {showAdvancedTutorial && (
+          <AdvancedTutorial
+            isOpen={showAdvancedTutorial}
+            simState={simState}
+            activePlotId={activePlotId}
+            onClose={() => setShowAdvancedTutorial(false)}
+            onSpotlightChange={handleSpotlightChange}
+            onFocusPlot4={() => {
+              setActivePlotId(3);
+              setCameraPreset('plot_3');
+            }}
+            onSetupSickFieldChallenge={setupSickFieldChallenge}
+          />
+        )}
 
-      <PlotComparison open={showComparison} plots={simState.plots} onClose={() => setShowComparison(false)} />
+        {showComparison && (
+          <PlotComparison open={showComparison} plots={simState.plots} onClose={() => setShowComparison(false)} />
+        )}
+      </Suspense>
 
       <ModeSelectorModal open={appMode === null} onSelectMode={handleEnterMode} />
 
-      <CourseDemoCenter
-        open={appMode === 'teaching' && teachingTab === 'course' && !showLab && !showTeachingMode}
-        cameraPreset={cameraPreset}
-        highlightZone={teachingHighlightZone}
-        onCameraChange={setCameraPreset}
-        onSyncPlots={handleTeachingSync}
-        onOpenAcademicModal={() => setShowReferences(true)}
-        onOpenBioModal={() => setShowBio(true)}
-        onOpenTeardownModal={(type) => setTeardownModal({ open: true, type })}
-      />
+      <Suspense fallback={null}>
+        {appMode === 'teaching' && teachingTab === 'course' && !showLab && !showTeachingMode && (
+          <CourseDemoCenter
+            open={true}
+            cameraPreset={cameraPreset}
+            highlightZone={teachingHighlightZone}
+            onCameraChange={setCameraPreset}
+            onSyncPlots={handleTeachingSync}
+            onOpenAcademicModal={() => setShowReferences(true)}
+            onOpenBioModal={() => setShowBio(true)}
+            onOpenTeardownModal={(type) => setTeardownModal({ open: true, type })}
+          />
+        )}
 
-      <GreenhouseTeardownModal
-        open={teardownModal.open}
-        initialType={teardownModal.type}
-        onClose={() => setTeardownModal((s) => ({ ...s, open: false }))}
-      />
+        {teardownModal.open && (
+          <GreenhouseTeardownModal
+            open={teardownModal.open}
+            initialType={teardownModal.type}
+            onClose={() => setTeardownModal((s) => ({ ...s, open: false }))}
+          />
+        )}
 
-      <FourPlotTeachingMode
-        open={appMode === 'teaching' && teachingTab === 'fourplot' && showTeachingMode}
-        highlightZone={teachingHighlightZone}
-        onClose={() => handleSelectTeachingTab('course')}
-        onSyncPlots={handleTeachingSync}
-        onOpenAcademicModal={() => setShowReferences(true)}
-      />
+        {appMode === 'teaching' && teachingTab === 'fourplot' && showTeachingMode && (
+          <FourPlotTeachingMode
+            open={true}
+            highlightZone={teachingHighlightZone}
+            onClose={() => handleSelectTeachingTab('course')}
+            onSyncPlots={handleTeachingSync}
+            onOpenAcademicModal={() => setShowReferences(true)}
+          />
+        )}
 
-      <TeachingGuide
-        open={appMode === 'teaching' && showTeachingGuide && !showLab}
-        onClose={() => setShowTeachingGuide(false)}
-        onHighlightChange={setTeachingHighlightZone}
-      />
+        {appMode === 'teaching' && showTeachingGuide && !showLab && (
+          <TeachingGuide
+            open={true}
+            onClose={() => setShowTeachingGuide(false)}
+            onHighlightChange={setTeachingHighlightZone}
+          />
+        )}
 
-      <ExperimentLab
-        open={showLab}
-        folded={labFolded}
-        onFoldChange={setLabFolded}
-        onClose={() => {
-          setShowLab(false);
-          if (appMode === 'teaching') setTeachingTab('course');
-        }}
-        onSyncPlots={handleLabSync}
-        onOpenReferences={() => setShowReferences(true)}
-      />
-      <ReferencesPanel open={showReferences} onClose={() => setShowReferences(false)} />
-      <BioEncyclopedia open={showBio} onClose={() => setShowBio(false)} />
+        {showLab && (
+          <ExperimentLab
+            open={showLab}
+            folded={labFolded}
+            onFoldChange={setLabFolded}
+            onClose={() => {
+              setShowLab(false);
+              if (appMode === 'teaching') setTeachingTab('course');
+            }}
+            onSyncPlots={handleLabSync}
+            onOpenReferences={() => setShowReferences(true)}
+          />
+        )}
+        {showReferences && <ReferencesPanel open={showReferences} onClose={() => setShowReferences(false)} />}
+        {showBio && <BioEncyclopedia open={showBio} onClose={() => setShowBio(false)} />}
+      </Suspense>
 
       {/* Agronomic Proverb & Science Modal */}
       {showScienceModal && (

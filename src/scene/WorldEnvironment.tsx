@@ -78,19 +78,13 @@ function createMistMaterial() {
 // Meshes that should never cast shadows (flat ground layers, water, far forest, mist)
 const NO_SHADOW_CAST = ['Water', 'Ground', 'Mist', 'Forest_Far', 'Fields', 'Roads'];
 
-export const WorldEnvironment: React.FC<Props> = ({
-  plots,
-  activePlotId,
-  onSelectPlot,
-  onClickWeatherStation,
-}) => {
+/**
+ * Independent ~1 MB Jiangnan Countryside Diorama backdrop + foliage leaf cards.
+ * Mounted inside its own non-blocking <Suspense fallback={null}> so the core
+ * farmland and crops appear immediately without waiting for the distant village.
+ */
+export const VillageBackdrop: React.FC = () => {
   const villageGltf = useGLTF(assetUrl('models/terrain/village_backdrop.glb'));
-  const frameGltf = useGLTF(assetUrl('models/terrain/farmland_base.glb'));
-  const wsGltf = useGLTF(assetUrl('models/props/weather_station.glb'));
-  const signGltf = useGLTF(assetUrl('models/props/wooden_sign.glb'));
-
-  const [hoveredItem, setHoveredItem] = useState<string | null>(null);
-  useCursor(hoveredItem !== null);
 
   const { villageClone, nightGlowMats, leafMesh } = useMemo(() => {
     const clone = villageGltf.scene.clone(true);
@@ -151,6 +145,37 @@ export const WorldEnvironment: React.FC<Props> = ({
     return { villageClone: clone, nightGlowMats: glowMats, leafMesh };
   }, [villageGltf.scene]);
 
+  // Automatically brighten farmhouse lattice windows & red lanterns at dusk/night!
+  useFrame(() => {
+    const nightFactor = atmosphere.nightFactor;
+    nightGlowMats.forEach((mat) => {
+      // Legacy VB_* lattice/lantern materials keep a faint daytime glow; new village glass stays dark by day
+      const dayGlow = mat.name.startsWith('VB_') ? 0.25 : 0.0;
+      mat.emissiveIntensity = THREE.MathUtils.lerp(dayGlow, 3.2, nightFactor);
+    });
+  });
+
+  return (
+    <group>
+      <primitive object={villageClone} position={[0, 0, 0]} />
+      {leafMesh && <primitive object={leafMesh} />}
+    </group>
+  );
+};
+
+export const WorldEnvironment: React.FC<Props> = ({
+  plots,
+  activePlotId,
+  onSelectPlot,
+  onClickWeatherStation,
+}) => {
+  const frameGltf = useGLTF(assetUrl('models/terrain/farmland_base.glb'));
+  const wsGltf = useGLTF(assetUrl('models/props/weather_station.glb'));
+  const signGltf = useGLTF(assetUrl('models/props/wooden_sign.glb'));
+
+  const [hoveredItem, setHoveredItem] = useState<string | null>(null);
+  useCursor(hoveredItem !== null);
+
   const frameClone = useMemo(() => {
     const clone = frameGltf.scene.clone(true);
     clone.traverse((obj) => {
@@ -194,22 +219,8 @@ export const WorldEnvironment: React.FC<Props> = ({
     [signGltf.scene]
   );
 
-  // Automatically brighten farmhouse lattice windows & red lanterns at dusk/night!
-  useFrame(() => {
-    const nightFactor = atmosphere.nightFactor;
-    nightGlowMats.forEach((mat) => {
-      // Legacy VB_* lattice/lantern materials keep a faint daytime glow; new village glass stays dark by day
-      const dayGlow = mat.name.startsWith('VB_') ? 0.25 : 0.0;
-      mat.emissiveIntensity = THREE.MathUtils.lerp(dayGlow, 3.2, nightFactor);
-    });
-  });
-
   return (
     <group>
-      {/* 236m×236m Jiangnan Countryside Diorama */}
-      <primitive object={villageClone} position={[0, 0, 0]} />
-      {leafMesh && <primitive object={leafMesh} />}
-
       {/* 24m×24m Modular 4-Socket Farmland Outer Frame */}
       <primitive object={frameClone} position={[0, 0, 0]} />
 

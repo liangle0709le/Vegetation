@@ -5,7 +5,7 @@ import { Html } from '@react-three/drei';
 import './dracoConfig';
 import { sharedWindUniforms } from './windShader';
 import { CelestialAndLighting } from './CelestialAndLighting';
-import { WorldEnvironment } from './WorldEnvironment';
+import { VillageBackdrop, WorldEnvironment } from './WorldEnvironment';
 import { ModularPlot } from './ModularPlot';
 import { WeatherParticles } from './WeatherParticles';
 import { LocustSwarm } from './LocustSwarm';
@@ -124,6 +124,7 @@ export const FarmlandCanvas: React.FC<FarmlandCanvasProps> = ({
       <CameraRig preset={cameraPreset} autoRotate={autoRotateCamera} />
       <DevSceneHook />
             
+      {/* Core scene: sky + 24m×24m farmland base (~120 KB total) — renders first */}
       <Suspense fallback={<LoadingOverlay />}>
         <CelestialAndLighting
           timeOfDay={state.timeOfDay}
@@ -140,9 +141,15 @@ export const FarmlandCanvas: React.FC<FarmlandCanvasProps> = ({
           onClickWeatherStation={onClickWeatherStation}
         />
 
-        {state.plots.map((plot) => (
+        <WeatherParticles weather={state.weather} rainfall={state.rainfall} disaster={disaster} />
+        {disaster === 'locust' && <LocustSwarm />}
+        {disaster === 'earthquake' && <EarthquakeShake key={disasterKey} />}
+      </Suspense>
+
+      {/* Individual plots load & swap independently without flashing the whole scene */}
+      {state.plots.map((plot) => (
+        <Suspense key={plot.plotId} fallback={null}>
           <ModularPlot
-            key={plot.plotId}
             plot={plot}
             cameraPreset={cameraPreset}
             dayOfYear={state.dayOfYear}
@@ -151,15 +158,21 @@ export const FarmlandCanvas: React.FC<FarmlandCanvasProps> = ({
             onInspectDisease={(crop) => { setDiseaseObserved(crop); setCropObserved(null); setFruitObserved(null); setObserved(null); }}
             onSelectPlot={(id) => onSelectPlot(id, false)}
           />
-        ))}
+        </Suspense>
+      ))}
 
-        <WeatherParticles weather={state.weather} rainfall={state.rainfall} disaster={disaster} />
-        {disaster === 'locust' && <LocustSwarm />}
-        {disaster === 'earthquake' && <EarthquakeShake key={disasterKey} />}
-
-        <InsectWorld timeOfDay={state.timeOfDay} dayOfYear={state.dayOfYear} weather={state.weather} onInspect={species => { setObserved({ species, source: 'ambient' }); setCropObserved(null); setFruitObserved(null); }} />
+      {/* Secondary distant backdrop & ecosystem layers stream in without blocking first paint */}
+      <Suspense fallback={null}>
+        <VillageBackdrop />
+      </Suspense>
+      <Suspense fallback={null}>
         <OrchardBand dayOfYear={state.dayOfYear} onInspect={(sp) => { setFruitObserved(sp); setCropObserved(null); setObserved(null); }} />
+      </Suspense>
+      <Suspense fallback={null}>
         <FarmlandLandscape dayOfYear={state.dayOfYear} onInspectCrop={(c) => { setCropObserved(c); setFruitObserved(null); setObserved(null); }} />
+      </Suspense>
+      <Suspense fallback={null}>
+        <InsectWorld timeOfDay={state.timeOfDay} dayOfYear={state.dayOfYear} weather={state.weather} onInspect={species => { setObserved({ species, source: 'ambient' }); setCropObserved(null); setFruitObserved(null); }} />
       </Suspense>
     </Canvas>
     {observed && <SpeciesCard key={observed.species} arch={observed.species} onClose={() => setObserved(null)} />}

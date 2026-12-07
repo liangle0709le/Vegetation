@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { Suspense, useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
@@ -106,18 +106,28 @@ interface PlotProps {
   onInspectDisease?: (cropType: string) => void;
 }
 
+const WitheredCropLayer: React.FC<{
+  cropType: PlotState['cropType'];
+  matrices: THREE.Matrix4[];
+  colors: THREE.Color[];
+}> = ({ cropType, matrices, colors }) => {
+  const witheredGltf = useGLTF(assetUrl(`models/crops/${cropType}/${cropType}_withered.glb`));
+  const witheredParts = useMemo(
+    () => extractWindMeshParts(witheredGltf.scene, cropType),
+    [witheredGltf.scene, cropType]
+  );
+  return <InstancedCropLayer parts={witheredParts} matrices={matrices} colors={colors} />;
+};
+
 export const ModularPlot: React.FC<PlotProps> = ({ plot, cameraPreset, onSelectPlot, dayOfYear, weather, onInspectInsect, onInspectDisease }) => {
   const center = PLOT_CENTERS[plot.plotId];
 
   // 1. Dynamically load the swappable 8.8m×8.8m Farmland Tile GLB
   const tileGltf = useGLTF(assetUrl(`models/terrain/plots/plot_${plot.terrainType}.glb`));
 
-  // 2. Dynamically load current growth stage GLB + withered GLB for stress blending
+  // 2. Dynamically load current growth stage GLB (withered GLB is loaded lazily only when stressed)
   const healthyGltf = useGLTF(
     assetUrl(`models/crops/${plot.cropType}/${plot.cropType}_stage_${plot.growthStage}.glb`)
-  );
-  const witheredGltf = useGLTF(
-    assetUrl(`models/crops/${plot.cropType}/${plot.cropType}_withered.glb`)
   );
 
   const isCloseUp = cameraPreset === `plot_${plot.plotId}`;
@@ -183,7 +193,6 @@ export const ModularPlot: React.FC<PlotProps> = ({ plot, cameraPreset, onSelectP
   });
 
   const healthyParts = useMemo(() => extractWindMeshParts(healthyGltf.scene, plot.cropType), [healthyGltf.scene, plot.cropType]);
-  const witheredParts = useMemo(() => extractWindMeshParts(witheredGltf.scene, plot.cropType), [witheredGltf.scene, plot.cropType]);
 
   // 4 维程序化形态渲染：逐株叶色渐变 + 株高矮化/旺长 + 缺苗断垄疏密 + 倒伏倾角与渐进枯萎
   const { healthyMatrices, healthyColors, witheredMatrices, witheredColors } = useMemo(() => {
@@ -349,7 +358,15 @@ export const ModularPlot: React.FC<PlotProps> = ({ plot, cameraPreset, onSelectP
     >
       <primitive object={tileClone} />
       <InstancedCropLayer parts={healthyParts} matrices={healthyMatrices} colors={healthyColors} />
-      <InstancedCropLayer parts={witheredParts} matrices={witheredMatrices} colors={witheredColors} />
+      {witheredMatrices.length > 0 && (
+        <Suspense fallback={null}>
+          <WitheredCropLayer
+            cropType={plot.cropType}
+            matrices={witheredMatrices}
+            colors={witheredColors}
+          />
+        </Suspense>
+      )}
       <LesionLayer cropType={plot.cropType} matrices={healthyMatrices} pestRisk={plot.pestRisk} growthStage={plot.growthStage} plotId={plot.plotId} onInspect={onInspectDisease} />
       <CropInsects plot={plot} parts={healthyParts} matrices={healthyMatrices} dayOfYear={dayOfYear} weather={weather} onInspect={onInspectInsect} />
     </group>
