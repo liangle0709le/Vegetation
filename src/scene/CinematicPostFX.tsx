@@ -8,6 +8,7 @@ import { useThree, useFrame } from '@react-three/fiber';
 import { EffectComposer, RenderPass } from 'postprocessing';
 import { N8AOPostPass } from 'n8ao';
 import * as THREE from 'three';
+import { photoModeState } from './PathTracerPhotoMode';
 
 export function CinematicPostFX() {
   const gl = useThree((s) => s.gl);
@@ -37,6 +38,7 @@ export function CinematicPostFX() {
   useEffect(() => () => composer.dispose(), [composer]);
 
   useFrame((_, delta) => {
+    if (photoModeState.active) return; // 光追照片模式接管中
     composer.render(delta);
   }, 1);
 

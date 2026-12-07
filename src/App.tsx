@@ -42,6 +42,7 @@ import { CourseDemoCenter } from './components/teaching/CourseDemoCenter';
 import { GreenhouseTeardownModal, GreenhouseTeardownType } from './components/teaching/GreenhouseTeardownModal';
 import { TeachingGuide, TeachingHighlightZone } from './components/teaching/TeachingGuide';
 import { AppMode, ModeSelectorModal } from './components/ModeSelectorModal';
+import { PhotoModeButton } from './scene/PathTracerPhotoMode';
 import {
   advanceSimulation,
   CROP_METADATA,
@@ -630,6 +631,7 @@ export const App: React.FC = () => {
               </>
             ) : (
               <>
+                <PhotoModeButton />
                 <button
                   onClick={() => handleEnterMode('teaching')}
                   className="px-2.5 py-1.5 rounded-xl bg-teal-500/25 hover:bg-teal-500/40 border border-teal-400/50 text-teal-100 text-xs font-semibold flex items-center gap-1 transition"
