@@ -1180,6 +1180,17 @@ export const App: React.FC = () => {
               </option>
             ))}
           </select>
+          <div className="flex flex-wrap gap-1.5 text-[10px]">
+            <span className="rounded-md bg-amber-500/15 border border-amber-400/30 px-1.5 py-0.5 text-amber-200">
+              增温 +{TERRAIN_METADATA[activePlot.terrainType].tempBonus.toFixed(1)}℃
+            </span>
+            <span className="rounded-md bg-sky-500/15 border border-sky-400/30 px-1.5 py-0.5 text-sky-200">
+              透光 {Math.round(TERRAIN_METADATA[activePlot.terrainType].lightTransmittance * 100)}%
+            </span>
+            <span className="rounded-md bg-emerald-500/15 border border-emerald-400/30 px-1.5 py-0.5 text-emerald-200">
+              通风除湿 {Math.round(TERRAIN_METADATA[activePlot.terrainType].ventilationScore * 100)}%
+            </span>
+          </div>
           <p className="text-[10px] text-slate-400 leading-snug">
             {TERRAIN_METADATA[activePlot.terrainType].desc}
           </p>

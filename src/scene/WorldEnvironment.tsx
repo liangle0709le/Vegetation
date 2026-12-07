@@ -123,6 +123,9 @@ export const VillageBackdrop: React.FC = () => {
     clone.traverse((obj) => {
       const m = obj as THREE.Mesh;
       if (!m.isMesh) return;
+      // InstancedMesh 的 matrixWorld 是原点单位阵，实际树木分布在 instanceMatrix 中；
+      // 若直接按 matrixWorld 撒叶卡，会在原点 (0,0,0) 气象站正上方叠出一整团树冠！
+      if ((m as THREE.InstancedMesh).isInstancedMesh) return;
       const mats = Array.isArray(m.material) ? m.material : [m.material];
       const isFoliageBlob = mats.some((mt) => mt && /^VF_Foliage/.test(mt.name || ''));
       if (!isFoliageBlob) return;

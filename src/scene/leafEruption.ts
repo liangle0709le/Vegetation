@@ -76,6 +76,8 @@ export function scatterLeafCards(src: EruptionSource, out: {
       if (p.y < minY) continue;
       // 世界空间变换
       p.applyMatrix4(src.matrixWorld);
+      // 保护中央 24m×24m 试验农田与气象站不被外围树冠叶卡侵入
+      if (Math.abs(p.x) < 12.5 && Math.abs(p.z) < 12.5) continue;
       const wn = n.clone().transformDirection(src.matrixWorld);
       // 卡片沿法线外鼓，略随机
       p.addScaledVector(wn, cardScale * (0.1 + rnd() * 0.22));

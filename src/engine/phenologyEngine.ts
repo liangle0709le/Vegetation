@@ -171,6 +171,12 @@ export const TERRAIN_METADATA: Record<
     label: string;
     tempBonus: number;
     moistureBonus: number;
+    /** 透光率系数 (0.65 ~ 1.0)，影响设施内有效光照与光合产量 */
+    lightTransmittance: number;
+    /** 通风除湿能力 (0.4 ~ 1.0)，越高则高温高湿病害风险越低 */
+    ventilationScore: number;
+    /** 设施环境调控系数（影响健康度与产量品质） */
+    envStability: number;
     desc: string;
   }
 > = {
@@ -178,66 +184,99 @@ export const TERRAIN_METADATA: Record<
     label: '水田板块 (浅水蓄水)',
     tempBonus: 0,
     moistureBonus: 35,
+    lightTransmittance: 1.0,
+    ventilationScore: 0.9,
+    envStability: 1.0,
     desc: '青黑水稻土配独立浅水层，专为水稻等水生作物打造；若误种旱粮会导致烂根渍害。',
   },
   dryland: {
     label: '旱地高畦板块 (排水垄沟)',
     tempBonus: 0,
     moistureBonus: 0,
+    lightTransmittance: 1.0,
+    ventilationScore: 0.95,
+    envStability: 1.0,
     desc: '12 道南北向高畦厢沟，沥水透气防渍害，适配小麦、油菜、玉米等大田旱作。',
   },
   mulch: {
     label: '地膜滴灌板块 (增温保墒)',
     tempBonus: 2.2,
     moistureBonus: 18,
+    lightTransmittance: 1.0,
+    ventilationScore: 0.92,
+    envStability: 1.04,
     desc: '银黑双色塑料地膜宽畦 + PE 水肥一体化滴灌管，地温提升约 2°C、减少蒸发并抑草。',
   },
   greenhouse: {
     label: '塑料大棚 (单跨卷膜拱棚)',
     tempBonus: 6.5,
     moistureBonus: 12,
+    lightTransmittance: 0.78,
+    ventilationScore: 0.42,
+    envStability: 0.98,
     desc: '经典高拱镀锌钢管骨架 + 两侧卷膜通风口 + 透光 PO 膜，成本经济，广泛用于春提早与秋延后蔬菜栽培。',
   },
   solar_greenhouse: {
     label: '日光温室 (蓄热北墙+操作间)',
     tempBonus: 10.5,
     moistureBonus: 14,
+    lightTransmittance: 0.85,
+    ventilationScore: 0.52,
+    envStability: 1.06,
     desc: '中国特色蓄热北墙 + 半拱钢架 + 卷帘保温被 + 东侧缓冲耳房操作间，严冬不加温即可高效生产番茄/草莓。',
   },
   glass_greenhouse: {
     label: '玻璃连栋温室 (湿帘风机+顶开窗)',
     tempBonus: 9.0,
     moistureBonus: 12,
+    lightTransmittance: 0.94,
+    ventilationScore: 0.88,
+    envStability: 1.12,
     desc: '现代 Venlo 三连跨玻璃幕墙 + 北侧蜂窝湿帘 + 南侧负压轴流风机 + 顶开窗通风，透光均匀、温湿可控。',
   },
   multispan_film_greenhouse: {
     label: '连栋薄膜温室 (三跨圆拱膜)',
     tempBonus: 7.5,
     moistureBonus: 13,
+    lightTransmittance: 0.82,
+    ventilationScore: 0.60,
+    envStability: 1.03,
     desc: '三连跨镀锌圆拱骨架 + 天沟排水 + 透光农膜，室内空间开阔、土地利用率高，适合规模化设施蔬菜生产。',
   },
   pc_sheet_greenhouse: {
     label: 'PC阳光板温室 (中空聚碳酸酯)',
     tempBonus: 8.8,
     moistureBonus: 12,
+    lightTransmittance: 0.84,
+    ventilationScore: 0.76,
+    envStability: 1.07,
     desc: '双层中空 PC 阳光板覆盖，保温隔热性能优于单层玻璃、抗冰雹冲击且漫散射光柔和均匀。',
   },
   sawtooth_greenhouse: {
     label: '锯齿形温室 (自然拔风排热)',
     tempBonus: 5.5,
     moistureBonus: 10,
+    lightTransmittance: 0.81,
+    ventilationScore: 0.95,
+    envStability: 1.04,
     desc: '不对称锯齿屋面配合顶部垂直防虫网常开通气口，利用热压自然拔风降温除湿，适合华南高温高湿地区。',
   },
   photovoltaic_greenhouse: {
     label: '光伏温室 (农光互补发电)',
     tempBonus: 7.2,
     moistureBonus: 11,
+    lightTransmittance: 0.70,
+    ventilationScore: 0.72,
+    envStability: 0.93,
     desc: '南坡间歇铺设晶硅太阳能光伏板阵列 + 东侧逆变配电箱，实现棚顶清洁发电与棚下适度遮荫种植双收益。',
   },
   geodesic_dome_greenhouse: {
     label: '穹顶温室 (测地线球壳生态)',
     tempBonus: 9.5,
     moistureBonus: 13,
+    lightTransmittance: 0.91,
+    ventilationScore: 0.82,
+    envStability: 1.10,
     desc: '测地线三角网格球形穹顶结构，相同容积下散热表面积最小、抗强风大雪且 360° 全向均匀采光。',
   },
 };
@@ -353,12 +392,31 @@ export function evaluateSimulation(
       (!tallMaize && southernPlot.cropType === 'maize' && southernPlot.growthStage >= 2)
     ));
 
-    // Health score calculation (temperature stress + water stress + fertilizer balance + mismatch)
-    let health = 96;
-    if (effTemp < meta.frostLimit) {
-      health -= Math.min(78, (meta.frostLimit - effTemp) * 9.5);
-    } else if (effTemp > meta.maxTemp) {
-      health -= Math.min(65, (effTemp - meta.maxTemp) * 7.5);
+    // Health score calculation (continuous temperature comfort + light transmittance + water/fertilizer/mismatch)
+    const agro = AGRO_PROFILES[plot.cropType];
+    const isGH = plot.terrainType.includes('greenhouse');
+    // 锯齿/玻璃/穹顶等智能通风温室在夏季高温时具备降温缓冲能力
+    const effectiveIndoorTemp = isGH && effTemp > 28
+      ? effTemp - (terrain.ventilationScore - 0.35) * Math.min(6, effTemp - 26)
+      : effTemp;
+
+    let health = 94;
+    // 1) 连续温差适宜度：偏离作物最适温越多，健康分越低（区分 +5.5℃ ~ +10.5℃ 不同温室！）
+    const tempDev = Math.abs(effectiveIndoorTemp - agro.optTemp);
+    if (tempDev > 3) {
+      health -= Math.min(18, (tempDev - 3) * 1.15);
+    }
+    if (effectiveIndoorTemp < meta.frostLimit) {
+      health -= Math.min(78, (meta.frostLimit - effectiveIndoorTemp) * 9.5);
+    } else if (effectiveIndoorTemp > meta.maxTemp) {
+      health -= Math.min(65, (effectiveIndoorTemp - meta.maxTemp) * 7.5);
+    }
+    // 2) 设施微气候环境稳定度与弱光遮荫响应（光伏板遮荫 vs 玻璃/穹顶高透光）
+    if (isGH) {
+      health += (terrain.envStability - 1.0) * 45;
+      if (terrain.lightTransmittance < 0.75) {
+        health -= (0.75 - terrain.lightTransmittance) * 90;
+      }
     }
     if (terrainMismatchWarning) health -= 42;
     if (base.weather === 'drought' && !plot.irrigated && plot.terrainType !== 'mulch') health -= 34;
@@ -368,32 +426,20 @@ export function evaluateSimulation(
 
     health = Math.max(5, Math.min(100, Math.round(health)));
 
-    // Pest & disease risk (高温高湿 + 过量施氮 + 大棚密闭易诱发病虫害)
+    // Pest & disease risk (高温高湿 + 过量施氮 + 温室通风除湿能力连续分化)
     let pest = 12;
-    if (effTemp > 22 && rawMoisture > 72) pest += 28;
-    if (
-      (plot.terrainType === 'greenhouse' ||
-        plot.terrainType === 'solar_greenhouse' ||
-        plot.terrainType === 'multispan_film_greenhouse') &&
-      effTemp > 26
-    ) {
-      pest += 22;
-    }
-    if (
-      (plot.terrainType === 'glass_greenhouse' ||
-        plot.terrainType === 'pc_sheet_greenhouse' ||
-        plot.terrainType === 'geodesic_dome_greenhouse' ||
-        plot.terrainType === 'photovoltaic_greenhouse') &&
-      effTemp > 30
-    ) {
-      pest += 8;
+    if (effectiveIndoorTemp > 22 && rawMoisture > 72) pest += 24;
+    if (isGH) {
+      // 通风能力越差（如单跨塑料大棚 0.42）闷棚病害风险越高；锯齿形(0.95)/玻璃连栋(0.88)明显更低
+      const humidityStagnation = Math.max(0, 1 - terrain.ventilationScore);
+      const warmFactor = Math.max(0.35, Math.min(1.6, (effectiveIndoorTemp - 10) / 14));
+      pest += humidityStagnation * 34 * warmFactor;
     }
     if (plot.fertilizer > 80) pest += 22;
     if (dryCropInWater) pest += 25;
     pest = Math.max(5, Math.min(98, Math.round(pest)));
 
     // CropGrow PVT / LAI / 产量构成三要素实时估算
-    const agro = AGRO_PROFILES[plot.cropType];
     const heatMax = STAGE_HEAT[plot.cropType][5];
     const pvt = Math.min(100, Math.max(0, Math.round((plot.accumulatedTemp / heatMax) * 1000) / 10));
     const pvtFrac = pvt / 100;
@@ -401,14 +447,16 @@ export function evaluateSimulation(
       ? 1 / (1 + Math.exp(-9.5 * (pvtFrac - 0.34)))
       : Math.max(0.35, 1 - Math.pow((pvtFrac - 0.68) / 0.42, 1.6) * 0.6);
     const fertLai = 0.72 + Math.min(100, plot.fertilizer) * 0.0048;
-    const lai = Math.round(Math.max(0.1, agro.maxLai * laiCurve * fertLai * (0.45 + (health / 100) * 0.55)) * 100) / 100;
+    const lightLaiFactor = isGH ? 0.82 + terrain.lightTransmittance * 0.24 : 1.0;
+    const lai = Math.round(Math.max(0.1, agro.maxLai * laiCurve * fertLai * lightLaiFactor * (0.45 + (health / 100) * 0.55)) * 100) / 100;
 
     // Yield estimation & three components (穗数 × 穗粒数 × 千粒重 / 100 = kg/亩)
     const stageFactor = [0.15, 0.35, 0.65, 0.88, 1.0][plot.growthStage];
     const fertFactor = 0.72 + 0.36 * Math.sin((Math.min(95, plot.fertilizer) / 95) * (Math.PI * 0.65));
-    const sunFactor = shadingPenalty ? 0.82 : 0.75 + (base.sunlight / 100) * 0.3;
+    const effectiveSunlight = base.sunlight * terrain.lightTransmittance;
+    const sunFactor = shadingPenalty ? 0.80 : 0.72 + (effectiveSunlight / 100) * 0.33;
     const baseComp = agro.yieldBaseComponents;
-    const overallScale = (health / 100) * fertFactor * sunFactor * (0.55 + 0.45 * stageFactor);
+    const overallScale = (health / 100) * fertFactor * sunFactor * terrain.envStability * (0.55 + 0.45 * stageFactor);
     const yieldComponents: YieldComponents = {
       paniclesPerMu: Math.round(baseComp.paniclesPerMu * Math.pow(overallScale, 0.4) * 100) / 100,
       grainsPerPanicle: Math.round(baseComp.grainsPerPanicle * Math.pow(overallScale, 0.35) * 10) / 10,
