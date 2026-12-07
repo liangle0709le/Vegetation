@@ -26,6 +26,7 @@ export interface PlotSync {
   estimatedYield: number;
   lai?: number;
   fertilizer?: number;
+  dayOfYear?: number;
 }
 
 interface Props {
@@ -149,6 +150,7 @@ export function ExperimentLab({ open, folded, collegeId, onFoldChange, onClose, 
         gdd: rec?.cumGdd ?? 0,
         pestRisk: rec?.diseaseRisk ?? 10,
         estimatedYield: r.estimatedYield,
+        dayOfYear: rec?.doy,
       };
     });
     onSyncPlots(sync);

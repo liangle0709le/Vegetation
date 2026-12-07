@@ -373,11 +373,16 @@ export const App: React.FC = () => {
   // 实验关闭时恢复快照，回到自由探索。
   const handleLabSync = useCallback((sync: PlotSync[] | null) => {
     if (sync === null) {
+      setCameraPreset('overview');
       if (preLabSnapshot.current) {
         setSimState(preLabSnapshot.current);
         preLabSnapshot.current = null;
       }
       return;
+    }
+    const isOrchardTrial = sync.some((x) => !(x.cropType in CROP_METADATA));
+    if (isOrchardTrial) {
+      setCameraPreset('orchard');
     }
     setSimState((prev) => {
       if (!preLabSnapshot.current) preLabSnapshot.current = prev;
@@ -401,7 +406,12 @@ export const App: React.FC = () => {
           ...(sy.fertilizer !== undefined ? { fertilizer: sy.fertilizer } : {}),
         };
       }) as SimulationState['plots'];
-      return { ...prev, plots: nextPlots };
+      const syncedDoy = sync[0]?.dayOfYear;
+      return {
+        ...prev,
+        ...(syncedDoy !== undefined ? { dayOfYear: syncedDoy } : {}),
+        plots: nextPlots,
+      };
     });
   }, []);
 

@@ -36,6 +36,10 @@ const CAMERA_PRESETS: Record<
     pos: [10.8, 3.6, 12.6],
     target: [5.2, 0.5, 5.2],
   },
+  orchard: {
+    pos: [-12, 11.5, 4.5],
+    target: [-26, 2.5, -14],
+  },
 };
 
 export const CameraRig: React.FC<Props> = ({ preset, autoRotate }) => {

@@ -10,7 +10,7 @@ let atlas: THREE.Texture | null = null;
 function boughAtlas(): THREE.Texture {
   if (!atlas) {
     atlas = new THREE.TextureLoader().load(
-      (import.meta.env.BASE_URL || '/') + 'textures/canopy_boughs.png');
+      (import.meta.env.BASE_URL || '/') + 'textures/canopy_boughs.webp');
     atlas.colorSpace = THREE.SRGBColorSpace;
     atlas.flipY = false; // 与 blender 导出 UV 约定一致（v 翻转后 2x2 tile 选择仍对称，无影响）
   }
