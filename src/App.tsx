@@ -101,7 +101,14 @@ export const App: React.FC = () => {
   const [granularSpotlight, setGranularSpotlight] = useState<GranularSpotlight>('none');
   const [showAdvancedTutorial, setShowAdvancedTutorial] = useState<boolean>(false);
   const [showDataLegendTip, setShowDataLegendTip] = useState<string | null>(null);
-  const [appMode, setAppMode] = useState<AppMode | null>(null);
+  const [appMode, setAppMode] = useState<AppMode | null>(() => {
+    // DEV 调试捷径：?mode=free|teaching 跳过模式选择（生产构建完全不受影响）
+    if (import.meta.env.DEV) {
+      const q = new URLSearchParams(window.location.search).get('mode');
+      if (q === 'free' || q === 'teaching') return q;
+    }
+    return null;
+  });
   const [teachingTab, setTeachingTab] = useState<'course' | 'fourplot' | 'lab'>('course');
   const [showTeachingGuide, setShowTeachingGuide] = useState<boolean>(false);
   const [teachingHighlightZone, setTeachingHighlightZone] = useState<TeachingHighlightZone>('none');

@@ -6,6 +6,7 @@ import { assetUrl } from './dracoConfig';
 import { atmosphere, mistUniforms } from './atmosphere';
 import { createWaterMaterial } from './waterMaterial';
 import { detailedSurface } from './surfaceDetail';
+import { scatterLeafCards, buildLeafCardMesh, tintForSpecies } from './leafEruption';
 import { PlotId, PlotState } from '../types/simulation';
 import { CROP_METADATA } from '../engine/phenologyEngine';
 
@@ -91,7 +92,7 @@ export const WorldEnvironment: React.FC<Props> = ({
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
   useCursor(hoveredItem !== null);
 
-  const { villageClone, nightGlowMats } = useMemo(() => {
+  const { villageClone, nightGlowMats, leafMesh } = useMemo(() => {
     const clone = villageGltf.scene.clone(true);
     const glowMats: THREE.MeshStandardMaterial[] = [];
     const mistMat = createMistMaterial();
@@ -120,7 +121,34 @@ export const WorldEnvironment: React.FC<Props> = ({
         }
       }
     });
-    return { villageClone: clone, nightGlowMats: glowMats };
+    // 叶簇爆发：扫描所有 VF_Foliage  blob 冠面，撒 dense alpha 叶卡
+    clone.updateMatrixWorld(true);
+    const data = { positions: [] as THREE.Vector3[], normals: [] as THREE.Vector3[],
+      scales: [] as number[], spins: [] as number[], tiles: [] as number[], tints: [] as THREE.Color[] };
+    let seed = 3;
+    clone.traverse((obj) => {
+      const m = obj as THREE.Mesh;
+      if (!m.isMesh) return;
+      const mats = Array.isArray(m.material) ? m.material : [m.material];
+      const isFoliageBlob = mats.some((mt) => mt && /^VF_Foliage/.test(mt.name || ''));
+      if (!isFoliageBlob) return;
+      // 从顶点色估计叶色（前 40 顶点均值）
+      let tint = new THREE.Color('#67a348');
+      const colAttr = m.geometry.getAttribute('color');
+      if (colAttr) {
+        const c = new THREE.Color(0, 0, 0); const tmp = new THREE.Color();
+        const n = Math.min(40, colAttr.count);
+        for (let i = 0; i < n; i++) { tmp.fromBufferAttribute(colAttr, i); c.add(tmp); }
+        c.multiplyScalar(1 / n);
+        if (c.g > 0.05) tint = c;
+      }
+      scatterLeafCards({
+        geometry: m.geometry, matrixWorld: m.matrixWorld,
+        tint: tintForSpecies(tint), density: 30, cardScale: 0.6, minY: 0.8,
+      }, data, seed += 17);
+    });
+    const leafMesh = buildLeafCardMesh(data);
+    return { villageClone: clone, nightGlowMats: glowMats, leafMesh };
   }, [villageGltf.scene]);
 
   const frameClone = useMemo(() => {
@@ -180,6 +208,7 @@ export const WorldEnvironment: React.FC<Props> = ({
     <group>
       {/* 236m×236m Jiangnan Countryside Diorama */}
       <primitive object={villageClone} position={[0, 0, 0]} />
+      {leafMesh && <primitive object={leafMesh} />}
 
       {/* 24m×24m Modular 4-Socket Farmland Outer Frame */}
       <primitive object={frameClone} position={[0, 0, 0]} />
