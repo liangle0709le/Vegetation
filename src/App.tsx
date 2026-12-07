@@ -37,8 +37,19 @@ import type { GranularSpotlight } from './components/AdvancedTutorial';
 import type { PlotSync } from './components/lab/ExperimentLab';
 import type { TeachingEnvSync } from './components/teaching/FourPlotTeachingMode';
 import type { GreenhouseTeardownType } from './components/teaching/GreenhouseTeardownModal';
+import type { CollegeId } from './components/teaching/courseDemoPresets';
 import type { TeachingHighlightZone } from './components/teaching/TeachingGuide';
 import { AppMode, ModeSelectorModal } from './components/ModeSelectorModal';
+
+const COLLEGE_LABELS: Record<CollegeId, string> = {
+  agronomy: '🌾 农学院',
+  'plant-protection': '🛡️ 植物保护学院',
+  horticulture: '🏡 园艺学院',
+};
+
+const CollegeSelectorModal = lazy(() =>
+  import('./components/teaching/CollegeSelectorModal').then((m) => ({ default: m.CollegeSelectorModal }))
+);
 
 const AdvancedTutorial = lazy(() =>
   import('./components/AdvancedTutorial').then((m) => ({ default: m.AdvancedTutorial }))
@@ -138,6 +149,7 @@ export const App: React.FC = () => {
     return null;
   });
   const [teachingTab, setTeachingTab] = useState<'course' | 'fourplot' | 'lab'>('course');
+  const [activeCollege, setActiveCollege] = useState<CollegeId | null>(null);
   const [showTeachingGuide, setShowTeachingGuide] = useState<boolean>(false);
   const [teachingHighlightZone, setTeachingHighlightZone] = useState<TeachingHighlightZone>('none');
   const [showLab, setShowLab] = useState<boolean>(false);
@@ -160,16 +172,13 @@ export const App: React.FC = () => {
       setConsoleFolded(false);
       setCameraPreset('overview');
       setTeachingTab('course');
+      setActiveCollege(null);
       setShowLab(false);
       setShowTeachingMode(false);
-      try {
-        setShowTeachingGuide(!window.matchMedia('(max-width: 1023px)').matches &&
-          localStorage.getItem('farmland_teaching_guide_seen_v1') !== '1');
-      } catch {
-        setShowTeachingGuide(!window.matchMedia('(max-width: 1023px)').matches);
-      }
+      setShowTeachingGuide(false);
     } else {
       // 切回自由模式：恢复进入教学/实验前的自由沙盘状态
+      setActiveCollege(null);
       setShowTeachingGuide(false);
       setTeachingHighlightZone('none');
       setShowLab(false);
@@ -187,6 +196,30 @@ export const App: React.FC = () => {
         setShowOnboarding(false);
       }
     }
+  }, []);
+
+  const handleSelectCollege = useCallback((college: CollegeId) => {
+    setActiveCollege(college);
+    setTeachingTab('course');
+    setShowLab(false);
+    setShowTeachingMode(false);
+    setCameraPreset('overview');
+    try {
+      setShowTeachingGuide(
+        !window.matchMedia('(max-width: 1023px)').matches &&
+          localStorage.getItem('farmland_teaching_guide_seen_v1') !== '1'
+      );
+    } catch {
+      setShowTeachingGuide(!window.matchMedia('(max-width: 1023px)').matches);
+    }
+  }, []);
+
+  const handleOpenCollegeDirectory = useCallback(() => {
+    setMobilePanel('none');
+    setShowLab(false);
+    setShowTeachingMode(false);
+    setShowTeachingGuide(false);
+    setActiveCollege(null);
   }, []);
 
   const handleSelectTeachingTab = useCallback((tab: 'course' | 'fourplot' | 'lab') => {
@@ -568,7 +601,7 @@ export const App: React.FC = () => {
           state={simState}
           activePlotId={activePlotId}
           cameraPreset={cameraPreset}
-          autoRotateCamera={autoRotateCamera || appMode === null}
+          autoRotateCamera={autoRotateCamera || appMode === null || (appMode === 'teaching' && activeCollege === null)}
           disaster={disaster?.type ?? null}
           disasterKey={disasterKey}
           onSelectPlot={handleSelectPlotFrom3D}
@@ -654,15 +687,33 @@ export const App: React.FC = () => {
             {appMode === 'teaching' ? (
               <>
                 <button
-                  onClick={() => handleSelectTeachingTab('course')}
+                  onClick={handleOpenCollegeDirectory}
                   className={`px-2.5 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1 transition ${
-                    teachingTab === 'course' && !showLab && !showTeachingMode
+                    activeCollege === null
+                      ? 'bg-cyan-400 text-slate-950 border-cyan-300 shadow'
+                      : 'bg-cyan-500/20 hover:bg-cyan-500/35 border-cyan-400/50 text-cyan-100'
+                  }`}
+                  title="返回学院子目录，在农学院 / 植物保护学院 / 园艺学院间切换"
+                >
+                  🏛️ {activeCollege ? `${COLLEGE_LABELS[activeCollege]} ▾` : '选择学院'}
+                </button>
+
+                <button
+                  onClick={() => {
+                    if (!activeCollege) {
+                      handleOpenCollegeDirectory();
+                      return;
+                    }
+                    handleSelectTeachingTab('course');
+                  }}
+                  className={`px-2.5 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1 transition ${
+                    activeCollege !== null && teachingTab === 'course' && !showLab && !showTeachingMode
                       ? 'bg-teal-400 text-slate-950 border-teal-300 shadow'
                       : 'bg-teal-500/20 hover:bg-teal-500/35 border-teal-400/50 text-teal-100'
                   }`}
-                  title="南京农业大学农学院 / 植保学院 / 园艺学院代表课程一键演示"
+                  title="查看当前学院专属课程演示"
                 >
-                  🎯 课程演示中心
+                  🎯 院内课程
                 </button>
 
                 <button
@@ -1551,9 +1602,22 @@ export const App: React.FC = () => {
       <ModeSelectorModal open={appMode === null} onSelectMode={handleEnterMode} />
 
       <Suspense fallback={null}>
-        {appMode === 'teaching' && teachingTab === 'course' && !showLab && !showTeachingMode && (
+        {appMode === 'teaching' && activeCollege === null && !showLab && !showTeachingMode && (
+          <CollegeSelectorModal
+            open={true}
+            onSelectCollege={handleSelectCollege}
+            onBackToModeSelector={() => {
+              setActiveCollege(null);
+              setAppMode(null);
+            }}
+            onSwitchToFreeMode={() => handleEnterMode('free')}
+          />
+        )}
+
+        {appMode === 'teaching' && activeCollege !== null && teachingTab === 'course' && !showLab && !showTeachingMode && (
           <CourseDemoCenter
             open={true}
+            collegeId={activeCollege}
             cameraPreset={cameraPreset}
             highlightZone={teachingHighlightZone}
             onCameraChange={setCameraPreset}
@@ -1561,6 +1625,7 @@ export const App: React.FC = () => {
             onOpenAcademicModal={() => setShowReferences(true)}
             onOpenBioModal={() => setShowBio(true)}
             onOpenTeardownModal={(type) => setTeardownModal({ open: true, type })}
+            onSwitchCollege={handleOpenCollegeDirectory}
           />
         )}
 

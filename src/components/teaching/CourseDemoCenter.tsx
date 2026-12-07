@@ -28,6 +28,7 @@ import { CollegeId, NJAU_COURSE_DEMOS } from './courseDemoPresets';
 
 interface CourseDemoCenterProps {
   open: boolean;
+  collegeId: CollegeId;
   cameraPreset: CameraPreset;
   highlightZone?: TeachingHighlightZone;
   onCameraChange: (preset: CameraPreset) => void;
@@ -35,12 +36,35 @@ interface CourseDemoCenterProps {
   onOpenAcademicModal: () => void;
   onOpenBioModal: () => void;
   onOpenTeardownModal?: (type: GreenhouseTeardownType) => void;
+  onSwitchCollege?: () => void;
 }
 
 const SPEEDS = [0.5, 1, 2, 4] as const;
 
+const COLLEGE_HEADER_META: Record<CollegeId, { icon: string; name: string; sub: string; badgeClass: string }> = {
+  agronomy: {
+    icon: '🌾',
+    name: '农学院',
+    sub: '作物栽培学与耕作学',
+    badgeClass: 'border-emerald-400/40 bg-emerald-500/15 text-emerald-200',
+  },
+  'plant-protection': {
+    icon: '🛡️',
+    name: '植物保护学院',
+    sub: '植物病理学与农业昆虫学',
+    badgeClass: 'border-amber-400/40 bg-amber-500/15 text-amber-200',
+  },
+  horticulture: {
+    icon: '🏡',
+    name: '园艺学院',
+    sub: '设施园艺学与微气候调控',
+    badgeClass: 'border-sky-400/40 bg-sky-500/15 text-sky-200',
+  },
+};
+
 export const CourseDemoCenter: React.FC<CourseDemoCenterProps> = ({
   open,
+  collegeId,
   cameraPreset,
   highlightZone = 'none',
   onCameraChange,
@@ -48,9 +72,12 @@ export const CourseDemoCenter: React.FC<CourseDemoCenterProps> = ({
   onOpenAcademicModal,
   onOpenBioModal,
   onOpenTeardownModal,
+  onSwitchCollege,
 }) => {
-  const [collegeId, setCollegeId] = useState<CollegeId>('agronomy');
-  const [lessonId, setLessonId] = useState<string>('agronomy-wheat');
+  const [lessonId, setLessonId] = useState<string>(() => {
+    const first = NJAU_COURSE_DEMOS.find((d) => d.id === collegeId);
+    return first?.lessonId ?? 'agronomy-wheat';
+  });
   const [currentDay, setCurrentDay] = useState<number>(0);
   const [playing, setPlaying] = useState<boolean>(false);
   const [speed, setSpeed] = useState<(typeof SPEEDS)[number]>(1);
@@ -67,6 +94,16 @@ export const CourseDemoCenter: React.FC<CourseDemoCenterProps> = ({
     () => NJAU_COURSE_DEMOS.filter((d) => d.id === collegeId),
     [collegeId]
   );
+
+  // 切换学院时自动切至该学院第一门课例，确保不显示其他学院课程
+  useEffect(() => {
+    if (!collegeLessons.some((d) => d.lessonId === lessonId)) {
+      const first = collegeLessons[0];
+      if (first) setLessonId(first.lessonId);
+    }
+  }, [collegeLessons, lessonId]);
+
+  const collegeMeta = COLLEGE_HEADER_META[collegeId];
 
   const demo = useMemo(
     () => collegeLessons.find((d) => d.lessonId === lessonId) ?? collegeLessons[0] ?? NJAU_COURSE_DEMOS[0],
@@ -347,48 +384,43 @@ export const CourseDemoCenter: React.FC<CourseDemoCenterProps> = ({
         } ${highlightZone === 'right-dock' ? 'guide-highlight-zone' : ''}`}
       >
         {/* 顶栏 */}
-        <TeachingDockHeader title="课程演示中心" lesson={demo.demoTitle} term={currentTermObj.name}
+        <TeachingDockHeader title={`${collegeMeta.icon} ${collegeMeta.name}课程`} lesson={demo.demoTitle} term={currentTermObj.name}
           day={currentDay + 1} days={totalDays} panelId="course-controls" folded={folded} playing={playing}
           onFold={() => setFolded(value => !value)} onPlay={togglePlayback} onSummary={() => setShowSummary(true)} />
         <div id="course-controls" hidden={folded} className="flex-1 min-h-0 overflow-y-auto p-3 space-y-2.5">
-            {/* 三大学院切换 + 院内多课例切换 */}
+            {/* 当前学院横幅 + 院内专属课例列表（仅展示本学院课程） */}
             <div className="space-y-1.5">
-              <div className="grid grid-cols-3 gap-1">
-                {(
-                  [
-                    { id: 'agronomy', title: '🌾 农学院', sub: '作物栽培 (3课)' },
-                    { id: 'plant-protection', title: '🛡️ 植保学院', sub: '病虫害 (2课)' },
-                    { id: 'horticulture', title: '🏡 园艺学院', sub: '设施园艺 (4课)' },
-                  ] as Array<{ id: CollegeId; title: string; sub: string }>
-                ).map((col) => (
+              <div className={`flex items-center justify-between gap-2 rounded-xl border px-2.5 py-2 ${collegeMeta.badgeClass}`}>
+                <div className="min-w-0">
+                  <div className="text-xs font-bold flex items-center gap-1.5">
+                    <span>{collegeMeta.icon}</span>
+                    <span>{collegeMeta.name}</span>
+                    <span className="rounded-full bg-slate-950/50 px-1.5 py-0.5 text-[9px] font-medium">
+                      {collegeLessons.length} 门课例
+                    </span>
+                  </div>
+                  <div className="text-[10px] opacity-85 truncate mt-0.5">{collegeMeta.sub}</div>
+                </div>
+                {onSwitchCollege && (
                   <button
-                    key={col.id}
-                    onClick={() => {
-                      setCollegeId(col.id);
-                      const first = NJAU_COURSE_DEMOS.find((d) => d.id === col.id);
-                      if (first) setLessonId(first.lessonId);
-                    }}
-                    className={`rounded-lg px-1.5 py-1.5 text-[11px] font-semibold transition text-center leading-tight ${
-                      collegeId === col.id
-                        ? 'bg-teal-400 text-slate-950 shadow'
-                        : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700'
-                    }`}
+                    type="button"
+                    onClick={onSwitchCollege}
+                    className="shrink-0 rounded-lg border border-white/20 bg-slate-950/50 px-2 py-1 text-[10px] font-semibold text-white hover:bg-slate-900 transition"
                   >
-                    {col.title}
-                    <span className="block text-[9px] font-normal opacity-85 mt-0.5">{col.sub}</span>
+                    ⇄ 切换学院
                   </button>
-                ))}
+                )}
               </div>
 
-              {collegeLessons.length > 1 && (
+              {collegeLessons.length > 0 && (
                 <div className="flex flex-wrap gap-1 rounded-lg border border-slate-800 bg-slate-900/75 p-1">
                   {collegeLessons.map((item) => (
                     <button
                       key={item.lessonId}
                       onClick={() => setLessonId(item.lessonId)}
-                      className={`flex-1 min-w-[6.2rem] rounded-md px-2 py-1 text-[10px] font-semibold transition ${
+                      className={`flex-1 min-w-[6.2rem] rounded-md px-2 py-1.5 text-[10px] font-semibold transition ${
                         demo.lessonId === item.lessonId
-                          ? 'bg-emerald-500/25 text-emerald-200 border border-emerald-400/50'
+                          ? 'bg-emerald-500/25 text-emerald-200 border border-emerald-400/50 shadow-sm'
                           : 'bg-slate-950/60 text-slate-400 hover:text-slate-200 border border-transparent'
                       }`}
                     >
