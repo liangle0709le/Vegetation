@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { grassPBR, soilPBR } from './realTextures';
+import { grassPBR, soilPBR, roofPBR, plasterPBR, woodPBR, stonePBR, gravelPBR, leavesPBR } from './realTextures';
 
 // One offline, mipmapped detail texture shared by the banks, crop rows and tree crowns.
 // The native vertex colours still determine the colour of each field and species.
@@ -46,6 +46,10 @@ const detailLayers = {
     vec3 branch = texture2D(farmGrain, canopyUV * 0.143).rgb;
     float leafLight = clamp(0.53*fine.g + 0.42*branch.g + 0.15*branch.b, 0.0, 1.0);
     diffuseColor.rgb *= mix(vec3(0.49,0.60,0.58),vec3(1.44,1.38,1.20),leafLight);
+    // 真实叶片纹理（ambientCG ScatteredLeaves009, CC0）——叶面色相碎裂感
+    vec3 leafTex = texture2D(farmLeaves, canopyUV * 0.9).rgb;
+    diffuseColor.rgb *= mix(vec3(1.0), leafTex * 2.0, 0.55);
+    diffuseColor.rgb *= 0.78 + 0.5 * dot(leafTex, vec3(0.35,0.5,0.15));
   `,
   ground: `
     vec3 loam = texture2D(farmGrain, farmWorld.xz * 0.73).rgb;
@@ -73,23 +77,55 @@ const detailLayers = {
     vec3 tileWeathering = texture2D(farmGrain, farmWorld.xz * 0.28).rgb;
     diffuseColor.rgb *= (0.96 + 0.14 * fade.x * flute - 0.22 * fade.y * (lip - 0.28))
                        * (0.81 + 0.30 * tileWeathering.g);
+    // 真实陶瓦纹理（ambientCG RoofingTiles013A, CC0）沿屋面世界投影
+    vec3 roofTex = texture2D(farmRoof, vec2(dot(farmWorld.xz, eave) / 1.4, dot(farmWorld.xz, uphill) / 1.9)).rgb;
+    diffuseColor.rgb *= mix(vec3(1.0), roofTex * 2.05, 0.62);
   `,
   grassland: `
-    vec3 grassTex = texture2D(farmGrass, farmWorld.xz * 0.42).rgb;
-    vec3 grassFine = texture2D(farmGrass, farmWorld.xz * 1.7).rgb;
-    vec3 grassMix = mix(grassTex, grassFine, 0.35);
-    diffuseColor.rgb *= mix(vec3(1.0), grassMix * 1.9, 0.42);
+    // 真实草地（ambientCG Grass007, CC0）双尺度：宏观色斑打破平绿 + 近景草叶细节
+    vec3 grassMacro = texture2D(farmGrass, farmWorld.xz * 0.045).rgb;
+    vec3 grassDetail = texture2D(farmGrass, farmWorld.xz * 0.62).rgb;
+    vec3 grassTex = mix(grassMacro, grassDetail, 0.42);
+    // 强调制：纹理色相对比直接驱动冷暖明暗变化
+    float glum = dot(grassTex, vec3(0.35, 0.5, 0.15));
+    diffuseColor.rgb *= mix(vec3(1.0), grassTex * 2.1, 0.62);
+    diffuseColor.rgb *= 0.72 + 0.62 * glum;
   `,
   soilGround: `
-    vec3 soilTex = texture2D(farmSoil, farmWorld.xz * 0.38).rgb;
-    vec3 soilFine = texture2D(farmSoil, farmWorld.xz * 1.4).rgb;
-    vec3 soilMix = mix(soilTex, soilFine, 0.3);
-    diffuseColor.rgb *= mix(vec3(1.0), soilMix * 2.1, 0.5);
+    // 真实耕土（ambientCG Ground048, CC0）双尺度团粒结构
+    vec3 soilMacro = texture2D(farmSoil, farmWorld.xz * 0.09).rgb;
+    vec3 soilDetail = texture2D(farmSoil, farmWorld.xz * 0.8).rgb;
+    vec3 soilTex = mix(soilMacro, soilDetail, 0.45);
+    float slum = dot(soilTex, vec3(0.45, 0.35, 0.2));
+    diffuseColor.rgb *= mix(vec3(1.0), soilTex * 2.0, 0.66);
+    diffuseColor.rgb *= 0.7 + 0.66 * slum;
   `,
   plaster: `
     vec2 wallUV = vec2(farmWorld.x + farmWorld.z, farmWorld.y);
     vec3 lime = texture2D(farmGrain, wallUV * vec2(0.78, 0.24)).rgb;
     diffuseColor.rgb *= vec3(0.87,0.86,0.85) + vec3(0.21,0.20,0.19) * lime.g;
+    // 真实抹灰墙面（ambientCG Plaster007, CC0）——污渍与抹痕
+    vec3 plasterTex = texture2D(farmPlaster, wallUV * vec2(0.22, 0.22)).rgb;
+    diffuseColor.rgb *= mix(vec3(1.0), plasterTex * 1.75, 0.55);
+  `,
+
+  wood: `
+    // 真实木纹（ambientCG Planks037A, CC0）——板材肌理沿表面主方向
+    vec2 woodUV = vec2(farmWorld.x + farmWorld.z, farmWorld.y * 1.4);
+    vec3 woodTex = texture2D(farmWood, woodUV * 0.45).rgb;
+    diffuseColor.rgb *= mix(vec3(1.0), woodTex * 1.9, 0.66);
+  `,
+  stone: `
+    // 真实砖石（ambientCG Bricks097, CC0）——驳岸/桥/石阶
+    vec2 stoneUV = vec2(farmWorld.x + farmWorld.z, farmWorld.y);
+    vec3 stoneTex = texture2D(farmStone, stoneUV * 0.4).rgb;
+    diffuseColor.rgb *= mix(vec3(1.0), stoneTex * 1.85, 0.7);
+  `,
+  road: `
+    // 真实碎石土路（ambientCG Ground111, CC0）世界空间平铺
+    vec3 roadTex = texture2D(farmGravel, farmWorld.xz * 0.5).rgb;
+    vec3 roadFine = texture2D(farmGravel, farmWorld.xz * 1.9).rgb;
+    diffuseColor.rgb *= mix(vec3(1.0), mix(roadTex, roadFine, 0.35) * 1.9, 0.68);
   `,
 };
 
@@ -100,7 +136,10 @@ function surfaceType(name: string): keyof typeof detailLayers | undefined {
   if (/^(VH_Wall|VB_WhiteWall)$/.test(name)) return 'plaster';
   if (/VG_Terrain|GrassBund/.test(name)) return 'grassland';
   if (/VG_(FieldSoil|FieldBund)|Loam|Humus|PaddyMud|GH_Ridge|SubsoilEarth/.test(name)) return 'soilGround';
-  if (/VG_CountryRoad|Gravel/.test(name)) return 'ground';
+  if (/Soil$|_Soil|Plot_DryLoam|MulchFilm(?!.*Film)/.test(name)) return 'soilGround';
+  if (/VG_CountryRoad|Gravel|RoadCurb/.test(name)) return 'road';
+  if (/Timber|Wood|Sluice/.test(name)) return 'wood';
+  if (/CanalStone|Bluestone|CountryBrick|Concrete|_Conc/.test(name)) return 'stone';
 }
 
 export function detailedSurface(source: THREE.Material): THREE.Material {
@@ -116,6 +155,12 @@ export function detailedSurface(source: THREE.Material): THREE.Material {
     shader.uniforms.farmGrain = { value: grain };
     shader.uniforms.farmGrass = { value: grassPBR().map };
     shader.uniforms.farmSoil = { value: soilPBR().map };
+    shader.uniforms.farmRoof = { value: roofPBR().map };
+    shader.uniforms.farmPlaster = { value: plasterPBR().map };
+    shader.uniforms.farmWood = { value: woodPBR().map };
+    shader.uniforms.farmStone = { value: stonePBR().map };
+    shader.uniforms.farmGravel = { value: gravelPBR().map };
+    shader.uniforms.farmLeaves = { value: leavesPBR().map };
     shader.vertexShader = 'varying vec3 farmWorld;\n' + shader.vertexShader.replace('#include <project_vertex>', `
       #include <project_vertex>
       vec4 samplePoint = vec4(transformed, 1.0);
@@ -124,7 +169,7 @@ export function detailedSurface(source: THREE.Material): THREE.Material {
       #endif
       farmWorld = (modelMatrix * samplePoint).xyz;
     `);
-    shader.fragmentShader = 'varying vec3 farmWorld; uniform sampler2D farmGrain; uniform sampler2D farmGrass; uniform sampler2D farmSoil;\n' + shader.fragmentShader;
+    shader.fragmentShader = 'varying vec3 farmWorld; uniform sampler2D farmGrain; uniform sampler2D farmGrass; uniform sampler2D farmSoil; uniform sampler2D farmRoof; uniform sampler2D farmPlaster; uniform sampler2D farmWood; uniform sampler2D farmStone; uniform sampler2D farmGravel; uniform sampler2D farmLeaves;\n' + shader.fragmentShader;
     shader.fragmentShader = shader.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + detailLayers[kind]);
   };
   materials.set(source, material);

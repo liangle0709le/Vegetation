@@ -54,3 +54,45 @@ export function grassPBR(rx = 1, ry = 1): { map: THREE.Texture; normalMap: THREE
     normalMap: configure(load('grass_normal', false), rx, ry),
   };
 }
+
+export function roofPBR(rx = 1, ry = 1): { map: THREE.Texture; normalMap: THREE.Texture } {
+  return {
+    map: configure(load('roof_color', true), rx, ry),
+    normalMap: configure(load('roof_normal', false), rx, ry),
+  };
+}
+
+export function plasterPBR(rx = 1, ry = 1): { map: THREE.Texture; normalMap: THREE.Texture } {
+  return {
+    map: configure(load('plaster_color', true), rx, ry),
+    normalMap: configure(load('plaster_normal', false), rx, ry),
+  };
+}
+
+export function woodPBR(rx = 1, ry = 1): { map: THREE.Texture; normalMap: THREE.Texture } {
+  return {
+    map: configure(load('wood_color', true), rx, ry),
+    normalMap: configure(load('wood_normal', false), rx, ry),
+  };
+}
+
+export function stonePBR(rx = 1, ry = 1): { map: THREE.Texture; normalMap: THREE.Texture } {
+  return {
+    map: configure(load('stone_color', true), rx, ry),
+    normalMap: configure(load('stone_normal', false), rx, ry),
+  };
+}
+
+export function gravelPBR(rx = 1, ry = 1): { map: THREE.Texture; normalMap: THREE.Texture } {
+  return {
+    map: configure(load('gravel_color', true), rx, ry),
+    normalMap: configure(load('gravel_normal', false), rx, ry),
+  };
+}
+
+export function leavesPBR(rx = 1, ry = 1): { map: THREE.Texture; normalMap: THREE.Texture } {
+  return {
+    map: configure(load('leaves_color', true), rx, ry),
+    normalMap: configure(load('leaves_normal', false), rx, ry),
+  };
+}
