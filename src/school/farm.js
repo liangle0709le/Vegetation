@@ -101,7 +101,7 @@ export function createBeds(root,example=null,{wheatMarker=false,onSamples,profil
      const mark=dot.clone();mark.position.set(i*1.64,.175,j*1.65);objects.push(mark);
    }
  }
- function render(canvas,id,index,big,caseId,face,hill,cm,variant,widths,paddy,bloomCount,stand,limit,layer){
+ function render(canvas,id,index,big,caseId,face,hill,cm,variant,widths,paddy,bloomCount,stand,limit,layer,ceiling,gauge,crown){
    const baseKey=id+':'+index+(caseId?':'+caseId:'')+(variant?':'+variant:''),cut=cutaway(id,index),grain=grains.has(id),tree=trees.has(id);
    const zoomWheat=detailOnFocus&&baseKey===matureKey&&(big||failed.has(matureKey));
    if(zoomWheat&&!models.has(fullKey))mature(fullKey);
@@ -146,13 +146,13 @@ export function createBeds(root,example=null,{wheatMarker=false,onSamples,profil
      models.delete(key);models.set(key,model);
      const {parts,extent,y}=model;
      const one=single||face==='cotyledons'||face==='thickness';
-     const columns=one?1:limit?3:stand?8:hill?(hill===2?2:hill/2):cut?2:grain?5:tree?2:3;
-     const rows=one?1:limit?2:stand?5:hill?(hill===2?1:2):cut?1:grain?3:2;
+     const columns=ceiling&&['lettuce','strawberry','pea','cucumber','carrot'].includes(id)?2:one?1:limit?3:stand?8:hill?(hill===2?2:hill/2):cut?2:grain?5:tree?2:3;
+     const rows=ceiling&&['lettuce','strawberry','pea','cucumber','carrot'].includes(id)?1:one?1:limit?2:stand?5:hill?(hill===2?1:2):cut?1:grain?3:2;
      // Illustration spacing only. Keep underground organs in front of the soil profile.
      const size=limit?2.65:index===0?(cut?2.4:tree?3:1.55):index===1?(cut||tree?3.9:2.8):cut?5.45:4.05;
      // Same world height per centimetre in every historical plot.
      // Each student's group tracks one plant. Fit each shape independently.
-     const standardScale=stand!=null?Math.min(2.5/extent.y,1.25/Math.max(extent.x,extent.z)):one?Math.min((cut?5.4:5.0)/extent.y,5.6/Math.max(extent.x,extent.z)):cm!=null?(4.05*cm/(id==='zinnia'?30:200))/extent.y:Math.min(size/extent.y,(cut?4.2:tree?3.9:grain?2.2:2.9)/Math.max(extent.x,extent.z));
+     const standardScale=crown!=null?.12*cm/extent.y:stand!=null?Math.min(2.5/extent.y,1.25/Math.max(extent.x,extent.z)):one?Math.min((cut?5.4:5.0)/extent.y,5.6/Math.max(extent.x,extent.z)):cm!=null?(4.05*cm/(ceiling??(id==='zinnia'?30:200)))/extent.y:Math.min(size/extent.y,(cut?4.2:tree?3.9:grain?2.2:2.9)/Math.max(extent.x,extent.z));
      for(let j=0;j<rows;j++)for(let k=0;k<columns;k++){
        if(bloomCount!=null&&k>=bloomCount)continue;
        // A permutation of the 40 positions spreads the symbols across equal areas.
@@ -161,13 +161,16 @@ export function createBeds(root,example=null,{wheatMarker=false,onSamples,profil
        // The raft and sample positions are schematic, not planting distances.
        const scale=bloomCount!=null?Math.min(4.9/extent.y,3.6/Math.max(extent.x,extent.z)):widths?widths[j*columns+k]*.072/Math.max(extent.x,extent.z):standardScale;
        const turn=widths?0:cut?angle-.32:grain?k*1.76+j*2.6:.32*Math.sin(k*5+j*4);
-       const x=(k-(columns-1)/2)*(limit?2.65:stand?1.06:bloomCount!=null?4.2:hill?1.38:cut?4.3:tree?4:grain?1.65:2.9);
+       const x=(k-(columns-1)/2)*(ceiling&&columns===2?4.1:limit?2.65:stand?1.06:bloomCount!=null?4.2:hill?1.38:cut?4.3:tree?4:grain?1.65:2.9);
        const z=hill?(j-(rows-1)/2)*1.35:cut?.64:(j-(rows-1)/2)*(limit?1.88:stand?1.05:grain?1.88:2.75);
        const level=bloomCount!=null ? .21-y*scale : cut?(id==='potato'&&index===0?-1.42:id==='daffodil'&&index===1?5.6*scale:0):.03-y*scale;
        if(widths&&big&&onSamples)points.push(new T.Vector3(x,.03+extent.y*scale*.5,z));
        for(const m of parts){
          const clone=m.clone();
-         clone.scale.multiplyScalar(scale);
+         if(crown!=null){
+           const horizontal=.12*crown/Math.max(extent.x,extent.z);
+           clone.scale.set(horizontal,scale,horizontal);
+         }else clone.scale.multiplyScalar(scale);
          if(caseId){
            const axis=new T.Vector3(0,1,0);
            clone.position.multiplyScalar(scale).applyAxisAngle(axis,turn);
@@ -176,6 +179,16 @@ export function createBeds(root,example=null,{wheatMarker=false,onSamples,profil
          clone.position.add(new T.Vector3(x,level,z));objects.push(clone);
        }
      }
+   }
+   const rulers=[];
+   if(gauge!=null){
+     const height=(cut?3.15:4.15)*gauge;
+     for(const [h,color,z] of [[cut?3.15:4.15,0xf5efcc,-2.75],[height,0x34bd82,-2.63]]){
+       if(!h)continue;
+       const ruler=block(.50,h,.12,color,h/2,z);
+       ruler.position.x=4.38;rulers.push(ruler);
+     }
+     objects.push(...rulers);
    }
    scene.add(...objects);
    cam.updateProjectionMatrix();
@@ -210,6 +223,7 @@ export function createBeds(root,example=null,{wheatMarker=false,onSamples,profil
    canvas.width=w;canvas.height=h;canvas.getContext('2d').drawImage(off,0,0,w,h);
    scene.remove(...objects);
    if(hill)canvas.dataset.stand=hill;
+   release(rulers);
    canvas.dataset.model=key===matureKey&&!models.has(key)?'loading':baseKey;
    if(baseKey===matureKey&&models.has(key))canvas.dataset.precision=key===fullKey||(!wheatMarker&&!detailOnFocus)?'full':'field';
    else delete canvas.dataset.precision;
@@ -220,13 +234,14 @@ export function createBeds(root,example=null,{wheatMarker=false,onSamples,profil
    beds.forEach((b,i)=>{
      b.hidden=focus>=0&&i!==focus;
      if(b.hidden||!values[i])return;
-     const {id,index,label,caseId,face,hill,cm,variant,widths,paddy,bloomCount,stand,limit,layer}=values[i];
-     const key=[id,index,angle,focus,caseId,face,hill,cm,variant,widths,paddy,bloomCount,stand,limit,layer].join('/');
+     const {id,index,label,caseId,face,hill,cm,variant,widths,paddy,bloomCount,stand,limit,layer,ceiling,gauge,crown}=values[i];
+     const key=[id,index,angle,focus,caseId,face,hill,cm,variant,widths,paddy,bloomCount,stand,limit,layer,ceiling,gauge,crown].join('/');
      b.querySelector('span').textContent=letters[i]+' '+unit+' · '+label+(single&&(index<0||face==='blossom')?'':cutaway(id,index)?' · 剖面':trees.has(id)?' · 果枝':'');
      const canvas=b.querySelector('canvas');
      if(bloomCount!=null)canvas.dataset.bloom=bloomCount;
      if(limit){canvas.dataset.limit=limit;canvas.dataset.layer=layer}
      else{delete canvas.dataset.limit;delete canvas.dataset.layer}
+     if(crown!=null)canvas.dataset.crown=crown;else delete canvas.dataset.crown;
      if(stand!=null)canvas.dataset.symbols=stand;else delete canvas.dataset.symbols;
      if(widths)canvas.dataset.widths=widths.join(',');
      else delete canvas.dataset.widths;
@@ -240,7 +255,7 @@ export function createBeds(root,example=null,{wheatMarker=false,onSamples,profil
          canvas.dataset.model=same.dataset.model;
          if(same.dataset.precision)canvas.dataset.precision=same.dataset.precision;
          else delete canvas.dataset.precision;
-       }else render(canvas,id,index,focus===i,caseId,face,hill,cm,variant,widths,paddy,bloomCount,stand,limit,layer);
+       }else render(canvas,id,index,focus===i,caseId,face,hill,cm,variant,widths,paddy,bloomCount,stand,limit,layer,ceiling,gauge,crown);
        last[i]=key;
      }
      drawn.set(key,canvas);

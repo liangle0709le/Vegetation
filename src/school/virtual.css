@@ -100,3 +100,8 @@
 .virtual #farm .timeStops button{font-size:13px;padding:4px 8px;background:white;border:1px solid var(--ink);border-radius:16px}
 .virtual #farm .timeStops button[aria-pressed=true]{background:var(--sun);font-weight:bold}
 @media(max-width:620px){.simTypes{grid-template-columns:repeat(4,minmax(0,1fr))}.simTypes a{font-size:13px}}
+
+.timeStops{position:relative;flex-wrap:nowrap;justify-content:safe center;overflow-x:auto;padding:3px;scrollbar-width:thin}
+.timeStops button{flex:none}
+.virtual .simPicks label{min-width:0}
+.virtual .simPicks select{max-width:calc(100% - 38px)}

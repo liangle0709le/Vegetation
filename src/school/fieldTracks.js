@@ -1,3 +1,4 @@
+import series from './fieldSeries.js';
 import {labels} from '../atlas/directory.js';
 import {criterion} from '../atlas/criteria.js';
 
@@ -59,7 +60,42 @@ paper('lotus','种皮处理','莲子外壳不同，发芽时间差多少？','�
  '约 30 ℃，观察 15 天。只取表 2 的平均发芽时间，不能当作首粒发芽或半数发芽日。表 1 的最终发芽率用 40 个位置表示。莲苗仅为发芽标记。仅在网页比较。',
  '发芽平均用时最短的组，最后发芽率也最高吗？',{end:0,event:true,final:true});
 
+Object.assign(tracks,series);
+function observe(id,i,t,s){
+ const row=s.rows[i],time=s.times[t],metric=s.metric,unit=s.unit;
+ let value=null,answer,detail=row[0],index=s.end,variant='',record=true;
+ if(s.points){
+   const when=s.iso[t],j=row.slice(1).findLastIndex(date=>date<=when);
+   const p=s.points[j];
+   index=p?.index??-1;
+   variant=p?.number===10?'sowing':p?.variant||'';
+   answer=p?.label||'尚无记录';
+   record=j>=0&&row[j+1]===when;
+   detail+=' · '+s.sites[i][0]+(p?' · '+row[j+1]:'');
+ }else if(s.events){
+   const j=row.slice(1).findLastIndex(d=>d<=s.days[t]);
+   const e=s.events[j];
+   index=e?.[1]??1;
+   record=j>=0&&row[j+1]===s.days[t];
+   answer=e?.[0]||'尚未到达';
+   if(e)detail+=' · '+(s.approx&&j===1?'约':'')+s.times[s.days.indexOf(row[j+1])];
+ }else{
+   index=s.stages?.[i][t]??s.end;
+   value=row[t+1];
+   answer=(s.approx?'约':'')+value+unit;
+   if(index===-1)variant='sowing';
+   if(id==='daffodil'&&!value){index=-1;variant='sowing'}
+ }
+ const top=unit==='%'?100:unit?Math.max(...s.rows.flatMap(r=>r.slice(1))):1;
+ const crown=s.crowns?.[i][t];
+ if(crown!=null)detail+=' · 冠幅 '+crown+' 厘米';
+ const stand=id==='daffodil'&&value?Math.round(value*.4):undefined;
+ const cm=s.scale?value:undefined;
+ const gauge=!s.scale&&unit&&stand==null?value/top:undefined;
+ return {id,index,variant,stand,cm,crown,ceiling:s.scale?top:undefined,gauge,value,time,metric,unit,answer,stage:answer,detail,record,label:row[0]+' · '+answer};
+}
 export function measurement(id,i,t){
+ if(series[id])return observe(id,i,t,series[id]);
  const s=tracks[id],row=s.rows[i],date=s.times[t],last=s.final&&t===s.times.length-1;
  const reached=!s.event||date>=row[1];
  const value=last?row[2]:s.event?(reached?row[1]:null):row[t+1];
@@ -83,14 +119,14 @@ export function playTrack(id,values,at){
  const s=tracks[id],max=s.times.length-1,t=Math.min(max,Math.max(0,at));
  const beds=values.map(i=>measurement(id,i,t));
  const {time,metric,unit}=beds[0];
- const top=unit==='%'?100:Math.max(...s.rows.map(row=>Math.max(...(s.event?[row[1]]:row.slice(1)))));
- const evidence=[labels[id]+' · '+s.label+' · '+time+' · '+metric,...beds.map((b,i)=>'ABCD'[i]+' 田 '+b.detail+' · '+b.answer),s.fixed,s.explain,s.credit,s.url,criterion(id,s.end).url].join('。');
- return {max,t,time,metric,beds,top,evidence,scores:beds.map(b=>b.value),tip:s.tip};
+ const top=!unit?1:unit==='%'?100:Math.max(...s.rows.map(row=>Math.max(...(s.event?[row[1]]:row.slice(1)))));
+ const evidence=[labels[id]+' · '+s.label+' · '+(s.iso?.[t]??time)+' · '+metric,...beds.map((b,i)=>'ABCD'[i]+' 田 '+b.detail+' · '+b.answer),s.fixed,s.explain,s.credit,s.url,...(s.extraLinks||[]).map(pair=>pair[1]+' '+pair[0]),criterion(id,s.end).url].join('。');
+ return {max,t,time,metric,beds,top,evidence,scores:beds.map(b=>b.value),tip:(s.rows.length<4?'重复条件共用一份记录。':'')+s.tip};
 }
 export function trackRows(){
  return [['作物','变量','条件','时间节点','指标','读数','单位','补充','来源','链接','说明'],...Object.entries(tracks).flatMap(([id,s])=>s.rows.flatMap((row,i)=>s.times.flatMap((_,t)=>{
    const b=measurement(id,i,t);
-   if(b.value===null||s.event&&b.unit==='天'&&s.times[t]!==b.value)return [];
-   return [[labels[id],s.label,row[0],b.time,b.metric,b.value,b.unit,b.detail,s.credit,s.url,s.kind+'。'+s.explain]];
+   if(b.record===false||!series[id]&&b.value===null||s.event&&b.unit==='天'&&s.times[t]!==b.value)return [];
+   return [[labels[id],s.label,row[0],s.iso?.[t]??b.time,b.metric,b.value??b.answer,b.unit,b.detail,s.credit,s.url,[s.kind,s.fixed,s.explain,...(s.extraLinks||[]).map(pair=>pair[1]+' '+pair[0])].join('。')]];
  })))];
 }

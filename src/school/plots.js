@@ -170,7 +170,7 @@ export function plots(lab,initial,trial,loading){
    by('stationLink').hidden=!same||!['wheat','maize','sunflower','rapeseed','apple','pear','cherry','grape'].includes(first.id);
    by('stationLink').href='#seasons-'+first.id;
    if(!lab){
-     by('setupFromAtlas').href='#lab-'+(['maize','wheat','rapeseed','sunflower'].includes(first.id)?'sow':['tomato','lettuce','cucumber','eggplant','carrot','radish','pea'].includes(first.id)?'seed':['lily','lotus','cosmos','lemon','daisy','poppy','zinnia'].includes(first.id)?'track':'study')+'-'+first.id;
+     by('setupFromAtlas').href='#lab-track-'+first.id;
      by('copyPlots').href='#lab-shape-'+first.id;
      by('copyPlots').textContent='用这种作物做四田对照 →';
    }

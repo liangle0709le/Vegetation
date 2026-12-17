@@ -3,18 +3,18 @@ import assert from 'node:assert/strict'
 import {tracks,trackRows} from '../src/school/fieldTracks.js'
 import {simulate,plan} from '../src/school/virtual.js'
 const at=(id,t)=>simulate({...plan('track',id),at:t})
-test('seven quantitative timelines use sourced observation nodes only',()=>{
- assert.equal(Object.keys(tracks).length,7)
+test('forty quantitative timelines use sourced observation nodes only',()=>{
+ assert.equal(Object.keys(tracks).length,40)
  for(const [id,s] of Object.entries(tracks)){
   for(let i=0;i<s.times.length;i++){
    const a=at(id,i)
    assert.equal(a.max,s.times.length-1)
    assert.ok(a.evidence.includes(s.url))
-   const b=simulate({...plan('track',id),at:i,values:[1,1,2,Math.min(3,s.rows.length-1)]})
+   const b=simulate({...plan('track',id),at:i,values:[1,...plan('track',id).values.slice(1)]})
    assert.deepEqual(a.beds.slice(1),b.beds.slice(1))
   }
  }
- assert.equal(trackRows().length,1+12+24+9+8+5+8+8)
+ assert.equal(trackRows().length,584)
 })
 test('mean time and final percentage never share a scale',()=>{
  assert.deepEqual(at('lotus',1).scores,[null,null,6.4,null])
@@ -28,4 +28,28 @@ test('model quantities follow measured traits',()=>{
  assert.deepEqual(at('daisy',1).beds.map(x=>x.stand),[36,24,34,34])
  assert.deepEqual(at('lily',5).beds.map(x=>x.variant),['leaves-8','leaves-15','leaves-15','leaves-14'])
  for(const k of ['cosmos','lily'])assert.ok(at(k,1).beds.every(x=>x.answer.startsWith('约')))
+})
+
+test('calendar records never fill in an unobserved date',()=>{
+ for(const [id,s] of Object.entries(tracks).filter(([,s])=>s.points)){
+  for(let i=0;i<s.rows.length;i++){
+   const dates=s.rows[i].slice(1)
+   for(let j=0;j<s.iso.length;j++){
+    const b=at(id,j).beds[i]
+    const p=s.points[dates.findLastIndex(d=>d<=s.iso[j])]
+    assert.equal(b.index,p?.index??-1)
+    assert.equal(b.record,dates.includes(s.iso[j]))
+    assert.equal(b.value,null)
+   }
+  }
+ }
+})
+test('height, crown, stage and mass keep their own units',()=>{
+ assert.deepEqual(at('lettuce',3).beds.map(b=>b.crown),[32.83,30.25,32.33,31.83])
+ assert.deepEqual(at('rose',2).beds.map(b=>b.index),[1,1,2,2])
+ assert.deepEqual(at('soybean',0).scores,[14.75,14.75,16.75,16.75])
+ assert.deepEqual(at('bean',1).beds.map(b=>b.index),[3,3,2,2])
+ assert.deepEqual(at('potato',9).scores,[54,48.5,39,39])
+ assert(at('potato',9).beds.every(b=>b.cm==null&&b.gauge<=1))
+ assert.deepEqual(tracks.carrot.times,['2 周','6 周','8 周'])
 })

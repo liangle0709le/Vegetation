@@ -2,6 +2,7 @@ import {chromium} from 'playwright'
 import {resolve} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import assert from 'node:assert/strict'
+import {plan} from '../src/school/virtual.js'
 import {tracks,playTrack} from '../src/school/fieldTracks.js'
 import {studies} from '../src/school/fieldStudies.js'
 const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||undefined,args:['--enable-unsafe-swiftshader']})
@@ -12,14 +13,15 @@ try{
  p.on('pageerror',e=>console.error(e))
  await p.goto(home+'#lab')
  await p.waitForSelector('.beds canvas[data-model]')
- for(const id of ['rose',...Object.keys(studies).filter(k=>k!=='rose')]){
+ for(const id of ['rose',...Object.keys(tracks).filter(k=>k!=='rose')]){
+  if(await p.locator('.simTypes a[aria-current]').innerText()==='文献对照')await p.click('.simTypes a[href^="#lab-track"]')
   await p.selectOption('#labCrop',id)
   if(tracks[id]){
    await p.waitForFunction(k=>location.hash.endsWith('track-'+k)&&document.querySelector('.beds canvas')?.dataset.model?.startsWith(k+':'),id)
    const s=tracks[id]
    for(let t=0;t<s.times.length;t++){
     await p.locator('#timeStops button').nth(t).click()
-    const frame=playTrack(id,[0,1,2,Math.min(3,s.rows.length-1)],t)
+    const frame=playTrack(id,plan('track',id).values,t)
     assert.deepEqual(await p.locator('#simBars strong').allInnerTexts(),frame.beds.map(b=>b.answer))
     assert.equal(await p.locator('#nowTime').innerText(),frame.time)
     assert.equal(await p.locator('#simCitation a').first().getAttribute('href'),s.url)
@@ -29,6 +31,7 @@ try{
    await p.click('#rewind')
    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),id)
    await p.setViewportSize({width:1280,height:940})
+   if(!studies[id])continue
    await p.click('.simTypes a[href="#lab-study-'+id+'"]')
   }
   await p.waitForFunction(k=>location.hash.endsWith('study-'+k)&&document.querySelector('.beds canvas')?.dataset.model?.startsWith(k+':'),id)
@@ -48,5 +51,5 @@ try{
   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),id)
   await p.setViewportSize({width:1280,height:940})
  }
- console.log('29 crops OK',home)
+ console.log('40 tracks and 29 comparisons OK',home)
 }finally{await browser.close()}

@@ -45,7 +45,7 @@ export const modes={
 export const cropName=id=>id==='rapeseed'?'油菜':labels[id];
 export function plan(mode,id=modes[mode].ids[0]){
  const m=modes[mode],choices=m.options(id).map(([n])=>n);
- if(mode==='track')return {mode,id,values:[0,1,2,Math.min(choices.length-1,3)],at:tracks[id].event?2:0};
+ if(mode==='track')return {mode,id,values:choices.length===2?[0,0,1,1]:[0,1,2,Math.min(choices.length-1,3)],at:tracks[id].event?2:tracks[id].points?Math.floor(tracks[id].times.length/2):0};
  if(mode==='study')return {mode,id,values:choices.length===2?[0,0,1,1]:choices.length===3?[0,1,2,2]:[0,1,2,3],at:studies[id].clock==='rose'?63:studies[id].clock?8:0};
  if(mode==='shape')return {mode,id,values:[0,1,Math.max(1,choices.length-2),choices.length-1],at:0};
  return {mode,id,values:m.values.map((n,i)=>choices.includes(n)?n:choices[i%choices.length]),at:m.at};
