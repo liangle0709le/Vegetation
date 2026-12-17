@@ -1,0 +1,36 @@
+.sproutPlan input[type=date],.diary input[type=date]{min-width:0;max-width:100%}
+.sproutPlan label,.diary label{min-width:0}
+.diary .seedLayout{grid-template-columns:minmax(0,1.35fr) minmax(330px,1fr);gap:22px}
+.diary #farm h2,.diary .actions,.diary .seedPanel h2{margin:0}
+.diary #farm .scrub{margin:10px 0}
+.diary .seedPanel{padding:18px}
+.diary .seedPanel small{display:block;line-height:1.6;margin:12px 0}
+.diaryRow{display:grid;gap:10px;grid-template-columns:18px minmax(112px,1.4fr) minmax(70px,1fr);align-items:center;margin-top:10px}
+.diaryRow input,.diaryRow select{width:100%;min-width:0}
+.diaryRow input{background:#fff}
+.diaryCompare{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(180px,1fr);gap:10px;margin:12px 0}
+.diaryCompare>div{background:#eaf3e5;padding:12px 16px;border-radius:10px}
+.diaryCompare>div+div{background:#f5eedb}
+.diaryCompare p{margin:4px 0 0}
+.diaryCompare select{padding:4px}
+.diary #visitError{color:#913c1d}
+.diary #entryHint{font-size:14px;line-height:1.55}
+.diary #diaryRefs{margin-top:16px}
+.diary button:disabled{cursor:default}
+@media(max-width:850px){
+ .diary .seedLayout{grid-template-columns:minmax(0,1fr);gap:6px}
+ .diary .seedPanel{padding:12px}
+ .diaryRow{gap:6px}
+ .diaryRow input,.diaryRow select{padding:6px 4px}
+ .diaryCompare{grid-template-columns:minmax(0,1fr) minmax(95px,.8fr);gap:6px;font-size:14px}
+ .diaryCompare>div{padding:10px}
+ .diaryCompare select{display:block;max-width:100%;margin-top:4px}
+ .diary #farm .muted{font-size:13px}
+}
+#dayStrip{display:flex;gap:8px;overflow-x:auto;position:relative;padding:5px 3px}
+#dayStrip button{min-width:110px;text-align:left;background:#fff;color:#214136;border:1px solid #b8c7bf;padding:8px 10px;font-size:14px}
+#dayStrip button[aria-pressed=true]{border:2px solid #185b49;padding:7px 9px;background:#f0f8ed}
+#dayStrip span{display:block;color:#54665d;margin-top:3px}
+#dayStrip span[data-state=yes]{color:#00714c;font-weight:bold}
+#dayStrip span[data-state=no]{color:#865021}
+.diary .beds span{text-wrap:balance}

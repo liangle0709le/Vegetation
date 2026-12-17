@@ -1,0 +1,56 @@
+{
+  "Polistes chinensis": {
+    "key": "78523",
+    "status": "ACCEPTED",
+    "family": "Vespidae",
+    "enaId": "191059",
+    "enaFamily": "Vespidae"
+  },
+  "Diaphorina citri": {
+    "key": "35BY4",
+    "status": "ACCEPTED",
+    "family": "Liviidae",
+    "enaId": "121845",
+    "enaFamily": "Psyllidae"
+  },
+  "Cnaphalocrocis medinalis": {
+    "key": "5ZGKP",
+    "status": "ACCEPTED",
+    "family": "Crambidae",
+    "enaId": "437488",
+    "enaFamily": "Crambidae"
+  },
+  "Scirpophaga incertulas": {
+    "key": "4VLL5",
+    "status": "ACCEPTED",
+    "family": "Crambidae",
+    "enaId": "72366",
+    "enaFamily": "Crambidae"
+  },
+  "Echinocnemus squameus": {
+    "key": "38H9T",
+    "status": "ACCEPTED",
+    "family": "Brachyceridae",
+    "enaId": "2919455",
+    "enaFamily": "Erirhinidae"
+  },
+  "Sitophilus zeamais": {
+    "key": "8J73M",
+    "status": "ACCEPTED",
+    "family": "Dryophthoridae",
+    "enaId": "7047",
+    "enaFamily": "Curculionidae"
+  },
+  "Rhynchites foveipennis": {
+    "key": "4SQWH",
+    "status": "PROVISIONALLY_ACCEPTED",
+    "family": "Attelabidae"
+  },
+  "Lissorhoptrus oryzophilus": {
+    "key": "3VG9N",
+    "status": "PROVISIONALLY_ACCEPTED",
+    "family": "Brachyceridae",
+    "enaId": "308863",
+    "enaFamily": "Erirhinidae"
+  }
+}

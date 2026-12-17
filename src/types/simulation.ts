@@ -31,7 +31,7 @@ export type GrowthStage = 0 | 1 | 2 | 3 | 4; // stage_0 ~ stage_4
 
 export type PlotId = 0 | 1 | 2 | 3; // 0:西北(NW), 1:东北(NE), 2:西南(SW), 3:东南(SE)
 
-export type CameraPreset = 'overview' | 'plot_0' | 'plot_1' | 'plot_2' | 'plot_3' | 'orchard';
+export type CameraPreset = 'overview' | 'fields' | 'plot_0' | 'plot_1' | 'plot_2' | 'plot_3' | 'orchard';
 
 export interface YieldComponents {
   paniclesPerMu: number;       // 单位面积有效穗数（万穗/亩；油菜为万角果/亩等效）
@@ -51,6 +51,7 @@ export interface PlotState {
   fertilizer: number;   // 0 ~ 100%
 
   // 小区作物演算输出（驱动 InstancedMesh 与板块状态）
+  atlasPhase?: number; // Manual atlas selection for this plot only.
   growthStage: GrowthStage;
   stageProgress: number;     // 0.0 ~ 1.0
   accumulatedTemp: number;   // °C·d (GDD)

@@ -1,0 +1,144 @@
+{
+  "paddy": {
+    "name": "水田",
+    "note": "水田里的水层能帮助抑制杂草。",
+    "desc": "有的稻田会在施肥前排水，施肥后再恢复水层。",
+    "location": "FAO 稻田灌溉 §4.1、§4.4",
+    "source": "paddy",
+    "terms": [
+      "The water layer also helps to suppress the weeds",
+      "drain all the water from the field before applying fertilizers and to re-establish the water layer"
+    ],
+    "priorNote": "水层热容量大、缓冲温度；专为喜湿作物",
+    "priorDesc": "青黑水稻土配独立浅水层，专为水稻等水生作物打造；若误种旱粮会导致烂根渍害。"
+  },
+  "dryland": {
+    "name": "旱地高畦",
+    "note": "把畦顶做成略微隆起的弧形，有助于雨水流走。",
+    "desc": "大雨时，略微隆起的畦顶有助于减少表面积水。",
+    "location": "FAO 沟灌 §3.2 图 30 上文",
+    "source": "dry0",
+    "terms": [
+      "The ridge can be slightly rounded at the top to drain off water",
+      "heavy rainfall (Figure 30)"
+    ],
+    "priorNote": "高畦排水畅通，防渍害",
+    "priorDesc": "12 道南北向高畦厢沟，沥水透气防渍害，适配小麦、油菜、玉米等大田旱作。"
+  },
+  "mulch": {
+    "name": "覆膜地",
+    "note": "用塑料地膜覆盖土表，可以减少土壤蒸发。",
+    "desc": "地膜能减少土表水分蒸发。作物通过叶片散失的水分却可能增加。",
+    "location": "FAO-56 第 10 章 Plastic mulches",
+    "source": "mulch",
+    "terms": [
+      "transpiration rates under mulch may increase",
+      "reduction in soil evaporation"
+    ],
+    "priorNote": "地膜覆盖提高地温约 2℃、减少蒸发",
+    "priorDesc": "银黑双色塑料地膜宽畦 + PE 水肥一体化滴灌管，地温提升约 2°C、减少蒸发并抑草。"
+  },
+  "greenhouse": {
+    "name": "塑料大棚",
+    "note": "侧窗可以采用卷起开启的方式通风。",
+    "desc": "侧窗可以卷起开启，侧窗和顶窗的开合都会影响通风。",
+    "location": "FAO 217 第 54 页，图 10 相关模拟",
+    "source": "54",
+    "terms": [
+      "roll-up and butterfly-type side vent openings",
+      "both side and roof vents were fully open"
+    ],
+    "priorNote": "塑料大棚/拱棚：单跨高拱镀锌架+两侧卷膜通风，春提早秋延后",
+    "priorDesc": "经典高拱镀锌钢管骨架 + 两侧卷膜通风口 + 透光 PO 膜，成本经济，广泛用于春提早与秋延后蔬菜栽培。"
+  },
+  "solar_greenhouse": {
+    "name": "日光温室",
+    "note": "日光温室的北墙可以储存热量，也能释放热量。",
+    "desc": "北墙能蓄热和放热。仅凭这面墙，不能判断严冬是否需要额外供暖。",
+    "location": "中国日光温室北墙数值研究，摘要，OpenAlex W3088578597",
+    "source": "north",
+    "terms": [
+      "heat charge and discharge characteristic of the north wall enclosure",
+      "thermal performance is investigated using CFD"
+    ],
+    "priorNote": "中国特色日光温室：厚蓄热北墙+保温被+耳房操作间，严冬不加温越冬",
+    "priorDesc": "中国特色蓄热北墙 + 半拱钢架 + 卷帘保温被 + 东侧缓冲耳房操作间，严冬不加温即可高效生产番茄/草莓。"
+  },
+  "glass_greenhouse": {
+    "name": "文洛型玻璃温室",
+    "note": "文洛型温室可以用连续的屋顶通风窗进行自然通风。",
+    "desc": "文洛型温室的屋顶可以设置一长排连在一起的通风窗，帮助空气流通。",
+    "location": "文洛型连续顶窗自然通风研究，摘要，OpenAlex W2007816350",
+    "source": "venlo",
+    "terms": [
+      "natural ventilation of Venlo-type greenhouse with continuous roof vents"
+    ],
+    "priorNote": "Venlo 玻璃连栋温室：高透光率+湿帘风机+顶开窗智能除湿",
+    "priorDesc": "现代 Venlo 三连跨玻璃幕墙 + 北侧蜂窝湿帘 + 南侧负压轴流风机 + 顶开窗通风，透光均匀、温湿可控。"
+  },
+  "multispan_film_greenhouse": {
+    "name": "连栋薄膜温室",
+    "note": "多个拱形棚顶相连，外面可以覆盖塑料薄膜。",
+    "desc": "连栋温室可以采用相连的拱形屋顶，常见覆盖材料有塑料薄膜。",
+    "location": "FAO 217 第 38 页，连栋拱形温室",
+    "source": "38",
+    "terms": [
+      "arch-shaped multi-span system",
+      "mostly clad with plastic film"
+    ],
+    "priorNote": "连栋薄膜温室：多跨圆拱膜空间大、土地利用率高，适合规模化蔬菜栽培",
+    "priorDesc": "三连跨镀锌圆拱骨架 + 天沟排水 + 透光农膜，室内空间开阔、土地利用率高，适合规模化设施蔬菜生产。"
+  },
+  "pc_sheet_greenhouse": {
+    "name": "阳光板温室",
+    "note": "双层聚碳酸酯板是温室覆盖材料的一种。",
+    "desc": "阳光板可以由两层聚碳酸酯制成。板材的透光数据只描述所测材料。",
+    "location": "FAO 217 第 89 页，表 3，双层聚碳酸酯板",
+    "source": "89",
+    "terms": [
+      "TABLE 3 Visible light transmission (diffuse)",
+      "Polycarbonate (2-layer)"
+    ],
+    "priorNote": "PC 阳光板温室：双层中空聚碳酸酯板保温隔热、抗冰雹且散射光均匀",
+    "priorDesc": "双层中空 PC 阳光板覆盖，保温隔热性能优于单层玻璃、抗冰雹冲击且漫散射光柔和均匀。"
+  },
+  "sawtooth_greenhouse": {
+    "name": "锯齿形温室",
+    "note": "研究人员可以用计算机模拟锯齿形温室里的空气流动。",
+    "desc": "研究锯齿形温室自然通风时，可以比较不同的顶窗和侧窗开度，还要考虑室外风速。",
+    "location": "ASABE 锯齿形连栋温室流体模拟，摘要",
+    "source": "sawweb",
+    "terms": [
+      "predict natural ventilation rates and airflow patterns",
+      "various roof and side vent openings and outside wind speeds"
+    ],
+    "priorNote": "锯齿形温室：顶部常开垂直防虫网自然拔风排热，专为高温高湿地区设计",
+    "priorDesc": "不对称锯齿屋面配合顶部垂直防虫网常开通气口，利用热压自然拔风降温除湿，适合华南高温高湿地区。"
+  },
+  "photovoltaic_greenhouse": {
+    "name": "光伏温室",
+    "note": "农业生产和光伏发电可以利用同一块土地。",
+    "desc": "有些农光互补项目在光伏板下方或板排之间种植作物，实际布局因地而异。",
+    "location": "美国能源部 Agrivoltaics，定义段",
+    "source": "solar",
+    "terms": [
+      "co-locates agricultural practices underneath and/or between rows of panels",
+      "Methods vary across local and regional areas"
+    ],
+    "priorNote": "光伏农光互补温室：棚顶发电+棚下种植，适度遮荫适合喜阴/耐弱光作物",
+    "priorDesc": "南坡间歇铺设晶硅太阳能光伏板阵列 + 东侧逆变配电箱，实现棚顶清洁发电与棚下适度遮荫种植双收益。"
+  },
+  "geodesic_dome_greenhouse": {
+    "name": "穹顶温室",
+    "note": "测地线穹顶的曲面由许多三角形单元拼成。",
+    "desc": "测地线穹顶近似半球形。沿着骨架看，可以找到一个个三角形。",
+    "location": "Springer 测地线穹顶设计与优化，摘要",
+    "source": "domeweb",
+    "terms": [
+      "A geodesic dome is a hemispherical thin-shell structure",
+      "triangular elements of the hemisphere"
+    ],
+    "priorNote": "测地线球形穹顶温室：球壳比表面积小保温极佳、抗风抗雪且全向采光",
+    "priorDesc": "测地线三角网格球形穹顶结构，相同容积下散热表面积最小、抗强风大雪且 360° 全向均匀采光。"
+  }
+}

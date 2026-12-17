@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%20width%3D%2230%22%20height%3D%2230%22%20fill%3D%22none%22%20stroke%3D%22%2328764d%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M5%2028%2023%2010M22%2011Q20%204%2029%203Q29%2011%2022%2011ZM17%2016Q10%2012%2016%204Q21%2011%2017%2016ZM11%2022Q4%2018%2010%2010Q15%2017%2011%2022ZM16%2017Q21%2024%2029%2017Q23%2013%2016%2017ZM10%2023Q15%2030%2023%2023Q17%2019%2010%2023Z%22%2F%3E%3C%2Fsvg%3E">
+  <title>冬小麦 · 作物图鉴 | 二十四节气 · 数字农田</title>
+  <script>
+    // Let the browser fetch the opening specimen while the catalogue parses.
+    // A classroom file already has a local transport. Lessons may start earlier.
+    if (/^https?:$/.test(location.protocol) && (!location.hash || location.hash === '#wheat')) {
+      const query = new URLSearchParams(location.search);
+      const stage = history.state?.atlasStage || query.get('stage');
+      if (stage === 'full' || (!stage && !query.has('find'))) {
+        const model = document.createElement('link');
+        model.rel = 'preload';
+        model.as = 'fetch';
+        model.crossOrigin = 'anonymous';
+        model.fetchPriority = 'low';
+        model.href = './atlas/wheat.glb.gz';
+        document.head.append(model);
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="./src/atlas/atlas.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="./index.html" aria-label="返回数字农田首页"><svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 28 23 10M22 11Q20 4 29 3Q29 11 22 11ZM17 16Q10 12 16 4Q21 11 17 16ZM11 22Q4 18 10 10Q15 17 11 22ZM16 17Q21 24 29 17Q23 13 16 17ZM10 23Q15 30 23 23Q17 19 10 23Z"/></svg>数字农田</a>
+  <span>作物图鉴　/　<a href="./facilities.html">农业设施</a>　/　<a id="termsPage" href="./terms.html">节气与农事</a></span>
+<button id="how" aria-haspopup="dialog">新手教程</button></header>
+<nav aria-label="作物分类"><button aria-pressed="true">大田作物</button><button>花卉</button><button>果树</button><button>蔬菜</button></nav>
+<div id="directory" role="group" aria-label="选择作物"></div>
+<main>
+  <section class="visuals" aria-label="作物对照观察">
+    <figure class="field">
+      <button id="photo" title="放大田间实拍" aria-label="放大田间实拍"><img data-src="./atlas/field.jpg" alt="美国华盛顿州帕卢斯丘陵上正在成熟的小麦"></button>
+      <figcaption>成熟的小麦</figcaption>
+    </figure>
+    <figure class="model">
+      <div id="view">
+        <div id="stage">
+          <img hidden id="poster" data-src="./atlas/wheat.png" alt="有芒麦穗、茎秆和叶片">
+          <canvas hidden id="wheat" aria-label="冬小麦三维模型。拖动旋转，滚轮缩放，悬停或轻触识别部位。也可以使用下方的部位按钮。" tabindex="0"></canvas>
+          <div id="stageReading" hidden>
+            <small></small><strong></strong><p></p>
+            <button id="nextReading" type="button"></button>
+          </div>
+          <div id="modelStatus"><span id="loading" role="status">正在载入三维模型…</span>
+            <button id="retryModel" hidden>重新载入</button></div>
+          <div id="tip" role="status" aria-live="polite" hidden><b></b><p></p></div>
+          <button id="expand" aria-label="展开模型" title="展开模型"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 8V2H8M12 2H18V8M18 12V18H12M8 18H2V12"/></svg></button>
+          <div class="tools" hidden>
+            <button id="plus" title="放大" aria-label="放大模型">+</button>
+            <button id="minus" title="缩小" aria-label="缩小模型">−</button>
+            <button id="home" title="恢复全貌" aria-label="恢复全貌">↺</button>
+          </div>
+        </div>
+        <div id="dock">
+          <div id="growth">
+            <div class="phaseHead"><strong>生育期</strong><output for="phase" id="phaseInfo"></output></div>
+            <input aria-label="冬小麦生育期" id="phase" type="range" min="0" max="6" step="1" value="6">
+            <div id="stops"></div>
+            <a id="phaseSource" target="_blank" rel="noopener noreferrer"></a>
+          </div>
+          <div class="hint"><span class="mouse">拖动旋转 · 滚轮缩放 · 悬停识别</span><span class="finger">单指旋转 · 双指缩放 · 点按识别</span></div>
+          <div id="parts" aria-label="定位观察部位"></div>
+        </div>
+      </div>
+      <figcaption>三维模型 <button id="quizStart">田间辨一辨</button><button id="plantFind" disabled>找一找</button></figcaption>
+    </figure>
+    <div id="dockSlot"></div>
+    <details class="observe"><summary>想一想</summary>
+      <p>先定位“叶鞘”，再点“叶耳”和“叶舌”。旋转模型，找出哪一处从两侧抱住茎秆，哪一处像一小片薄膜。</p>
+      <p>沿着麦秆从下往上看，哪片叶最靠近麦穗？它在麦粒长大的过程中有什么作用？</p>
+    </details>
+  </section>
+  <article>
+    <div class="kicker">禾本科　/　小麦属</div>
+    <h1>冬小麦</h1>
+    <div class="latin"><i>Triticum aestivum</i> L.　·　普通小麦</div>
+    <p class="intro">冬小麦是秋季播种、在田间越冬、次年春末至夏季收获的一类小麦。与当年春播、当年收获的春小麦相比，它的生长周期通常更长。</p>
+    <dl>
+      <div><dt>代表品种</dt><dd>中麦175</dd></div><div><dt>类型</dt><dd>冬性</dd></div>
+      <div><dt>收获部位</dt><dd>籽粒</dd></div><div><dt>主要用途</dt><dd>制粉、食品加工</dd></div>
+    </dl>
+    <h2>形态特征</h2>
+    <p>小麦的根系由许多细根组成。茎秆直立，分为节和节间，节间通常中空。叶片狭长，叶脉平行，叶鞘包裹茎秆。茎顶的麦穗由许多小穗沿穗轴交替排列而成。中麦175的穗呈纺锤形，有长芒，籽粒为白色。</p>
+    <h2>生长习性</h2>
+    <p>秋播后，麦苗从茎基部长出分枝，称为分蘖。冬性小麦需要经历一段低温，才能顺利向开花阶段发育，这个过程叫春化。春季气温回升后，小麦逐渐拔节、抽穗、开花，籽粒经过灌浆后成熟。</p>
+    <h2>分布与利用</h2>
+    <p>我国华北、黄淮及长江中下游等地都有冬小麦种植。北方常与夏玉米轮作，南方部分地区与水稻轮作。籽粒磨成面粉后，可用于制作馒头、面条和面包等食品。</p>
+    <a class="cta" href="./index.html#wheat">播期对照实验 <span>→</span></a>
+  </article>
+</main>
+<footer>
+  <details><summary>资料来源</summary>
+    <p>生育期　<a href="https://www.fao.org/4/y4011e/y4011e06.htm">FAO · 小麦生长阶段（图 3.1）</a>　选取七个观察节点，间距不代表天数。抽穗起展示主茎上部，灌浆期剥开部分颖壳示意麦粒。</p>
+    <p>形态与生长　<a href="https://forages.oregonstate.edu/regrowth/how-does-grass-grow/grass-structures">俄勒冈州立大学 · 禾草结构</a>　<a href="https://www.fao.org/4/y4011e/y4011e06.htm">联合国粮农组织 · 小麦生长与生理</a>　<a href="http://www.hbnxb.net/CN/Y2024/V39/IS1/45">《小麦春化作用研究进展及展望》表 1</a></p>
+    <p>品种与栽培　<a href="https://openalex.org/W859752629">中麦175 审定报道</a>　<a href="https://nyncj.beijing.gov.cn/nyj/zwgk/tzgg/543421623/">北京市冬小麦品种试验方案</a>　<a href="https://nyncj.my.gov.cn/mysnyncj/c101365/202309/bb796bfdb4234e0c9edb0404f0a587f8.shtml">全国小麦秋冬种指导意见</a></p>
+    <p>田间实拍　<a href="https://www.ars.usda.gov/oc/images/photos/k1443-2/">Doug Wilson / USDA Agricultural Research Service</a>　<a href="https://www.ars.usda.gov/oc/images/copyright/">公有领域说明</a></p>
+    <p>实拍图未标明品种。成熟模型展示有芒小麦的上部结构，未经中麦175实测校准。</p>
+  </details>
+</footer>
+<dialog id="lightbox" aria-label="田间实拍" aria-describedby="photoNote"><button aria-label="关闭照片">关闭 ×</button><img alt="放大的田间实拍"><p id="photoNote"></p></dialog>
+<script type="module" src="./src/atlas/viewer.js"></script>
+</body></html>

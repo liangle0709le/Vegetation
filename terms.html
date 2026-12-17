@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%20width%3D%2230%22%20height%3D%2230%22%20fill%3D%22none%22%20stroke%3D%22%2328764d%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M5%2028%2023%2010M22%2011Q20%204%2029%203Q29%2011%2022%2011ZM17%2016Q10%2012%2016%204Q21%2011%2017%2016ZM11%2022Q4%2018%2010%2010Q15%2017%2011%2022ZM16%2017Q21%2024%2029%2017Q23%2013%2016%2017ZM10%2023Q15%2030%2023%2023Q17%2019%2010%2023Z%22%2F%3E%3C%2Fsvg%3E">
+  <title>节气与农事 | 二十四节气 · 数字农田</title>
+  <link rel="stylesheet" href="./src/atlas/atlas.css">
+  <link rel="stylesheet" href="./src/atlas/terms.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="./index.html" aria-label="返回数字农田首页"><svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 28 23 10M22 11Q20 4 29 3Q29 11 22 11ZM17 16Q10 12 16 4Q21 11 17 16ZM11 22Q4 18 10 10Q15 17 11 22ZM16 17Q21 24 29 17Q23 13 16 17ZM10 23Q15 30 23 23Q17 19 10 23Z"/></svg>数字农田</a>
+  <span><a href="./atlas.html">作物图鉴</a>　/　<a href="./facilities.html">农业设施</a>　/　节气与农事</span>
+<button id="how" aria-haspopup="dialog">新手教程</button></header>
+<div class="switcher">
+ <div><h1>二十四节气与农事</h1><p>点一个节气，看看同一块田一年里种了什么。</p></div>
+ <div class="sites"><b>选一块田</b><nav id="cases" aria-label="试验田与年份"></nav></div>
+</div>
+<main>
+ <section class="wheel" aria-label="节气盘">
+ <div id="dial">
+   <div id="art">
+    <svg id="scene" viewBox="0 0 400 400" role="img"></svg>
+    <div id="stamp"><strong id="term"></strong><span id="day"></span></div>
+   </div>
+   <div id="terms" role="group" aria-label="选择节气"></div>
+  </div>
+  <div class="pager"><button id="prev" aria-label="上一个节气">←</button>点节气或拖动圆环<button id="next" aria-label="下一个节气">→</button></div>
+  <p class="wheelTip">圆盘是四季的日历，每个季节有六个节气。</p>
+ </section>
+ <div class="story">
+  <section class="step meaning">
+   <h2><i>1</i>这个节气是什么？</h2>
+   <div><strong id="termName"></strong><span id="range"></span></div>
+   <p id="meaning"></p>
+  </section>
+  <section class="step work">
+   <h2><i>2</i>这时田里做什么？</h2>
+   <div aria-live="polite" aria-atomic="true"><h3 id="headline"></h3><p id="explain"></p></div>
+   <div id="look"></div><a id="model" href="./atlas.html"></a>
+  </section>
+  <section class="step rotation">
+   <h2><i>3</i>下一茬种什么？</h2>
+   <p id="following"></p>
+   <div id="sequence"></div>
+  </section>
+ </div>
+</main>
+<section class="farmStory">
+ <div class="split"><h2>全年播收</h2><span id="fieldName"></span></div>
+ <p>点一次农事，看看它发生在哪个节气。</p>
+ <div id="line" role="group" aria-label="按农事查看节气"></div>
+ <div class="split farmLinks"><span>同一块地轮换种不同的作物，就叫轮作。</span><a id="compareYear" href="./index.html">四田看换茬 →</a></div>
+</section>
+<div class="extras">
+ <section class="activity"><h2>考考你</h2><div id="test">
+   <div id="question"></div>
+   <div id="answers"></div>
+   <div class="split"><span id="feedback" role="status"></span><button id="more" hidden></button></div>
+  </div>
+</section>
+ <details class="real"><summary>真实农田案例</summary>
+ <p id="caseNote"></p>
+ <p>播收记录　<a id="paper"></a></p>
+ <div id="study">
+   <div class="split"><h3 id="example">形态示例</h3></div>
+   <p id="fact"></p>
+   <small>形态仅作示例，未记录当天阶段。 <a id="stageRef" target="_blank" rel="noopener noreferrer"></a></small>
+  </div>
+<div id="yearPair">
+   <h3 id="dateQuestion"></h3>
+   <div id="dateOptions" role="group" aria-labelledby="dateQuestion"></div>
+   <div id="dateResult" role="status"></div>
+   <div id="dateSources">香港天文台历表　<a id="recordTable" target="_blank" rel="noreferrer"></a>　<a id="referenceTable" target="_blank" rel="noreferrer"></a></div>
+  </div>
+</details>
+</div>
+<footer>
+ <p>这些试验田都在一年里收获两茬作物，叫作“一年两熟”。</p>
+ <p>节气按当年公历标注。播收日期来自各地试验田，实际农时随地区、品种和天气变化。</p>
+ <details><summary>资料来源</summary>
+
+  <p>节气含义与物候　<a href="https://zh.wikisource.org/zh-hans/月令七十二候集解">吴澄《月令七十二候集解》</a>。古代物候以北方观察为主，各地有所不同。</p>
+  <p>昼夜长短　<a href="https://www.weather.gov/cle/seasons">美国国家气象局《四季与至日》</a></p>
+  <p>节气日期　香港天文台《公历与农历日期对照表》　<span id="years"></span></p>
+  <p>生育阶段　<a href="https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf">Meier 主编《BBCH 植物生育期专著》（2018），第 18、23、28 页起</a></p>
+  <p>每段从本节气当天算到下一节气前一天。日期差按公历计算。图中作物及图鉴示例只展示典型形态，未测定各节气的实际生育阶段。水稻以移栽日计入大田。</p>
+ </details>
+</footer>
+<script type="module" src="./src/atlas/terms.js"></script>
+</body></html>

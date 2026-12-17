@@ -1,0 +1,23 @@
+.rotation>.row{margin-bottom:18px}
+.rotation #farm .row,.rotation #farm .scrub{margin-top:9px}
+.rotation #farm .beds .unknown canvas{visibility:hidden}
+.rotation .beds .unknown{background:repeating-linear-gradient(45deg,#37594c 0 10px,#416655 10px 20px)}
+.rotation :is(.chips button,.scrub button,#allFarm){font-size:14px;padding:6px 11px}
+.rotation .lane h3,.rotation .fieldPanel h2{margin:0}
+.rotation :is(#sets,#think,.check){margin-top:14px}
+.rotation .lane p{margin-top:6px}
+.rotation .lane{margin:15px 0}
+.rotation .unreported{padding:7px 12px;background:#edece3;border-radius:8px;color:#526454}
+#farmRows section{border-bottom:1px solid var(--line);padding:13px 0}
+#farmRows .row{font-size:15px;gap:5px}
+#farmRows .row span{color:var(--muted)}
+#farmRows .actions{gap:6px;font-size:14px;margin-top:6px}
+#farmRows .actions b{color:var(--green);margin-right:auto}
+#farmRows button{font-size:14px;padding:4px 7px}
+@media(max-width:520px){
+ .rotation .scrub{gap:6px}.rotation .chips button,#farmRows button{font-size:13px;padding:5px 7px}
+ .rotation .lane h3{font-size:17px}
+ .rotation #farmRows .actions{font-size:13px}
+ #farmRows section{padding:10px 0}
+ .rotation .strip{grid-template-columns:repeat(var(--n),minmax(0,1fr))}.rotation .strip i{font-size:12px}
+}

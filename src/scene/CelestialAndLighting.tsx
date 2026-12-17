@@ -10,6 +10,7 @@ interface Props {
   timeOfDay: number;       // 0 ~ 24
   solarTermIndex: number;  // 0 ~ 23
   weather: WeatherType;
+  sunlight:number;
   disaster?: import('../engine/disasters').DisasterType | null;
 }
 
@@ -92,11 +93,13 @@ function createSkyMaterial() {
   });
 }
 
-export const CelestialAndLighting: React.FC<Props> = ({ timeOfDay, solarTermIndex, weather, disaster }) => {
+export const CelestialAndLighting: React.FC<Props> = ({ timeOfDay, solarTermIndex, weather, disaster, sunlight }) => {
   const { scene: threeScene, camera } = useThree();
-  const skyGltf = useGLTF(assetUrl('models/terrain/sky_dome.glb'));
-  const sunGltf = useGLTF(assetUrl('models/props/sun.glb'));
-  const moonGltf = useGLTF(assetUrl('models/props/moon.glb'));
+  const [skyGltf, sunGltf, moonGltf] = useGLTF([
+    assetUrl('models/terrain/sky_dome.glb'),
+    assetUrl('models/props/sun.glb'),
+    assetUrl('models/props/moon.glb'),
+  ]);
 
   const sunGroupRef = useRef<THREE.Group>(null);
   const moonGroupRef = useRef<THREE.Group>(null);
@@ -263,7 +266,7 @@ export const CelestialAndLighting: React.FC<Props> = ({ timeOfDay, solarTermInde
         light.position.copy(sunDir).multiplyScalar(90);
         work.light.copy(SUN_LOW).lerp(SUN_HIGH, THREE.MathUtils.smoothstep(sunY, 0.04, 0.45));
         light.color.copy(work.light);
-        light.intensity = 3.1 * THREE.MathUtils.smoothstep(sunY, -0.02, 0.1) * weatherMult;
+        light.intensity = 3.1 * (sunlight / 85) * THREE.MathUtils.smoothstep(sunY, -0.02, 0.1) * weatherMult;
       } else {
         light.position.copy(moonDir).multiplyScalar(90);
         light.color.copy(MOON_COOL);

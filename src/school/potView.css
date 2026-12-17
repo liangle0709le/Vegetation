@@ -1,0 +1,36 @@
+#potView{padding:16px;background:#eef4e9;border-radius:14px;margin-bottom:14px}
+#potView h3,#potHelp{margin:0}
+#potHelp{font-size:14px;margin-top:6px}
+.potLayout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(300px,1fr);gap:18px}
+.noModel .potLayout{display:block}
+#potChoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#potChoices>div{background:#fffef9;border-radius:10px;padding:10px}
+#potChoices label,#potChoices small{display:block;font-size:14px}
+#potChoices label small{display:inline}
+#potChoices select{width:100%;margin:4px 0;padding:6px}
+#potChoices small:empty,#shapeNote:empty{display:none}
+#shapeNote{margin-top:10px;font-size:15px}
+#potInterval{display:block;margin-top:6px;color:#496455}
+#lettuceGuide{display:block;margin:9px 0;color:#375640;font-size:14px}
+#potChoices .recheck{color:#8b420d}
+#potSources{font-size:14px;overflow-wrap:anywhere;margin:10px 0 0}
+#potSources p{margin:5px 0}
+.potSeek{display:flex;align-items:center;gap:12px;margin:12px 0}
+.potSeek input{min-width:0;flex:1}
+.potSeek button,#potModels .actions button{font-size:14px;padding:6px 12px}
+#potModels .beds{margin:0;grid-template-columns:repeat(2,minmax(0,1fr))}
+#potModels .beds:has(button[hidden]){grid-template-columns:minmax(0,1fr)}
+#potModels .unknown{opacity:1;background:#dce5d9}
+#potModels .unknown canvas{visibility:hidden}
+#potModels .unknown span{background:none;color:#476354;inset:0;display:grid;place-items:center}
+#potModels .actions{margin:8px 0}
+@media(max-width:780px){
+ .potLayout{grid-template-columns:100%;gap:4px}
+ #potView{padding:10px}
+ #potModels .beds{gap:4px}
+ #potModels .beds span{font-size:11px;left:2px;top:2px;padding:0 4px}
+ #potChoices>div{padding:7px}
+ #potChoices label small{display:block}
+ #potChoices label,#potChoices small{font-size:13px}
+ #potModels .actions,.potSeek{gap:6px}
+}

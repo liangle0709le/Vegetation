@@ -2,11 +2,11 @@
 // 昆虫数据库·第一部：农作物害虫（约 130 种）
 // 参数体系：baseT=发育起点温度℃，dd=完成一代所需有效积温(日度)，
 // peak=全年发生高峰月份窗口（江南气候带），rh=湿度偏好(h高湿/d干旱/n中性)
-// 旗舰物种（飞虱/棉铃虫/飞蝗/天牛）用文献精确值；其余按《中国农业昆虫》[24]
-// 与测报规范[28]的属级标准参数——数值供教学模拟，出处可查证。
+// 旧引擎存档。条目引文不证明各字段，核对状态见 scripts/legacy-audit.mjs。
+// 不将此表用于学生端、田间预测或操作指导。
 // ============================================================================
 
-export type Meta = 'complete' | 'incomplete';
+export type Meta = 'complete' | 'incomplete' | 'arachnid';
 export type InsectType = 'pest' | 'beneficial' | 'neutral';
 export type Archetype = 'planthopper' | 'locust' | 'caterpillar' | 'moth' | 'beetle' | 'longhorn' | 'stagbeetle' | 'aphid' | 'leafhopper' | 'stinkbug' | 'whitefly' | 'scale' | 'cicada' | 'thrips' | 'mite' | 'weevil' | 'chafer' | 'grub' | 'wireworm' | 'molecricket' | 'cricket' | 'katydid' | 'fly' | 'sawfly' | 'psyllid' | 'mite Spider' | 'spider' | 'butterfly' | 'dragonfly' | 'bee' | 'wasp' | 'ant' | 'lacewing' | 'ladybug' | 'mantis' | 'firefly' | 'earwig' | 'other';
 

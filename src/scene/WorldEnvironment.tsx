@@ -7,13 +7,16 @@ import { atmosphere, mistUniforms } from './atmosphere';
 import { createWaterMaterial } from './waterMaterial';
 import { detailedSurface } from './surfaceDetail';
 import { scatterLeafCards, buildLeafCardMesh, tintForSpecies } from './leafEruption';
-import { PlotId, PlotState } from '../types/simulation';
-import { CROP_METADATA } from '../engine/phenologyEngine';
+import type { Field as PlotState } from './sandbox';
+import { PlotId } from '../types/simulation';
+import {stageList,visualIndex} from './atlasCrop';
+import { CROP_METADATA,canLift } from './sandbox';
 
 interface Props {
   timeOfDay: number;
   plots: [PlotState, PlotState, PlotState, PlotState];
   activePlotId: PlotId;
+  showAll: boolean;
   onSelectPlot: (plotId: PlotId, openProverbModal?: boolean) => void;
   onClickWeatherStation: () => void;
 }
@@ -168,13 +171,15 @@ export const VillageBackdrop: React.FC = () => {
 
 export const WorldEnvironment: React.FC<Props> = ({
   plots,
-  activePlotId,
+  activePlotId,showAll,
   onSelectPlot,
   onClickWeatherStation,
 }) => {
-  const frameGltf = useGLTF(assetUrl('models/terrain/farmland_base.glb'));
-  const wsGltf = useGLTF(assetUrl('models/props/weather_station.glb'));
-  const signGltf = useGLTF(assetUrl('models/props/wooden_sign.glb'));
+  const [frameGltf, wsGltf, signGltf] = useGLTF([
+    assetUrl('models/terrain/farmland_base.glb'),
+    assetUrl('models/props/weather_station.glb'),
+    assetUrl('models/props/wooden_sign.glb'),
+  ]);
 
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
   useCursor(hoveredItem !== null);
@@ -256,8 +261,14 @@ export const WorldEnvironment: React.FC<Props> = ({
         const isSelected = activePlotId === spec.plotId;
         const cropLabel = (CROP_METADATA[plot.cropType] ?? CROP_METADATA.wheat).label.split(' ')[0];
         return (
+          <React.Fragment key={spec.plotId}>
+          {showAll&&<Html position={[spec.plotId%2?5.2:-5.2,1.2,spec.plotId<2?-1.6:8.8]} center zIndexRange={[5,0]}>
+            <button className="bed-label" data-bed={spec.plotId} onClick={()=>onSelectPlot(spec.plotId,false)}>
+              {spec.plotId+1}号 · {cropLabel} · {stageList(plot.cropType)[visualIndex(plot)].label}
+              {plot.lifted&&canLift(plot.cropType,visualIndex(plot))&&<small className="block text-amber-200">整株提起</small>}
+            </button>
+          </Html>}
           <group
-            key={spec.plotId}
             position={spec.pos}
             rotation={[0, spec.rotY, 0]}
             onPointerOver={(e) => {
@@ -271,7 +282,7 @@ export const WorldEnvironment: React.FC<Props> = ({
             }}
           >
             <primitive object={signClones[idx]} />
-            {(hoveredItem === `sign_${spec.plotId}` || isSelected) && (
+            {!showAll && (hoveredItem === `sign_${spec.plotId}` || isSelected) && (
               <Html position={[0, 1.32, 0]} center zIndexRange={[5, 0]}>
                 <button
                   onClick={(e) => {
@@ -279,18 +290,17 @@ export const WorldEnvironment: React.FC<Props> = ({
                     onSelectPlot(spec.plotId, true);
                   }}
                   className={`px-2 py-0.5 rounded-lg text-[11px] font-medium whitespace-nowrap shadow-md transition border ${
-                    plot.healthScore < 45 || plot.terrainMismatchWarning
-                      ? 'bg-amber-950/90 border-amber-400 text-amber-200'
-                      : isSelected
+                    isSelected
                       ? 'bg-emerald-950/90 border-emerald-400 text-emerald-200'
                       : 'bg-slate-900/85 border-slate-600 text-slate-200'
                   }`}
                 >
-                  {spec.plotId + 1}号田 · {cropLabel} (阶段{plot.growthStage})
+                  {spec.plotId + 1}号田 · {cropLabel} · {stageList(plot.cropType)[visualIndex(plot)].label}
                 </button>
               </Html>
             )}
           </group>
+          </React.Fragment>
         );
       })}
     </group>

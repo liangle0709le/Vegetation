@@ -1,0 +1,143 @@
+{
+  "rice": {
+    "name": "水稻",
+    "prompt": "水稻只能在一直有水层的田里生长。",
+    "answer": false,
+    "fact": "有些稻种在旱地上，靠降雨获得水分。",
+    "previous": "喜温喜湿短日照水田主粮，分蘖期需浅水层蓄水，蜡熟期晒田，忌干旱与低温寒露风。",
+    "reason": "旧句把分蘖期水层、蜡熟期晒田和寒露风风险并列成固定规则。未核到对应品种和地区的水分管理依据。",
+    "source": "FAO · Rice in human nutrition · Upland rice",
+    "url": "https://www.fao.org/4/t0567e/t0567e03.htm",
+    "evidence": [
+      "Upland rice is grown in fields that are not bunded but are prepared and seeded under dry conditions and depend on rainfall for moisture"
+    ]
+  },
+  "wheat": {
+    "name": "冬小麦",
+    "prompt": "选小麦地时，要考虑土壤排水是否通畅。",
+    "answer": true,
+    "fact": "小麦能适应多种土壤，在排水良好、不易被水淹的地块表现更好。",
+    "previous": "耐寒越冬长日照旱粮，冬前形成半匍匐分蘖抗寒并完成低温春化，根系忌积水渍害。",
+    "reason": "保留一般排水条件。冬前完成春化和半匍匐抗寒需要品种、温度和时间证据。",
+    "source": "北卡罗来纳州立大学 · Description",
+    "url": "https://plants.ces.ncsu.edu/plants/triticum-aestivum/",
+    "evidence": [
+      "as long as the soil is well-drained. The best results are on moderately fertile soils, not subject to flooding"
+    ]
+  },
+  "rapeseed": {
+    "name": "油菜",
+    "prompt": "只看日历上的春分，就能确定油菜进入盛花期。",
+    "answer": false,
+    "fact": "油菜有秋播和春播类型。观察叶片呈莲座状、出现花蕾和开花，能帮助判断生育期。",
+    "previous": "江南标志性十字花科油料作物，冬前宽叶莲座开盘，春分灿烂盛花，忌水涝诱发菌核病。",
+    "reason": "资料区分播种类型和生育阶段，未给出通用盛花日期。剔除未经核实的地域和病因表述。",
+    "source": "威斯康星大学 · Canola · III. Growth Habits",
+    "url": "https://corn.agronomy.wisc.edu/Crops/Canola.aspx",
+    "evidence": [
+      "Both fall and spring seeded types of canola are available",
+      "Stage 2 is the rosette stage",
+      "Stage 3, the bud stage",
+      "Flowering begins Stage 4"
+    ]
+  },
+  "maize": {
+    "name": "玉米",
+    "prompt": "玉米长得高，安排种植位置时要考虑附近作物能否晒到太阳。",
+    "answer": true,
+    "fact": "玉米植株较高，可能挡住其他作物的阳光。",
+    "previous": "高秆 C4 高光效旱粮（株高 1.8m+），需光肥量大，若种在南排会遮挡北排矮秆作物采光。",
+    "reason": "保留遮阴可能性。固定株高、光合效率、肥料需求和特定方位的遮阴结果未核定。",
+    "source": "北卡罗来纳州立大学 · Description",
+    "url": "https://plants.ces.ncsu.edu/plants/zea-mays/",
+    "evidence": [
+      "one of the taller home garden crops, so locate it where it will not shade out other crops"
+    ]
+  },
+  "cotton": {
+    "name": "棉花",
+    "prompt": "剥开棉铃，里面只能找到棉纤维。",
+    "answer": false,
+    "fact": "陆地棉的棉铃里既有纤维，也有种子。",
+    "previous": "喜温好光经济作物，花铃期怕连阴雨（落铃烂铃），后期吐絮需晴天干燥，忌早霜冻坏棉铃。",
+    "reason": "原文支持全日照。旧句关于连阴雨、吐絮和早霜的影响另需田间证据。",
+    "source": "北卡罗来纳州立大学 · Description",
+    "url": "https://plants.ces.ncsu.edu/plants/gossypium-hirsutum/",
+    "evidence": [
+      "cotton boll which contains the fibers and seeds",
+      "It is grown in full sun"
+    ]
+  },
+  "soybean": {
+    "name": "大豆",
+    "prompt": "同样是大豆，收毛豆和收干豆的时间可以不同。",
+    "answer": true,
+    "fact": "收毛豆要看豆粒是否饱满，收干豆则等豆荚在植株上成熟、干燥。",
+    "previous": "根瘤固氮养地作物，三出复叶，开花结荚期需水临界期最怕干旱，耐阴可与玉米间作套种。",
+    "reason": "原文提到固氮菌剂，不能由此推出一定养地。耐阴、间作、三出复叶与需水临界期另需依据。",
+    "source": "北卡罗来纳州立大学 · Description",
+    "url": "https://plants.ces.ncsu.edu/plants/glycine-max/",
+    "evidence": [
+      "For fresh seed (edamame), harvest the pods when the seeds are plump",
+      "For dry beans, allow the pods to mature and dry on the plant",
+      "nitrogen-fixing inoculant"
+    ]
+  },
+  "eggplant": {
+    "name": "茄子",
+    "prompt": "茄子的果皮有光泽，果实颜色会随品种变化。",
+    "answer": true,
+    "fact": "茄子能长出多个分枝，果实有光泽，不同品种的颜色有差异。",
+    "previous": "喜温茄果类蔬菜，门茄坐果后层层分枝结果，大棚栽培可显著提前上市，怕涝与绵疫病。",
+    "reason": "保留分枝和对低温敏感的资料线索。坐果顺序、提前上市程度和病害风险未核定。",
+    "source": "北卡罗来纳州立大学 · Description",
+    "url": "https://plants.ces.ncsu.edu/plants/solanum-melongena/",
+    "evidence": [
+      "multi-branched",
+      "glossy fruits varying in color depending on the cultivar",
+      "very sensitive to cold temperatures"
+    ]
+  },
+  "tomato": {
+    "name": "番茄",
+    "prompt": "所有番茄都长成藤蔓，必须吊起来种。",
+    "answer": false,
+    "fact": "有些番茄长成灌木状，有些像藤蔓。支架可以帮助茎承受果实的重量。",
+    "previous": "典型设施吊蔓茄果蔬菜，喜温好光、需搭架整枝；设施保温可反季节上市，但闷棚高湿易诱发晚疫与灰霉病。",
+    "reason": "原文区分有限和无限生长型。不能将吊蔓整枝作为通则，反季上市和病害条件尚缺证据。",
+    "source": "北卡罗来纳州立大学 · Description",
+    "url": "https://plants.ces.ncsu.edu/plants/solanum-lycopersicum/",
+    "evidence": [
+      "Determinate: bush-type",
+      "Indeterminate : vine-like",
+      "staking the plants will keep the stems from breaking or drooping from the weight of the tomatoes"
+    ]
+  },
+  "strawberry": {
+    "name": "草莓",
+    "prompt": "草莓能靠长出的匍匐茎繁殖新植株。",
+    "answer": true,
+    "fact": "草莓会伸出细长的匍匐茎，匍匐茎能生根，长出新植株。",
+    "previous": "经典高垄地膜设施浆果，5℃即可萌动，花期最怕低温冻花与棚内高湿灰霉/白粉病，需放风控湿并蜜蜂授粉。",
+    "reason": "旧句的萌动温度、设施管理、病害和授粉要求未获本段支持。只采用匍匐茎繁殖证据。",
+    "source": "北卡罗来纳州立大学 · Description",
+    "url": "https://plants.ces.ncsu.edu/plants/fragaria-x-ananassa/",
+    "evidence": [
+      "The plants reproduce by sending out runners that easily root"
+    ]
+  },
+  "cucumber": {
+    "name": "黄瓜",
+    "prompt": "黄瓜只能爬人字架，换成网就爬不上去了。",
+    "answer": false,
+    "fact": "黄瓜能用卷须攀爬，沿架子或铁丝网向上生长。",
+    "previous": "设施人字架攀援瓜菜，浅根喜湿却怕积水烂根，结瓜期需水肥量大，棚内高湿闷热极易暴发霜霉病。",
+    "reason": "有攀援证据，未限定人字架。旧句的根系、水肥和病害条件未核定。",
+    "source": "北卡罗来纳州立大学 · Description / Climbing Method",
+    "url": "https://plants.ces.ncsu.edu/plants/cucumis-sativus/",
+    "evidence": [
+      "Climbing Method: Tendrils",
+      "grown vertically on a trellis or even a wire fence"
+    ]
+  }
+}

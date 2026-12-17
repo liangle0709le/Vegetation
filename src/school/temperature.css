@@ -1,0 +1,19 @@
+.thermometer{max-width:880px;margin-inline:auto}
+.thermometer .chips{margin:12px 0}
+.tempDays{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.tempDays section{border-top:4px solid var(--trace);padding:12px;background:#f5f6ed;border-radius:6px;display:grid;grid-template-columns:auto auto;justify-content:space-between;align-items:center;gap:5px}
+.tempDays section:nth-child(2){border-top-style:dashed}
+.tempDays label,.tempDays strong{font-weight:700;color:var(--trace)}
+.tempDays strong{font-size:clamp(16px,2vw,23px);font-variant-numeric:tabular-nums}
+.tempDays small{grid-column:1/-1}
+#tempValues{text-align:center;font-weight:700;font-variant-numeric:tabular-nums;margin:6px 0}
+#tempSummary{margin:10px 0}
+#tempFormula p{font-variant-numeric:tabular-nums}
+@media(max-width:740px){
+ .tempDays section{grid-template-columns:1fr;padding:8px}
+ .thermometer{padding:12px}
+ .thermometer .row,.thermometer .actions,.thermometer .scrub,.tempDays{gap:7px}
+ .thermometer button,.thermometer .chips button,.thermometer select{padding:6px 7px;font-size:13px}
+ #tempValues{font-size:14px}
+ .thermometer .chips{gap:4px}
+}

@@ -1,0 +1,22 @@
+.repeatBox{margin:16px 0 8px;border:1px solid var(--line);border-radius:14px;padding:14px;overflow-wrap:anywhere}
+.repeatBox h3{font-size:18px;margin:0}
+.repeatBox p{font-size:15px;margin:8px 0}
+.repeatBox small{display:block}
+.repeatChart{font-variant-numeric:tabular-nums}
+.repeatChart section{margin:9px 0 5px;padding:9px 14px;background:#fcf0d7;color:#754213;border-radius:10px}
+.repeatChart section+section{background:#e6f1e6;color:#185339}
+.repeatChart .row,.repeatChart .unitValues{font-size:15px}
+.repeatChart .unitValues{display:flex;flex-wrap:wrap;gap:4px 22px}
+.repeatChart .marks{height:2px;background:currentColor;margin:23px 7px;position:relative}
+.repeatChart i{position:absolute;top:50%;transform:translate(-50%,-50%);width:18px;height:18px;border-radius:50%;background:#784515;color:white;font:700 12px/18px system-ui;text-align:center}
+.repeatChart section+section .marks i:not(.mid){background:#185339}
+.repeatChart .dot0{top:-12px}
+.repeatChart .dot1{top:14px}
+.repeatChart .mid{width:9px;height:9px;border-radius:1px;border:1px solid white;transform:translate(-50%,-50%) rotate(45deg);background:#243342}
+.repeatChart small{font-size:13px}
+#repeatText{font-weight:650}
+@media(max-width:490px){
+ .repeatBox{padding:9px}
+ .repeatChart section{padding:7px 10px}
+ .repeatChart .row,.repeatChart .unitValues{font-size:14px;gap:4px 12px}
+}

@@ -48,6 +48,7 @@ export const GreenhouseTeardownModal: React.FC<GreenhouseTeardownModalProps> = (
 
   const active = TEARDOWN_ITEMS.find((i) => i.id === type) ?? TEARDOWN_ITEMS[0];
   const base = import.meta.env.BASE_URL || '/';
+  const lesson = `${base}facilities.html#${type}`;
   const src = `${base}teardowns/${active.file}`;
 
   return (
@@ -62,7 +63,7 @@ export const GreenhouseTeardownModal: React.FC<GreenhouseTeardownModalProps> = (
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-slate-900/95 px-4 py-2.5">
           <div className="flex flex-wrap items-center gap-2">
             <Layers className="h-4 w-4 text-sky-400 shrink-0" />
-            <h2 className="text-sm font-bold text-white">🏗️ 设施温室 3D 结构拆解库（共 8 种）</h2>
+            <h2 className="text-sm font-bold text-white">农业设施</h2>
             <div className="flex flex-wrap items-center gap-1 rounded-xl border border-slate-700 bg-slate-950 p-0.5">
               {TEARDOWN_ITEMS.map((item) => (
                 <button
@@ -87,7 +88,7 @@ export const GreenhouseTeardownModal: React.FC<GreenhouseTeardownModalProps> = (
               className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs text-slate-200 hover:bg-slate-700"
             >
               <ExternalLink className="h-3.5 w-3.5" />
-              全屏打开
+              原版演示
             </a>
             <button
               type="button"
@@ -102,7 +103,7 @@ export const GreenhouseTeardownModal: React.FC<GreenhouseTeardownModalProps> = (
 
         <iframe
           key={src}
-          src={src}
+          src={lesson + "-embed"}
           title={`${active.label} 3D 结构拆解`}
           className="h-full w-full flex-1 border-0 bg-slate-950"
         />

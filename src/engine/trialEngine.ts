@@ -1,6 +1,6 @@
 // ============================================================================
 // 时间步进作物生长试验引擎（教学科研版）
-// 逐日推进：积温驱动发育 + 土壤水分平衡 + 胁迫/病害过程，全部参数有文献支撑。
+// 逐日推进：积温驱动发育 + 土壤水分平衡 + 胁迫/病害过程，旧参数逐项核验中，不能作为实测数据发布。
 // 与 phenologyEngine（自由探索模式的即时评估）互补：本引擎用于探究实验模式，
 // 同样的输入必然得到同样的输出（可重复性——科学实验的基本要求）。
 // ============================================================================
@@ -8,6 +8,7 @@
 import { AGRO_PROFILES, TERRAIN_AGRO, CropAgroProfile } from './agronomyData';
 import { diseasesOfCrop, pestsOfCrop, createDiseaseState, createInsectState, stepDisease, stepInsect, DayWeather as EpiWeather } from './bio/epidemiology';
 import { SOLAR_TERMS } from './phenologyEngine';
+import { componentEstimate } from './yieldArithmetic';
 import type { YieldComponents } from '../types/simulation';
 
 export type TrialCrop = keyof typeof AGRO_PROFILES;
@@ -19,6 +20,7 @@ export interface TrialConfig {
   fertilizer: number;        // 0~100（相对施肥量）
   irrigated: boolean;        // 是否按需灌溉（保持土壤水分不低于需求的 75%）
   sowDoy: number;            // 播种年积日 1~365
+  grainFillWeather?: { tempOffset: number; rainfallScale: number };
   sunDryPaddy?: boolean;     // 水稻分蘖末期是否执行“够苗晒田”调控 [13][36]
   bioControl?: boolean;      // 植保 IPM：是否保留农田天敌（瓢虫/草蛉/寄生蜂）压制害虫 [25][30]
   ventilation?: boolean;     // 设施园艺：春季升温(>22℃)是否开启拱棚放风降湿 [13]
@@ -321,7 +323,14 @@ export function simulateTrial(
   const kcOf = (st: number) => agro.kc[stageClass(st)];
 
   for (let day = 0; day < weather.length; day++) {
-    const w = weather[day];
+    // Keep the two arms on identical weather through vernalization and heading.
+    const raw = weather[day];
+    const stress = stage === 4 ? config.grainFillWeather : undefined;
+    const w = stress ? {
+      ...raw, tMean: raw.tMean + stress.tempOffset,
+      tMax: raw.tMax + stress.tempOffset, tMin: raw.tMin + stress.tempOffset,
+      rainMm: raw.rainMm * stress.rainfallScale,
+    } : raw;
     const doy = w.doy;
     // ---- 1. 热时间与 CropGrow 生理发育时间 PVT（RTE × RPE × RVE）[1][9][35][36] ----
     // 设施温室春季放风降湿：塑料大棚/日光/连栋膜温室开启放风，或智能/锯齿温室自带通风降温
@@ -342,13 +351,13 @@ export function simulateTrial(
     let rve = 1.0;
     if (agro.vernalization) {
       const v = agro.vernalization;
-      if (effTmean >= v.tempMin - 2 && effTmean <= v.tempMax) {
+      if (effTmean >= v.tempMin && effTmean <= v.tempMax) {
         vernDays += 1;
       }
       rve = Math.min(1, 0.25 + 0.75 * (vernDays / v.daysRequired));
       if (!vernNotified && vernDays >= v.daysRequired) {
         vernNotified = true;
-        events.push({ day, doy, type: 'vernalization', message: `春化完成：累计 ${vernDays} 天 0~7℃ 低温，麦苗具备拔节抽穗的生理资格 [5][35]`, refIds: [5, 35] });
+        events.push({ day, doy, type: 'vernalization', message: `春化完成：累计 ${vernDays} 天 ${v.tempMin}–${v.tempMax}℃ 低温，麦苗具备拔节抽穗的生理资格 [5][35]`, refIds: [5, 35] });
       }
     }
 
@@ -557,7 +566,7 @@ export function simulateTrial(
           events.push({ day, doy, type: 'info', message: `生态天敌控害生效：农田天敌（瓢虫/草蛉/寄生蜂）有效压制${cp.spec.name}种群暴发 [25][30]`, refIds: [25, 30] });
         }
       }
-      if (r.event) events.push({ day, doy, type: 'info', message: `虫情：${r.event}（${cp.spec.latin}，${cp.spec.metamorphosis === 'complete' ? '完全变态' : '不完全变态'}）[${cp.spec.citeKeys.join('][')}]`, refIds: cp.spec.citeKeys });
+      if (r.event && cp.spec.metamorphosis !== 'arachnid') events.push({ day, doy, type: 'info', message: `虫情：${r.event}（${cp.spec.latin}，${cp.spec.metamorphosis === 'complete' ? '完全变态' : '不完全变态'}）[${cp.spec.citeKeys.join('][')}]`, refIds: cp.spec.citeKeys });
       if (r.damage > 0.55 && day % 9 === 0) {
         const room = Math.max(0, pestDamageCap - pestDamageAcc);
         const bioCut = config.bioControl ? 0.25 : 1.0;
@@ -602,7 +611,7 @@ export function simulateTrial(
     const meanWsNow = waterStressIntegral / (day + 1);
     const waterDay = 1 - Math.min(0.52, meanWsNow * 0.82);
     const healthDay = 0.48 + (health / 100) * 0.52;
-    const stageYieldNow = stageLocked ? 0.04 : [0.06, 0.18, 0.42, 0.78, 1.0][stage];
+    const stageYieldNow = stageLocked ? 0 : [0.06, 0.18, 0.42, 0.78, 1.0][stage];
     const estimatedYieldNow = Math.round(agro.baseYield * fertDay * waterDay * healthDay * stageYieldNow * (sterile ? 0.35 : 1 - Math.min(0.28, heatFlowerPenalty + scabPenalty * 0.6)));
 
     records.push({
@@ -639,28 +648,22 @@ export function simulateTrial(
 
   const baseComp = agro.yieldBaseComponents;
   // 1) 有效穗数（受水肥、渍害、春化、晒田控蘖主导）
-  const panicleFactor = Math.max(0.05, fertFactor * Math.pow(waterFactor, 0.45) * Math.pow(healthFactor, 0.35) * sunDryPanicleFactor * (stageLocked ? 0.04 : stage <= 1 ? 0.12 : stage === 2 ? 0.3 : 1));
-  const paniclesPerMu = Math.round(baseComp.paniclesPerMu * panicleFactor * 100) / 100;
+  const panicleFactor = Math.max(0.05, fertFactor * Math.pow(waterFactor, 0.45) * Math.pow(healthFactor, 0.35) * sunDryPanicleFactor * (stage <= 1 ? 0.12 : stage === 2 ? 0.3 : 1));
+  const noHeading = !!agro.vernalization && daysToHeading === null;
 
   // 2) 穗粒数（受花期高温、寒露风不育、赤霉病、抽穗期水分亏缺主导）
   const grainFactor = Math.max(0.1, Math.pow(waterFactor, 0.35) * (sterile ? 0.38 : 1 - Math.min(0.32, heatFlowerPenalty * 0.8 + scabPenalty * 0.75)) * (stage <= 2 ? 0.35 : stage === 3 ? 0.78 : 1));
-  const grainsPerPanicle = Math.round(baseComp.grainsPerPanicle * grainFactor * 10) / 10;
 
   // 3) 千粒重（受灌浆期干热风、赤霉病、后期叶面积衰老与植株健康主导）
   const laiFillBonus = Math.max(0.75, Math.min(1.06, maxLai / Math.max(1, agro.maxLai * 0.88)));
   const tgwFactor = Math.max(0.35, Math.pow(healthFactor, 0.55) * Math.pow(waterFactor, 0.2) * (1 - Math.min(0.3, dryHotPenalty + scabPenalty * 0.55)) * laiFillBonus * (stage < 4 ? 0.75 : 1));
-  const thousandGrainWeight = Math.round(baseComp.thousandGrainWeight * tgwFactor * 10) / 10;
-
-  const yieldComponents: YieldComponents = {
-    paniclesPerMu,
-    grainsPerPanicle,
-    thousandGrainWeight,
-  };
-  // 物理量纲严格自洽：万穗/亩 × 粒/穗 × 千粒重(g) ÷ 100 = kg/亩
-  const estimatedYield = Math.round((paniclesPerMu * grainsPerPanicle * thousandGrainWeight) / 100 * (stageFactor < 0.1 ? 0.5 : 1));
+  // Keep the original stage adjustment. Round only the final estimate.
+  const { yieldComponents, estimatedYield } = componentEstimate(baseComp,
+    noHeading ? 0 : panicleFactor, noHeading ? 0 : grainFactor, noHeading ? 0 : tgwFactor,
+    stageFactor < 0.1 ? 0.5 : 1);
 
   const verdicts: string[] = [];
-  if (stageLocked) verdicts.push('未完成春化，终生停留在营养生长、无法抽穗结实 [5]');
+  if (agro.vernalization && vernDays < agro.vernalization.daysRequired) verdicts.push('观察期内未完成春化，未抽穗结实 [5]');
   if (sterile) verdicts.push('遭遇寒露风致颖花不育，穗粒数锐减 [3]');
   if (scabPenalty > 0.08) verdicts.push('抽穗扬花期高湿诱发赤霉病，穗粒数与千粒重受损 [7]');
   if (dryHotPenalty > 0.05) verdicts.push('灌浆期遭遇干热风“青枯逼熟”，千粒重明显下降 [6]');

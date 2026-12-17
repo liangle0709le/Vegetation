@@ -1,0 +1,62 @@
+const {chromium}=require('playwright'),{pathToFileURL}=require('node:url'),path=require('node:path'),assert=require('node:assert/strict'),fs=require('node:fs');
+(async()=>{
+ const web=process.argv.includes('web');
+ const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||undefined,args:web?['--enable-unsafe-swiftshader']:['--disable-webgl']});
+ try{
+  for(const width of [1280,320,375]){
+   const p=await browser.newPage({viewport:{width,height:940},isMobile:width<500,hasTouch:width<500,acceptDownloads:true});
+   p.setDefaultTimeout(16000);
+   const errors=[];
+   p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
+   if(!web)p.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())});
+   const home=web?(process.env.SCHOOL_URL||'http://127.0.0.1:4174/'):pathToFileURL(path.resolve(process.env.SCHOOL_DIR||'classroom','School.html')).href;
+   const tap=s=>width<500?p.locator(s).tap():p.locator(s).click();
+   const download=async s=>{const a=p.waitForEvent('download');await tap(s);return fs.readFileSync(await (await a).path(),'utf8')};
+   const see=async(s,re)=>assert.match(await p.innerText(s),re,s);
+   const fit=async()=>assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'overflow '+p.url());
+   const snap=async(s,n)=>{if(process.env.SNAP_DIR)await p.locator(s).screenshot({path:path.join(process.env.SNAP_DIR,n+'-'+width+'.png')})};
+   const values=()=>p.locator('.leafPlot strong').allTextContents();
+   const phase=async m=>{await p.waitForSelector('.beds button:last-child canvas[data-model="wheat:'+m+'"]');assert.equal(await p.locator('canvas[data-model="wheat:'+m+'"]').count(),4)};
+   await p.goto(home);await tap('a[href="#canopy"]');await phase(4);await fit();
+   assert.deepEqual(await values(),['1.52','2.48','2.54','2.66']);assert.equal(await p.locator('.leafTrack em').count(),12);
+   assert(await p.isHidden('#canopyReview'));assert(await p.isHidden('#canopyModes'));
+   await p.fill('#guess','我猜 D 田，因为它的叶面积指数最大。');assert.equal(await p.locator('.leafTiles:visible').count(),4);
+   assert.equal(await p.locator('.beds button:first-child .leafTiles em').last().evaluate(el=>el.style.width),'52%');
+   await snap('.fieldLayout','flower');
+   await tap('.beds button:first-child');assert.equal(await p.locator('.beds button:visible').count(),1);
+   await tap('[data-canopyguess="3"]');await phase(6);await fit();
+   assert.deepEqual(await values(),['5659','6456','6633','6574']);await see('#canopyResult',/D 田.*C 田/);
+   await see('#canopyCompare',/高 0.12.*低 59.*6433–6789.*6367–6833.*显著/s);
+   assert.equal(await p.locator('.leafTiles:visible').count(),0);assert.equal(await p.locator('.grainAxis i').count(),6);
+   await see('.grainTicks',/6300.*6900/s);await tap('#canopySamples summary');await see('#canopyValues',/6833.*E14–E16/s);await fit();
+   await snap('.canopy','compare');await tap('#canopyAll summary');
+   assert.equal(await p.locator('#canopyTable tr').count(),5);await see('#canopyTable .omitted',/N120/);
+   await p.selectOption('#canopyFrom','3');assert(await p.isDisabled('#canopySave'));await tap('#canopyPair');
+   await tap('#otherSites summary');
+   await see('#siteDifferences',/藁城.*-0.03.*新乐.*0.12.*赵县/s);await fit();
+   await tap('#siteCheck [data-choice="1"]');await see('#siteCheck .answer',/方向变了/);
+   await tap('#saveSites');await see('#note',/藁城.*-91.*新乐.*-59.*赵县/s);
+   await snap('#otherSites','sites');
+   await p.selectOption('#canopyFrom','0');
+   assert(!(await p.innerText('#canopyCompare')).includes('N180'));
+   await tap('#canopyPair');
+   await tap('#canopySave');await tap('#canopySave');await see('#canopySaved',/已经记下/);
+   await tap('#canopyQuiz [data-choice="1"]');await see('#canopyQuiz .answer',/对。/);
+   await tap('[data-canopymetric="0"]');await phase(4);await see('#canopyValues',/第 2 张表/);
+   await p.reload();await p.waitForSelector('#canopyReview');await phase(4);await see('#note',/E11–E13.*E14–E16/s);
+   await tap('#canopyAgain');assert(await p.isHidden('#canopyReview'));
+   await p.selectOption('#canopySite','0');await p.selectOption('#canopySeason','1');
+   await p.selectOption('#canopySkip','240');assert.deepEqual(await values(),['4.52','5.88','6.41','6.45']);
+   await tap('[data-canopyguess="3"]');await phase(6);assert(await p.isHidden('#canopyPair'));
+   assert.deepEqual(await values(),['6444','7167','7541','7548']);await tap('#canopySave');await fit();
+   await p.selectOption('#canopySite','2');assert(await p.isHidden('#canopyReview'));await phase(4);
+   await tap('#canopyReset');assert.deepEqual(await values(),['1.52','2.48','2.54','2.66']);
+   await tap('#canopySources summary');const csv=await download('#canopyCsv');assert.equal(csv.split('\r\n').length,181);
+   await p.fill('#finding','叶面积指数最高的一组，产量均值不一定最高。');await p.fill('#next','换个地点再比一次。');
+   await tap('#finish');await p.waitForSelector('.records');await fit();
+   await see('.records',/新乐.*显著.*藁城/s);
+   const txt=await download('[data-file]');assert.match(txt,/新乐.*6633.*藁城.*7548/s);
+   assert.deepEqual(errors,[]);await p.close();console.log('PASS',width,web?'web':'offline','canopy, atlas, samples, two seasons, predictor, evidence and CSV');
+  }
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

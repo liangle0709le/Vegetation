@@ -5,6 +5,8 @@ import React, { useMemo } from 'react';
 import * as THREE from 'three';
 import { useThree } from '@react-three/fiber';
 
+import {groundIndex} from './groundIndex';
+
 export function useGroundSampler() {
   const scene = useThree((s) => s.scene);
   const [ground, setGround] = React.useState<THREE.Mesh | null>(null);
@@ -23,15 +25,5 @@ export function useGroundSampler() {
     raf = requestAnimationFrame(check);
     return () => cancelAnimationFrame(raf);
   }, [scene, ground]);
-  return useMemo(() => {
-    if (!ground) return null;
-    const ray = new THREE.Raycaster();
-    const down = new THREE.Vector3(0, -1, 0);
-    const g = ground;
-    return (x: number, z: number): number => {
-      ray.set(new THREE.Vector3(x, 30, z), down);
-      const hits = ray.intersectObject(g, false);
-      return hits.length ? hits[0].point.y : 0;
-    };
-  }, [ground]);
+  return useMemo(()=>ground ? groundIndex(ground) : null,[ground]);
 }

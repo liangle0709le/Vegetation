@@ -5,14 +5,15 @@ export type AppMode = 'teaching' | 'free';
 
 interface ModeSelectorModalProps {
   open: boolean;
+  onWheat: () => void;
   onSelectMode: (mode: AppMode) => void;
 }
 
-export const ModeSelectorModal: React.FC<ModeSelectorModalProps> = ({ open, onSelectMode }) => {
+export const ModeSelectorModal: React.FC<ModeSelectorModalProps> = ({ open, onSelectMode, onWheat }) => {
   if (!open) return null;
 
   return (
-    <div role="dialog" aria-modal="true" aria-labelledby="mode-heading" className="mode-picker fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/55 backdrop-blur-[3px] p-4">
+    <div role="dialog" aria-modal="true" aria-labelledby="mode-heading" className="mode-picker fixed inset-0 z-[100] flex items-center justify-center bg-gradient-to-br from-emerald-950 via-slate-900 to-slate-950 backdrop-blur-[3px] p-4">
       <div className="mode-picker-card w-full max-w-4xl rounded-3xl border border-emerald-400/35 bg-slate-900/88 p-6 sm:p-8 text-slate-100 shadow-[0_24px_80px_rgba(0,0,0,0.65)] backdrop-blur-xl">
         {/* 顶部标题 */}
         <div className="text-center space-y-2">
@@ -28,7 +29,8 @@ export const ModeSelectorModal: React.FC<ModeSelectorModalProps> = ({ open, onSe
           </p>
         </div>
 
-        {/* 双模式选择卡片 */}
+        <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 mt-4 text-emerald-200 underline"><a href="./index.html">农业小课堂</a><a href="./atlas.html">作物图鉴</a><a href="./facilities.html">农业设施</a><a href="./terms.html">节气与农事</a></div>
+        <button onClick={onWheat} className="mt-4 w-full rounded-xl bg-emerald-200 p-3 font-bold text-emerald-950 hover:bg-emerald-100">专题对照 · 冬小麦早播和晚播有什么区别？ →</button>
         <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
           {/* 教学模式卡片 */}
           <button
@@ -59,10 +61,6 @@ export const ModeSelectorModal: React.FC<ModeSelectorModalProps> = ({ open, onSe
                 <li className="flex items-start gap-2">
                   <span className="text-teal-400">•</span>
                   <span><strong>🎯 课程演示中心</strong>：南农农学院 / 植保学院 / 园艺学院代表课例一键演示</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-teal-400">•</span>
-                  <span><strong>📚 四田全周期推演</strong>：24 节气时间轴 + 折线图 + 农事处方笺 + 总结表</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="text-teal-400">•</span>

@@ -17,7 +17,7 @@ export const WeatherParticles: React.FC<Props> = ({ weather, rainfall, disaster 
 
   const isDust = disaster === 'sandstorm';
   const isTyphoonRain = disaster === 'typhoon' || disaster === 'stormSurge';
-  const isActive = weather === 'rainy' || weather === 'snowy' || isDust || isTyphoonRain;
+  const isActive = (weather === 'rainy' && rainfall > 0) || weather === 'snowy' || isDust || isTyphoonRain;
   const isSnow = weather === 'snowy' && !isDust && !isTyphoonRain;
 
   const { positions, phases } = useMemo(() => {

@@ -97,13 +97,20 @@ function InsectCard({ sp, selected, detailId, onClick }: { sp: InsectSpec; selec
         </span>
         <span style={{ fontSize: 10, color: TYPE_COLOR[sp.type], border: `1px solid ${TYPE_COLOR[sp.type]}`, borderRadius: 8, padding: '1px 6px', flexShrink: 0 }}>{TYPE_LABEL[sp.type]}</span>
       </span>
-      <span style={{ display: 'block', fontSize: 10, color: '#8aa2b5', marginTop: 5 }}>{sp.order} · {sp.family} · {sp.sizeMm}mm</span>
-      <span style={{ display: 'block', marginTop: 5 }}>{monthStrip(sp.peakMonths)}</span>
+      <span style={{ display: 'block', fontSize: 10, color: '#8aa2b5', marginTop: 5 }}>{sp.metamorphosis === 'arachnid' ? '蛛形纲' : sp.order+' · '+sp.family+' · '+sp.sizeMm+'mm'}</span>
+      <span style={{ display: 'block', marginTop: 5 }}>{sp.metamorphosis !== 'arachnid' && monthStrip(sp.peakMonths)}</span>
     </button>
   );
 }
 
 function InsectDetail({ sp }: { sp: InsectSpec }) {
+  if (sp.metamorphosis === 'arachnid') return (
+    <article className="bio-detail-content">
+      <h3>{sp.name}</h3><p>{sp.latin}</p>
+      <p>蜘蛛和螨属于蛛形纲。这里不使用昆虫的完全变态或不完全变态分类。</p>
+      <a href="https://genent.cals.ncsu.edu/bug-bytes/arthropods/" target="_blank" rel="noreferrer">北卡罗来纳州立大学 · Arachnida</a>
+    </article>
+  );
   return (
     <article className="bio-detail-content">
         <div className="bio-species-heading">

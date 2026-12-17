@@ -1,0 +1,54 @@
+.soilStudy h2{margin-top:0}
+.soilStudy #farm .beds span{font-size:14px}
+#soilBars{margin:14px 0 4px}
+.soilBar{display:grid;grid-template-columns:5em 1fr 3em;gap:6px;align-items:center;border-radius:6px;padding:7px 8px;font-size:15px}
+.soilBar.chosen{background:#e6efe3}
+.soilBar>div{height:15px;background:#e0e0d7;overflow:hidden;border-radius:4px}
+.soilBar i,.soilBar em{display:block;height:100%}
+.soilBar i{background:#92c6db}
+.soilBar em{background:#155776}
+.soilBar b{text-align:right;font-variant-numeric:tabular-nums}
+#soilPairs{margin:10px 0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#soilPairs button{padding:5px;font-size:14px}
+#soilMath{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:10px}
+#soilMath>div{background:#f0f4ec;padding:10px;margin-top:12px;border-radius:8px}
+#soilMath p{margin:4px 0}
+@media(max-width:540px){
+ .soilStudy #farm .beds span{font-size:11px;left:3px;top:4px}
+ #soilPairs button{padding:6px 0;font-size:13px}
+ .soilBar{padding:6px;font-size:14px}
+}
+#retention{margin:20px 0}
+#retention p{margin:6px 0 12px}
+#soilStrips{margin:14px 0}
+.soilStrip{display:grid;align-items:center;grid-template-columns:5em 1fr 13em;gap:6px;margin:10px 0}
+.soilStrip>div{background:#e4e7de;border-radius:4px;overflow:hidden;height:20px}
+.soilStrip i,.soilStrip em{display:block;height:100%}
+.soilStrip i{background:#27688a}
+.split .soilStrip em{background:repeating-linear-gradient(120deg,#dbc8ab 0 5px,#916949 5px 7px)}
+.soilStrip span{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:640px){
+ .soilStrip{grid-template-columns:1fr auto;font-size:14px}
+ .soilStrip>div{grid-area:2/1/3/3}
+ .soilStrip span{font-size:13px}
+}
+#soilViews{margin:12px 0}
+#soilViews[hidden],#soilMath[hidden]{display:none}
+#sliceControls{margin:10px 0;padding:10px 12px;background:#edf3ea;border-radius:10px}
+.sliceStep,.sliceScale,#sliceReadings>div{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.sliceStep label{font-weight:bold;text-align:center}
+#layer{display:block;width:100%;accent-color:#16654f;margin:6px 0 0;min-height:32px}
+.sliceScale{font-size:14px;margin:0 0 4px;font-variant-numeric:tabular-nums}
+#sliceReadings>div{background:#f1eee3;margin:6px 0;border-radius:8px;padding:8px 12px}
+#sliceReadings strong{color:#135673}
+#slicePanel details{margin:12px 0}
+#soilOverview table{width:100%;border-collapse:collapse;text-align:center;font-variant-numeric:tabular-nums}
+#soilOverview caption{padding:5px}
+#soilOverview td,#soilOverview th{padding:5px 2px;border-bottom:1px solid #ccd3c7}
+#soilOverview thead{background:#edf3ea}
+@media(max-width:540px){
+ #sliceReadings>div{font-size:13px;padding:7px}
+ #sliceControls{padding:6px}
+ .sliceStep label,.sliceScale,#soilOverview table{font-size:12px}
+ .sliceStep button{font-size:12px;padding:6px}
+}

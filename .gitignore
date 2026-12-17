@@ -1,5 +1,6 @@
 node_modules/
 dist/
+/classroom/
 .DS_Store
 *.blend1
 *.blend2

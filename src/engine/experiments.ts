@@ -74,10 +74,10 @@ export const EXPERIMENT_TEMPLATES: ExperimentTemplate[] = [
     icon: '❄️',
     question: '同样是冬小麦，秋播能正常抽穗结实，春播会发生什么事？',
     hypothesisPrompt: '我猜：春播的冬小麦（能/不能）抽穗，因为……',
-    background: '冬性作物必须经历一段持续低温才能从营养生长转入生殖生长，这一现象叫"春化作用"：半冬性小麦需要 0~7℃ 低温累积 20~30 天 [5]。未通过春化的麦苗会一辈子停留在分蘖状态，"只长叶子不抽穗"。',
+    background: '冬性作物必须经历一段持续低温才能从营养生长转入生殖生长，这一现象叫“春化作用”。本课统一采用冬性小麦。文献给出的春化条件是 0–5℃、40–50 天 [5]。模型以日均温落在该范围内累计 45 天为完成条件。',
     variables: {
       independent: '播种季节（秋播 寒露 vs 春播 惊蛰）',
-      controlled: ['同一品种（半冬性冬小麦）', '同为旱地、按需灌溉', '施肥量相同', '相同的模拟天数与随机扰动种子'],
+      controlled: ['同一品种（冬性小麦）', '同为旱地、按需灌溉', '施肥量相同', '相同的模拟天数与随机扰动种子'],
       dependent: ['是否进入拔节期（阶段2）', '最终发育阶段与预估产量', '春化天数累计'],
     },
     groups: [
@@ -91,7 +91,7 @@ export const EXPERIMENT_TEMPLATES: ExperimentTemplate[] = [
       'B组（春播）的积温曲线同样在增长，但发育阶段卡在哪里？',
       '对比两组最终株高与产量：没有产量的"绿色草坪"是什么样的',
     ],
-    conclusionGuide: '春播小麦即使积温足够也无法拔节抽穗——因为它没经历过冬季低温，春化作用未完成 [5]。这解释了"冬天麦盖三层被，来年枕着馒头睡"的科学内涵，也说明为什么播种机不能违背季节规律。',
+    conclusionGuide: '在本次模拟中，春播的冬性小麦未积累足够的低温天数。即使有效积温增加，也不能代替春化 [5]。',
     curriculumTags: ['科学观念：结构与功能', '探究实践', '态度责任：尊重自然规律'],
     gradeBand: '初中 8~9 年级 / 高中生物（植物生理）',
     difficulty: 2,
@@ -224,7 +224,7 @@ export const EXPERIMENT_TEMPLATES: ExperimentTemplate[] = [
     icon: '🔥',
     question: '小麦灌浆后期最怕的不是下雨而是"又干又热又刮风"？一个干热风过程能吹掉多少产量？',
     hypothesisPrompt: '我猜：干热风使小麦减产主要通过（冻坏/缺水逼熟/吹倒）实现。',
-    background: '干热风是高温（日最高≥30℃）、低湿（相对湿度≤30%）并伴有一定风力的灾害性天气 [6]。灌浆乳熟期的小麦遭遇后蒸腾过旺、根系吸水跟不上，籽粒被逼"青枯早熟"，千粒重大幅下降。',
+    background: '干热风是高温、低湿并伴有一定风力的天气 [6]。本课在两组进入灌浆期后才改变实验组温度和降水，用暖干天气近似演示，未实测风速或湿度。灌浆乳熟期的小麦遭遇后蒸腾过旺、根系吸水跟不上，籽粒被逼"青枯早熟"，千粒重大幅下降。',
     variables: {
       independent: '灌浆期天气剧本（正常年 vs 干热风频发年）',
       controlled: ['同一品种（冬小麦）', '秋播、旱地、均不灌溉（雨养）', '施肥相同', '同一随机种子'],
@@ -232,7 +232,7 @@ export const EXPERIMENT_TEMPLATES: ExperimentTemplate[] = [
     },
     groups: [
       { crop: 'wheat', terrain: 'dryland', fertilizer: 65, irrigated: false, sowDoy: 280, label: 'A组 · 正常年(对照)' },
-      { crop: 'wheat', terrain: 'dryland', fertilizer: 65, irrigated: false, sowDoy: 280, label: 'B组 · 干热风年(暖干)', weatherOverride: { tempOffset: 4, rainfallScale: 0.35 } },
+      { crop: 'wheat', terrain: 'dryland', fertilizer: 65, irrigated: false, sowDoy: 280, label: 'B组 · 灌浆期暖干处理', grainFillWeather: { tempOffset: 4, rainfallScale: 0.35 } },
     ],
     weatherCtrl: seasonal(),
     durationDays: 230,

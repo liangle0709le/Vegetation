@@ -111,6 +111,8 @@ const STAGE_SHARE: Record<string, { egg: number; immature: number; pupa: number;
 };
 
 export function stepInsect(st: InsectState, sp: InsectSpec, w: DayWeather, hostPresent: boolean, hostStageOk: boolean, day: number): { stageChanged: boolean; damage: number; event?: string } {
+  // Spider and mite records are outside this legacy insect classification.
+  if (sp.metamorphosis === 'arachnid') return { stageChanged: false, damage: 0 };
   const share = STAGE_SHARE[sp.metamorphosis];
   const ddToday = Math.max(0, w.tMean - sp.baseTemp);
   let stageChanged = false;

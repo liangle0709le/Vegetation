@@ -1,0 +1,19 @@
+.firstLesson #farm{scroll-margin-top:14px}
+.firstLesson #farm .row{margin:12px 0 4px}
+.firstLesson .fieldPanel{align-self:start;padding:18px;background:#f1f5e9;border-radius:15px}
+.firstLesson h2{margin:2px 0 10px;font-size:22px}
+.firstLesson .chips{gap:8px}
+.firstLesson .chips button,.firstLesson .actions button{padding:9px 13px;font-size:15px;min-height:42px}
+.firstLesson #stepBody .chips{margin-top:14px}
+.firstLesson #feedback:not(:empty){margin-top:12px}
+.firstLesson #stepBody .gainTable small{display:block}
+.firstLesson #stepBody>small{display:block;margin-bottom:10px}
+.firstLesson .viewStart tr>:nth-child(2),.firstLesson .viewEnd tr>:nth-child(3){background:#d8ecda;color:#114731;font-weight:700}
+.firstLesson #stepBody [aria-pressed=true]:disabled{opacity:1}
+.firstLesson details{margin-top:14px}
+@media(max-width:480px){
+ .firstLesson .fieldPanel{padding:12px}
+ .firstLesson .chips button,.firstLesson .actions button,.firstLesson #farm button:not(.beds button){font-size:14px;padding:7px 9px}
+ .firstLesson #farm .row{gap:4px}
+ .firstLesson .gainTable th,.firstLesson .gainTable td{font-size:13px;padding:5px 2px}
+}

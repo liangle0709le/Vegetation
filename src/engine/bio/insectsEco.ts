@@ -5,7 +5,7 @@
 // ============================================================================
 import type { InsectSpec } from './insectsPests';
 
-function I(key: string, name: string, latin: string, order: string, family: string, meta: 'complete' | 'incomplete', hosts: string,
+function I(key: string, name: string, latin: string, order: string, family: string, meta: InsectSpec['metamorphosis'], hosts: string,
   type: 'pest' | 'beneficial' | 'neutral', arch: InsectSpec['archetype'], size: number, color: string, baseT: number, dd: number, peak: string,
   rh: 'h' | 'd' | 'n', cite: number[], detail: string): InsectSpec {
   return { key, name, latin, order, family, metamorphosis: meta, hosts: hosts.split(','), type, archetype: arch, sizeMm: size, color, baseTemp: baseT, degreeDays: dd, peakMonths: peak, humidity: rh, citeKeys: cite, detail };
@@ -49,10 +49,10 @@ export const INSECT_ECO: InsectSpec[] = [
   I('tiger-beetle','中华虎甲','Cicindela chinensis','鞘翅目','虎甲科','complete','small-insects','beneficial','beetle',16,'#3A6E8E',9,380,'5-9','n',[24],'金属蓝绿斑纹疾走如飞；斑额虎甲日光下闪耀；幼虫沙穴伏击'),
   I('rove-beetle-paed','毒隐翅虫(隐翅虫皮炎)','Paederus fuscipes','鞘翅目','隐翅虫科','complete','small-insects','beneficial','beetle',7,'#B84A2A',10,280,'5-10','n',[24],'体液含隐翅虫素——切勿拍死在皮肤上！本身是捕食性益虫吃蚜虫飞虱'),
   I('rove-beetle-beneficial','青翅蚁形隐翅虫','Paederus? Philonthus','鞘翅目','隐翅虫科','complete','insects','beneficial','beetle',8,'#2A3A4A',10,290,'5-9','n',[30],'捕食性'),
-  I('spider-wolf','拟环纹狼蛛','Pardosa pseudoannulata','蛛形纲','狼蛛科','incomplete','planthoppers-flies','beneficial','spider',12,'#6E5E4A',8,300,'4-10','n',[30],'稻田头号蜘蛛：飞虱天敌主力，不结网游猎；护蛛控虫是稻田IPM核心'),
-  I('spider-jumping','跳蛛(蝇虎)','Salticidae spp.','蛛形纲','跳蛛科','incomplete','small-insects','beneficial','spider',8,'#4A3E32',9,280,'4-10','n',[30],'大眼萌系猎手视力极佳；不结网'),
-  I('spider-orb','园蛛(大腹园蛛)','Araneus ventricosus','蛛形纲','园蛛科','incomplete','flying-insects','beneficial','spider',20,'#8A6E4E',9,320,'6-10','n',[30],'夜间结车轮网捕捉蛾类飞虫；秋夜大腹便便'),
-  I('spider-long-jaw','长脚蛛(肖蛸)','Tetragnatha sp.','蛛形纲','肖蛸科','incomplete','insects','beneficial','spider',15,'#B8A888',9,300,'5-9','h',[30],'稻田水边结水平网'),
+  I('spider-wolf','拟环纹狼蛛','Pardosa pseudoannulata','蜘蛛目','狼蛛科','arachnid','planthoppers-flies','beneficial','spider',12,'#6E5E4A',8,300,'4-10','n',[30],'稻田头号蜘蛛：飞虱天敌主力，不结网游猎；护蛛控虫是稻田IPM核心'),
+  I('spider-jumping','跳蛛(蝇虎)','Salticidae spp.','蜘蛛目','跳蛛科','arachnid','small-insects','beneficial','spider',8,'#4A3E32',9,280,'4-10','n',[30],'大眼萌系猎手视力极佳；不结网'),
+  I('spider-orb','园蛛(大腹园蛛)','Araneus ventricosus','蜘蛛目','园蛛科','arachnid','flying-insects','beneficial','spider',20,'#8A6E4E',9,320,'6-10','n',[30],'夜间结车轮网捕捉蛾类飞虫；秋夜大腹便便'),
+  I('spider-long-jaw','长脚蛛(肖蛸)','Tetragnatha sp.','蜘蛛目','肖蛸科','arachnid','insects','beneficial','spider',15,'#B8A888',9,300,'5-9','h',[30],'稻田水边结水平网'),
   // ═══════ 传粉者·蜂蝶蝇（12）═══════
   I('honeybee-chinese','中华蜜蜂(中蜂)','Apis cerana','膜翅目','蜜蜂科','complete','flowers-crops','beneficial','bee',12,'#B8883A',10,200,'3-11','n',[31],'本土蜂种耐寒善采零星蜜源；油茶等作物授粉主力；蜂群社会性三型蜂是生物课标本'),
   I('honeybee-italian','意大利蜂','Apis mellifera','膜翅目','蜜蜂科','complete','flowers-crops','beneficial','bee',13,'#C89A4A',10,210,'3-11','n',[31],'世界养殖最广蜂种；授粉产业支柱'),
@@ -86,14 +86,14 @@ export const INSECT_ECO: InsectSpec[] = [
   I('stick-insect','棉杆竹节虫','Sipyloidea sipylus','竹节虫目','笛竹节虫科','incomplete','leaves','neutral','other',80,'#7A8C5E',11,400,'6-10','n',[24],'拟态枯枝登峰造极；孤雌生殖常见'),
   I('termite-black-wing','黑翅土白蚁','Odontotermes formosanus','蜚蠊目','白蚁科','incomplete','wood-soil','pest','ant',6,'#C8B89A',12,320,'5-9','h',[24],'土栖培菌白蚁；筑巢堤坝隐患；婚飞"大水蚁"夏夜扑灯'),
   // ═══════ 蜱螨类（8）═══════
-  I('spider-mite-red','棉红蜘蛛(朱砂叶螨)','Tetranychus cinnabarinus','蜱螨目','叶螨科','incomplete','cotton,vegetables,eggplant','pest','mite',0.5,'#C83A2A',11,140,'5-9','d',[24],'高温干旱年暴发；叶背结网吸汁致红叶焦枯"火龙"；不是昆虫是螨类！(蜱螨亚纲)'),
-  I('spider-mite-two-spotted','二斑叶螨','Tetranychus urticae','蜱螨目','叶螨科','incomplete','vegetables,cotton,fruit','pest','mite',0.5,'#8E9E5E',11,135,'5-10','n',[24,27],'世界性大害螨；抗药性进化快'),
-  I('spider-mite-apple','苹果全爪螨(苹果红蜘蛛)','Panonychus ulmi','蜱螨目','叶螨科','incomplete','apple,pear','pest','mite',0.4,'#A83A2A',8,160,'4-9','n',[24],'春季越冬卵孵化危害苹果嫩芽；叶片失绿苍白'),
-  I('spider-mite-citrus','柑橘红蜘蛛','Panonychus citri','蜱螨目','叶螨科','incomplete','citrus','pest','mite',0.4,'#B83A2A',9,150,'3-6,9-11','n',[24],'春秋两季高峰；叶片灰白色失光'),
-  I('mite-tea-orange','茶黄螨','Polyphagotarsonemus latus','蜱螨目','跗线螨科','incomplete','eggplant,tea,vegetables','pest','mite',0.2,'#E8D8B8',12,120,'6-9','h',[24],'微小肉眼难见；茄子嫩叶背面油渍状、裂果"开花馒头"'),
-  I('mite-wheat','麦圆蜘蛛(麦叶爪螨)','Penthaleus major','蜱螨目','叶爪螨科','incomplete','wheat','pest','mite',0.6,'#3A3A4A',5,180,'3-5','n',[24],'早春麦苗刺吸黄斑；喜阴湿早晚活动'),
-  I('predatory-mite','捕食螨(智利小植绥螨)','Phytoseiulus persimilis','蜱螨目','植绥螨科','incomplete','spider-mites','beneficial','mite',0.5,'#D88A3A',12,90,'5-10','n',[30],'以螨治螨经典：专食叶螨；商品化释放于大棚草莓'),
-  I('mite-gall','柑橘锈壁虱','Phyllocoptruta oleivora','蜱螨目','瘿螨科','incomplete','citrus,pear','pest','mite',0.15,'#8A6E3A',11,130,'6-9','n',[24],'果面锈褐色"铜病"失商品价值'),
+  I('spider-mite-red','棉红蜘蛛(朱砂叶螨)','Tetranychus cinnabarinus','蜱螨目','叶螨科','arachnid','cotton,vegetables,eggplant','pest','mite',0.5,'#C83A2A',11,140,'5-9','d',[24],'高温干旱年暴发；叶背结网吸汁致红叶焦枯"火龙"；不是昆虫是螨类！(蜱螨亚纲)'),
+  I('spider-mite-two-spotted','二斑叶螨','Tetranychus urticae','蜱螨目','叶螨科','arachnid','vegetables,cotton,fruit','pest','mite',0.5,'#8E9E5E',11,135,'5-10','n',[24,27],'世界性大害螨；抗药性进化快'),
+  I('spider-mite-apple','苹果全爪螨(苹果红蜘蛛)','Panonychus ulmi','蜱螨目','叶螨科','arachnid','apple,pear','pest','mite',0.4,'#A83A2A',8,160,'4-9','n',[24],'春季越冬卵孵化危害苹果嫩芽；叶片失绿苍白'),
+  I('spider-mite-citrus','柑橘红蜘蛛','Panonychus citri','蜱螨目','叶螨科','arachnid','citrus','pest','mite',0.4,'#B83A2A',9,150,'3-6,9-11','n',[24],'春秋两季高峰；叶片灰白色失光'),
+  I('mite-tea-orange','茶黄螨','Polyphagotarsonemus latus','蜱螨目','跗线螨科','arachnid','eggplant,tea,vegetables','pest','mite',0.2,'#E8D8B8',12,120,'6-9','h',[24],'微小肉眼难见；茄子嫩叶背面油渍状、裂果"开花馒头"'),
+  I('mite-wheat','麦圆蜘蛛(麦叶爪螨)','Penthaleus major','蜱螨目','叶爪螨科','arachnid','wheat','pest','mite',0.6,'#3A3A4A',5,180,'3-5','n',[24],'早春麦苗刺吸黄斑；喜阴湿早晚活动'),
+  I('predatory-mite','捕食螨(智利小植绥螨)','Phytoseiulus persimilis','蜱螨目','植绥螨科','arachnid','spider-mites','beneficial','mite',0.5,'#D88A3A',12,90,'5-10','n',[30],'以螨治螨经典：专食叶螨；商品化释放于大棚草莓'),
+  I('mite-gall','柑橘锈壁虱','Phyllocoptruta oleivora','蜱螨目','瘿螨科','arachnid','citrus,pear','pest','mite',0.15,'#8A6E3A',11,130,'6-9','n',[24],'果面锈褐色"铜病"失商品价值'),
   // ═══════ 双翅目·害虫补遗（8）═══════
   I('oriental-fruit-fly','橘小实蝇','Bactrocera dorsalis','双翅目','实蝇科','complete','citrus,peach,pear,mango','pest','fly',7,'#B8683A',10,220,'6-10','n',[24,27],'重大检疫害虫；雌虫产卵果内、幼虫蛆蛀"果蛆"致落果；性诱剂诱捕雄虫测报'),
   I('melon-fly','瓜实蝇','Bactrocera cucurbitae','双翅目','实蝇科','complete','cucurbit','pest','fly',7.5,'#A86A3A',10,230,'6-10','n',[24],'蛀瓜腐烂苦瓜丝瓜重'),

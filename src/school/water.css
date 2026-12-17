@@ -1,0 +1,63 @@
+.depthPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.depthPair>div{background:#f2f6f6;padding:14px;text-align:center;border-radius:12px}
+.depthPair b{display:block;font-size:21px;color:#154f65}
+.depthTiles{display:flex;gap:3px;justify-content:center;margin:0 auto 10px;width:min(240px,100%)}
+.depthTiles i{width:22%;aspect-ratio:1;background:repeating-linear-gradient(#80c8df 0 5px,#9ad6e7 5px 7px);border:1px solid #317590;border-radius:4px}
+.depthLesson .guide{margin:14px 0}
+@media(max-width:520px){
+ .depthLesson{padding:12px}
+ .depthLesson .chips{gap:5px}
+ .depthLesson button,.depthLesson .chips button,.depthLesson select{font-size:13px;padding:6px}
+ .depthLesson .waterSelect label{display:grid;gap:5px}
+ .depthLesson select{margin:0}
+ .depthPair>div{padding:10px 5px}
+}
+.waterBoard,.beanStudy{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(380px,1fr);gap:clamp(16px,2.2vw,30px);align-items:start}
+.waterSelect{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.waterSelect select{margin-left:6px}
+.waterLesson .beds{margin:0;grid-template-columns:repeat(2,minmax(0,1fr))}
+.waterLesson .beds:has(button[hidden]){grid-template-columns:minmax(0,1fr)}
+.waterLesson .beds button{min-width:0}
+.waterLesson .beds span{font-size:13px}
+.waterCompare h2{margin-top:0}
+.waterCompare p{margin:5px 0 12px}
+.waterLegend,.waterBar{display:flex;align-items:center;gap:10px}
+.waterLegend{justify-content:space-between;color:var(--muted);font-size:14px;margin:12px 0 5px}
+.waterBar{padding:5px 9px;margin:3px 0;border-radius:8px;font-size:15px;font-variant-numeric:tabular-nums}
+.waterBar.chosen{background:#e4eee6}
+.waterBar span{width:6em}
+.waterBar>b{min-width:2.7em;text-align:right}
+.waterBar>div{flex:1;height:14px;background:#eaebe5;position:relative}
+.waterBar i{display:block;height:100%;background:#7396a3;border-radius:3px}
+.waterBar.chosen i{background:#1c6972}
+.waterBar em{position:absolute;top:-3px;height:20px;width:2px;background:#53290e;box-shadow:0 0 0 1px #fffc}
+#waterPairs{gap:6px;margin-top:12px;display:grid;grid-template-columns:repeat(4,1fr)}
+#waterPairs button,#beanDays button{padding:6px 5px;font-size:14px}
+#waterDiff{font-variant-numeric:tabular-nums}
+#waterFacts>div{border-top:1px solid var(--line);padding:12px 0;overflow-wrap:anywhere}
+#waterFacts p{margin:4px 0}
+.beanStudy{align-items:center}
+.beanStudy h2{margin-top:5px}
+#beanGraph svg{display:block;width:100%;fill:var(--ink);font-size:16px}
+#beanDay{width:88%;margin:0 0 0 8%;cursor:pointer}
+#beanDays{gap:5px;flex-wrap:wrap}
+@media(max-width:900px){.waterBoard,.beanStudy{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:540px){
+ .waterLesson{padding:11px}
+ .waterSelect{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:13px}
+ .waterSelect select{font-size:15px;display:block;margin:2px 0 0;width:100%}
+ .waterSelect button{grid-column:1/-1;padding:4px}
+ .waterLesson .beds{gap:5px}
+ .waterLesson .beds span{font-size:11px;padding:1px 4px}
+ .waterBar{gap:5px;padding:5px;font-size:14px}
+ #waterPairs button{font-size:13px;padding:6px 0}
+ #waterDiff{font-size:14px}
+ #beanGraph svg{font-size:19px}
+}
+
+.waterLesson .beds output{position:absolute;bottom:6px;right:6px;font-size:13px;background:#133329e6;color:white;border-radius:6px;padding:1px 7px;font-variant-numeric:tabular-nums}
+.waterLesson .beds .compareBed{outline:3px solid #eabb61;outline-offset:-3px}
+.waterLesson .beds .compareBed:focus-visible{outline:3px solid #1d5041;outline-offset:1px}
+.waterLesson .compareBed output{color:#173d2f;background:#ffdf9b;font-weight:bold}
+@media(max-width:540px){.waterLesson .beds output{font-size:11px;bottom:4px;right:4px}}
+

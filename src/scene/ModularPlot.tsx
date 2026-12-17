@@ -1,15 +1,17 @@
-import React, { Suspense, useEffect, useMemo, useRef } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import { assetUrl } from './dracoConfig';
 import { createWindSwayMaterial } from './windShader';
-import { leafTextureForCrop } from './textureLib';
+import {trees} from '../atlas/fieldShape.js';
+import { crowdGeometry,crowdPath,visualIndex } from './atlasCrop';
 import { createWaterMaterial } from './waterMaterial';
 import { detailedSurface } from './surfaceDetail';
-import { CameraPreset, PlotId, PlotState } from '../types/simulation';
+import type {Field as PlotState} from './sandbox';
+import { CameraPreset, PlotId } from '../types/simulation';
 import { CropInsects } from './InsectWorld';
-import { LesionLayer } from './LesionLayer';
+
 
 // SPEC.md Section 2.1 Socket Center Coordinates (X, Y, Z in Three.js)
 export const PLOT_CENTERS: Record<PlotId, [number, number, number]> = {
@@ -19,30 +21,10 @@ export const PLOT_CENTERS: Record<PlotId, [number, number, number]> = {
   3: [5.2, 0, 5.2],   // 东南 4 号田 (SE)
 };
 
-const GRID_COUNT = 12; // 12 × 12 = 144 instances per plot (SPEC.md Section 3.2)
-const TOTAL_INSTANCES = GRID_COUNT * GRID_COUNT;
-
+const TOTAL_INSTANCES = 64;
 interface MeshPart {
   geometry: THREE.BufferGeometry;
   material: THREE.Material;
-}
-
-function extractWindMeshParts(root: THREE.Object3D, cropType?: string): MeshPart[] {
-  const parts: MeshPart[] = [];
-  root.traverse((obj) => {
-    if ((obj as THREE.Mesh).isMesh) {
-      const m = obj as THREE.Mesh;
-      const srcMat = Array.isArray(m.material) ? m.material[0] : m.material;
-      const material = createWindSwayMaterial(srcMat);
-      // 质感库注入：叶脉/纤维细节贴图 × 顶点色（乘法，不影响胁迫/物候变色体系）
-      if (cropType && (material as THREE.MeshLambertMaterial).map === null) {
-        (material as THREE.MeshLambertMaterial).map = leafTextureForCrop(cropType);
-        material.needsUpdate = true;
-      }
-      parts.push({ geometry: m.geometry, material });
-    }
-  });
-  return parts;
 }
 
 // Deterministic pseudo-random helper so plant jitter never flickers on re-render
@@ -54,27 +36,28 @@ function seededRand(seed: number): number {
 interface InstancedLayerProps {
   parts: MeshPart[];
   matrices: THREE.Matrix4[];
-  colors?: THREE.Color[];
+  inspect?:()=>void;
 }
 
-const DEFAULT_WHITE = new THREE.Color('#ffffff');
 
-const InstancedCropLayer: React.FC<InstancedLayerProps> = ({ parts, matrices, colors }) => {
+
+const InstancedCropLayer: React.FC<InstancedLayerProps> = ({ parts, matrices, inspect }) => {
   const meshRefs = useRef<Array<THREE.InstancedMesh | null>>([]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     parts.forEach((_, pIdx) => {
       const imesh = meshRefs.current[pIdx];
       if (!imesh) return;
       matrices.forEach((mat4, i) => {
         imesh.setMatrixAt(i, mat4);
-        imesh.setColorAt(i, colors?.[i] ?? DEFAULT_WHITE);
+
       });
       imesh.count = matrices.length;
       imesh.instanceMatrix.needsUpdate = true;
-      if (imesh.instanceColor) imesh.instanceColor.needsUpdate = true;
+      imesh.computeBoundingSphere();
+
     });
-  }, [parts, matrices, colors]);
+  }, [parts, matrices]);
 
   if (matrices.length === 0) return null;
 
@@ -87,9 +70,9 @@ const InstancedCropLayer: React.FC<InstancedLayerProps> = ({ parts, matrices, co
             meshRefs.current[idx] = el;
           }}
           args={[part.geometry, part.material, TOTAL_INSTANCES]}
-          castShadow
+          onClick={inspect?e=>{e.stopPropagation();inspect()}:undefined}
+          dispose={null}
           receiveShadow
-          frustumCulled={false}
         />
       ))}
     </group>
@@ -100,36 +83,54 @@ interface PlotProps {
   plot: PlotState;
   cameraPreset: CameraPreset;
   onSelectPlot: (plotId: PlotId) => void;
-  dayOfYear: number;
-  weather: string;
+
   onInspectInsect: (species: string) => void;
   onInspectDisease?: (cropType: string) => void;
 }
 
-const WitheredCropLayer: React.FC<{
-  cropType: PlotState['cropType'];
-  matrices: THREE.Matrix4[];
-  colors: THREE.Color[];
-}> = ({ cropType, matrices, colors }) => {
-  const witheredGltf = useGLTF(assetUrl(`models/crops/${cropType}/${cropType}_withered.glb`));
-  const witheredParts = useMemo(
-    () => extractWindMeshParts(witheredGltf.scene, cropType),
-    [witheredGltf.scene, cropType]
-  );
-  return <InstancedCropLayer parts={witheredParts} matrices={matrices} colors={colors} />;
-};
-
-export const ModularPlot: React.FC<PlotProps> = ({ plot, cameraPreset, onSelectPlot, dayOfYear, weather, onInspectInsect, onInspectDisease }) => {
+export const ModularPlot: React.FC<PlotProps> = ({ plot, cameraPreset, onSelectPlot, onInspectInsect, onInspectDisease }) => {
   const center = PLOT_CENTERS[plot.plotId];
 
-  // 1. Dynamically load the swappable 8.8m×8.8m Farmland Tile GLB
+  // Request both independent GLBs together. useGLTF caches each URL, so
+  // terrain swaps and stage changes still reuse the unchanged model.
+  const phase=visualIndex(plot);
+  const plantURL=assetUrl(crowdPath(plot.cropType,phase));
+  useGLTF.preload(plantURL);
   const tileGltf = useGLTF(assetUrl(`models/terrain/plots/plot_${plot.terrainType}.glb`));
-
-  // 2. Dynamically load current growth stage GLB (withered GLB is loaded lazily only when stressed)
-  const healthyGltf = useGLTF(
-    assetUrl(`models/crops/${plot.cropType}/${plot.cropType}_stage_${plot.growthStage}.glb`)
-  );
-
+  const plant=useGLTF(plantURL);
+  const canvas=useThree(s=>s.gl.domElement);
+  useLayoutEffect(()=>{
+    const key='data-plot-'+plot.plotId;
+    canvas.setAttribute(key,plot.cropType+'-'+phase);
+    return ()=>canvas.removeAttribute(key);
+  },[canvas,plot.cropType,plot.plotId,phase]);
+  // Preserve a stable stand across the slider. Larger grain crops have
+  // very fine ears, so they share fewer instances rather than losing organs.
+  const tree=trees.includes(plot.cropType);
+  // Use one density for every phase of a species. Keep complex panicles,
+  // clusters and flower heads legible without drawing a million triangles per bed.
+  const grid=tree?3:['sorghum','grape','sunflower'].includes(plot.cropType)?4:
+    ['rice','maize','wheat','marigold','peanut','potato','carrot','radish'].includes(plot.cropType)?6:8;
+  // The atlas magnifies a single seed tuber to frame its eyes. In the
+  // four-bed view keep it on the same visual scale as the later tubers.
+  const displayScale=tree ? .61 : plot.cropType==='potato'&&phase===0 ? .29 : 1;
+  const lift=plot.lifted?Number(plant.scene.children[0].userData.lift??0):0;
+  useLayoutEffect(()=>{
+    const key='data-lift-'+plot.plotId;
+    canvas.setAttribute(key,String(lift));
+    return ()=>canvas.removeAttribute(key);
+  },[canvas,lift,plot.plotId]);
+  const effect=plot.display==='spots'||plot.display==='yellow'?plot.display:'plain';
+  const healthyParts=useMemo(()=>[{
+    geometry:crowdGeometry(plant.scene),
+    material:createWindSwayMaterial(new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}),effect),
+  }],[plant.scene,effect]);
+  useEffect(()=>()=>healthyParts.forEach(p=>p.material.dispose()),[healthyParts]);
+  useLayoutEffect(()=>{
+    const key='data-sample-'+plot.plotId;
+    canvas.setAttribute(key,plot.display);
+    return ()=>canvas.removeAttribute(key);
+  },[canvas,plot.plotId,plot.display]);
   const isCloseUp = cameraPreset === `plot_${plot.plotId}`;
 
   // Configure tile clone & programmable child sub-meshes (Paddy_Water & Greenhouse_Film)
@@ -168,8 +169,8 @@ export const ModularPlot: React.FC<PlotProps> = ({ plot, cameraPreset, onSelectP
       if ((obj as THREE.Mesh).isMesh) {
         const m = obj as THREE.Mesh;
         if (m.name.includes('Paddy_Water')) {
-          m.visible = plot.soilMoisture > 32;
-          m.position.y = THREE.MathUtils.lerp(-0.03, 0.0, Math.min(1, plot.soilMoisture / 80));
+          m.visible = true;
+          m.position.y = plot.irrigated ? 0 : -0.025;
         }
         if (m.name.includes('Greenhouse_Film')) {
           const mat = m.material as THREE.MeshStandardMaterial;
@@ -181,7 +182,7 @@ export const ModularPlot: React.FC<PlotProps> = ({ plot, cameraPreset, onSelectP
       }
     });
     fanRefs.current = fans;
-  }, [tileClone, plot.soilMoisture, isCloseUp]);
+  }, [tileClone, plot.irrigated, isCloseUp]);
 
   // 玻璃连栋温室负压风机实时转动动画
   useFrame((_, delta) => {
@@ -192,20 +193,14 @@ export const ModularPlot: React.FC<PlotProps> = ({ plot, cameraPreset, onSelectP
     }
   });
 
-  const healthyParts = useMemo(() => extractWindMeshParts(healthyGltf.scene, plot.cropType), [healthyGltf.scene, plot.cropType]);
 
-  // 4 维程序化形态渲染：逐株叶色渐变 + 株高矮化/旺长 + 缺苗断垄疏密 + 倒伏倾角与渐进枯萎
-  const { healthyMatrices, healthyColors, witheredMatrices, witheredColors } = useMemo(() => {
-    const hMats: THREE.Matrix4[] = [];
-    const hCols: THREE.Color[] = [];
-    const wMats: THREE.Matrix4[] = [];
-    const wCols: THREE.Color[] = [];
-    const step = 8.0 / GRID_COUNT;
+
+  // Identical spacing, rotation and scale across comparable plots. Growth
+  // comes from the new atlas meshes. All example appearances are explicit.
+  const matrices = useMemo(() => {
+    const instances:THREE.Matrix4[]=[];
+    const step = 8.0 / grid;
     const dummy = new THREE.Object3D();
-
-    const hp = plot.healthScore;
-    const fert = plot.fertilizer;
-    const pest = plot.pestRisk;
 
     // 1) 地表高度基准
     const baseY =
@@ -215,68 +210,15 @@ export const ModularPlot: React.FC<PlotProps> = ({ plot, cameraPreset, onSelectP
         ? 0.036
         : 0.0;
 
-    // 2) 株高与株型联动（健康度矮化 + 缺肥矮瘦 / 高氮徒长）
-    const stageScale = 0.86 + plot.stageProgress * 0.20;
-    const healthScaleY =
-      hp >= 80 ? 1.0 : 0.62 + 0.38 * THREE.MathUtils.clamp((hp - 15) / 65, 0, 1);
-    const healthScaleXZ =
-      hp >= 80 ? 1.0 : 0.72 + 0.28 * THREE.MathUtils.clamp((hp - 15) / 65, 0, 1);
-    const fertScaleY = fert < 30 ? 0.78 + (fert / 30) * 0.2 : fert > 85 ? 1.12 : 1.0;
-    const fertScaleXZ = fert < 30 ? 0.82 + (fert / 30) * 0.16 : fert > 85 ? 1.05 : 1.0;
-
-    // 3) 群体疏密（缺苗断垄）：健康<72开始出现零星缺苗，重度受灾缺苗达 40%
-    const gapRatio =
-      hp >= 72
-        ? 0
-        : hp >= 45
-        ? ((72 - hp) / 27) * 0.16
-        : 0.16 + ((45 - hp) / 45) * 0.26;
-
-    // 4) 渐进枯萎比例：不再等到 30 分才突变，58 分以下即开始零星混入枯萎株
-    const witherRatio =
-      hp >= 58
-        ? 0
-        : hp >= 30
-        ? ((58 - hp) / 28) * 0.28
-        : 0.28 + ((30 - hp) / 30) * 0.62;
-
-    // 5) 倒伏倾角概率与幅度（高氮旺长 + 病害偏高，或健康度 < 55 时触发倒伏）
-    const isOverLushLodging = plot.growthStage >= 2 && fert > 85 && pest >= 42;
-    const isStressLodging = plot.growthStage >= 2 && hp < 55;
-    const lodgeProb = isStressLodging
-      ? THREE.MathUtils.clamp((55 - hp) / 55, 0.18, 0.65)
-      : isOverLushLodging
-      ? THREE.MathUtils.clamp((pest - 35) / 80, 0.2, 0.5)
-      : 0;
-
     const jitterAmp = plot.terrainType === 'paddy' ? 0.095 : 0.045;
 
-    // 预定义农学叶色锚点
-    const colWhite = new THREE.Color('#ffffff');
-    const colLushN = new THREE.Color('#c7ebd0');     // 高氮贪青偏深绿
-    const colLowN = new THREE.Color('#ecf0a8');      // 缺氮浅黄绿
-    const colYellow = new THREE.Color('#e3c15c');    // 亚健康失绿泛黄
-    const colScorch = new THREE.Color('#b5823b');    // 中重度胁迫焦黄
-    const colDead = new THREE.Color('#8c6d46');      // 重灾枯褐
-    const colWitherBase = new THREE.Color('#d6c29c');
-
-    for (let ix = 0; ix < GRID_COUNT; ix++) {
-      for (let iz = 0; iz < GRID_COUNT; iz++) {
-        const idx = ix * GRID_COUNT + iz + plot.plotId * 1000;
-
-        // 缺苗断垄判定
-        if (gapRatio > 0 && seededRand(idx * 17 + 23) < gapRatio) {
-          continue;
-        }
-
+    for (let ix = 0; ix < grid; ix++) {
+      for (let iz = 0; iz < grid; iz++) {
+        const idx = ix * grid + iz;
         const jx = (seededRand(idx * 3 + 1) - 0.5) * 2 * jitterAmp;
         const jz = (seededRand(idx * 3 + 2) - 0.5) * 2 * jitterAmp;
         const rotY = seededRand(idx * 3 + 3) * Math.PI * 2;
-        const randSize = 0.9 + seededRand(idx * 5 + 7) * 0.2;
-
-        const sx = randSize * stageScale * healthScaleXZ * fertScaleXZ;
-        const sy = randSize * stageScale * healthScaleY * fertScaleY;
-        const sz = sx;
+        const randSize = (0.9 + seededRand(idx * 5 + 7) * 0.2)*displayScale;
 
         const lx = -4.0 + (ix + 0.5) * step + jx;
         const lz = -4.0 + (iz + 0.5) * step + jz;
@@ -289,67 +231,19 @@ export const ModularPlot: React.FC<PlotProps> = ({ plot, cameraPreset, onSelectP
           continue;
         }
 
-        // 倒伏倾斜计算（部分植株呈 16°~52° 不规则倾倒）
-        let tiltX = 0;
-        let tiltZ = 0;
-        if (lodgeProb > 0 && seededRand(idx * 13 + 31) < lodgeProb) {
-          const mag = 0.28 + seededRand(idx * 19 + 5) * 0.62; // ~16° ~ 52°
-          const dir = seededRand(idx * 23 + 11) * Math.PI * 2;
-          tiltX = Math.cos(dir) * mag;
-          tiltZ = Math.sin(dir) * mag;
-        }
-
-        dummy.position.set(lx, baseY, lz);
-        dummy.rotation.set(tiltX, rotY, tiltZ);
-        dummy.scale.set(sx, sy, sz);
+        dummy.position.set(lx,baseY+lift*randSize,lz);
+        dummy.rotation.set(0,rotY,plot.display==='lean'?.68:0);
+        dummy.scale.setScalar(randSize);
         dummy.updateMatrix();
-
-        const isWithered = witherRatio > 0 && seededRand(idx * 11 + 19) < witherRatio;
-        if (isWithered) {
-          wMats.push(dummy.matrix.clone());
-          const shade = 0.85 + seededRand(idx * 7 + 13) * 0.22;
-          wCols.push(colWitherBase.clone().multiplyScalar(shade));
-        } else {
-          hMats.push(dummy.matrix.clone());
-          // 逐株连续叶色计算（带斑块感差异）
-          const patchJitter = (seededRand(idx * 29 + 3) - 0.5) * 0.18;
-          const plantColor = colWhite.clone();
-
-          if (hp >= 80) {
-            if (fert > 85 && plot.growthStage < 4) {
-              plantColor.lerp(colLushN, 0.35);
-            } else if (fert < 28) {
-              plantColor.lerp(colLowN, 0.45);
-            }
-          } else if (hp >= 55) {
-            const t = THREE.MathUtils.clamp((80 - hp) / 25 + patchJitter, 0, 1);
-            plantColor.lerp(colYellow, t * 0.58);
-          } else if (hp >= 30) {
-            const t = THREE.MathUtils.clamp((55 - hp) / 25 + patchJitter, 0, 1);
-            plantColor.copy(colYellow).lerp(colScorch, t * 0.78);
-          } else {
-            const t = THREE.MathUtils.clamp((30 - hp) / 30 + patchJitter, 0, 1);
-            plantColor.copy(colScorch).lerp(colDead, t * 0.85);
-          }
-
-          // 轻微自然明暗变化
-          const lum = 0.94 + seededRand(idx * 31 + 7) * 0.12;
-          plantColor.multiplyScalar(lum);
-          hCols.push(plantColor);
-        }
+        instances.push(dummy.matrix.clone());
       }
     }
-
-    return {
-      healthyMatrices: hMats,
-      healthyColors: hCols,
-      witheredMatrices: wMats,
-      witheredColors: wCols,
-    };
-  }, [plot.plotId, plot.terrainType, plot.growthStage, plot.stageProgress, plot.healthScore, plot.fertilizer, plot.pestRisk]);
+    return instances;
+  },[grid,displayScale,lift,plot.terrainType,plot.display]);
 
   return (
     <group
+      name={`plot-${plot.plotId}-${plot.cropType}-${phase}`}
       position={center}
       onClick={(e) => {
         e.stopPropagation();
@@ -357,18 +251,30 @@ export const ModularPlot: React.FC<PlotProps> = ({ plot, cameraPreset, onSelectP
       }}
     >
       <primitive object={tileClone} />
-      <InstancedCropLayer parts={healthyParts} matrices={healthyMatrices} colors={healthyColors} />
-      {witheredMatrices.length > 0 && (
-        <Suspense fallback={null}>
-          <WitheredCropLayer
-            cropType={plot.cropType}
-            matrices={witheredMatrices}
-            colors={witheredColors}
-          />
-        </Suspense>
-      )}
-      <LesionLayer cropType={plot.cropType} matrices={healthyMatrices} pestRisk={plot.pestRisk} growthStage={plot.growthStage} plotId={plot.plotId} onInspect={onInspectDisease} />
-      <CropInsects plot={plot} parts={healthyParts} matrices={healthyMatrices} dayOfYear={dayOfYear} weather={weather} onInspect={onInspectInsect} />
+      {plot.irrigated&&<WaterFlow/>}
+      <InstancedCropLayer parts={healthyParts} matrices={matrices}
+        inspect={plot.display==='spots'&&onInspectDisease?()=>onInspectDisease(plot.cropType):undefined}/>
+      {plot.display==='visitors'&&<CropInsects plot={plot} parts={healthyParts} matrices={matrices} onInspect={onInspectInsect} />}
     </group>
   );
 };
+
+// One animated row of blue markers at the edge of the plot. A diagram of
+// the gate state, with no implied flow rate, dose or watering prescription.
+function WaterFlow(){
+ const flow=useRef<THREE.InstancedMesh>(null);
+ const marker=useMemo(()=>new THREE.Object3D(),[]);
+ useFrame(({clock})=>{
+   if(!flow.current)return;
+   for(let i=0;i<18;i++){
+     const t=(i/18+clock.elapsedTime*.4)%1;
+     marker.position.set(-3.95+7.9*t,.13+Math.sin(t*12.56)*.025,4.07);
+     marker.scale.set(.12,.045,.07);
+     marker.updateMatrix();flow.current.setMatrixAt(i,marker.matrix);
+   }
+   flow.current.instanceMatrix.needsUpdate=true;
+ });
+ return <instancedMesh ref={flow} args={[undefined,undefined,18]} frustumCulled={false}>
+    <sphereGeometry args={[1,8,5]}/><meshBasicMaterial color="#5cdfff"/>
+ </instancedMesh>;
+}

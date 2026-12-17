@@ -1,0 +1,2245 @@
+{
+  "digest": "020749beeeebcb153a35596cd1e2bb006d5a6fbcc487a358b89168ed7093fcd2",
+  "entries": {
+    "wheat-sprout.glb": {
+      "id": "wheat",
+      "key": "sprout",
+      "phase": 0,
+      "label": "出苗",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=18",
+      "minPartArea": 0.9998682407061203,
+      "triangles": 1328,
+      "bytes": 12224
+    },
+    "wheat-tillers.glb": {
+      "id": "wheat",
+      "key": "tillers",
+      "phase": 1,
+      "label": "分蘖",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=19",
+      "minPartArea": 0.8954135919549495,
+      "triangles": 1391,
+      "bytes": 15224
+    },
+    "wheat-stem.glb": {
+      "id": "wheat",
+      "key": "stem",
+      "phase": 2,
+      "label": "拔节",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=19",
+      "minPartArea": 0.8510441267785198,
+      "triangles": 1441,
+      "bytes": 14536
+    },
+    "wheat-head.glb": {
+      "id": "wheat",
+      "key": "head",
+      "phase": 3,
+      "label": "抽穗",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=20",
+      "minPartArea": 0.5700313927322824,
+      "triangles": 3849,
+      "bytes": 29800
+    },
+    "wheat-flower.glb": {
+      "id": "wheat",
+      "key": "flower",
+      "phase": 4,
+      "label": "开花",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=21",
+      "minPartArea": 0.7612692038500347,
+      "triangles": 6684,
+      "bytes": 48112
+    },
+    "wheat-fill.glb": {
+      "id": "wheat",
+      "key": "fill",
+      "phase": 5,
+      "label": "灌浆",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=21",
+      "minPartArea": 0.6989181063164839,
+      "triangles": 6109,
+      "bytes": 43872
+    },
+    "wheat-full.glb": {
+      "id": "wheat",
+      "key": "full",
+      "phase": 6,
+      "label": "成熟",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=22",
+      "minPartArea": 0.6510497031496668,
+      "triangles": 12289,
+      "bytes": 258068
+    },
+    "rice-sprout.glb": {
+      "id": "rice",
+      "key": "sprout",
+      "phase": 0,
+      "label": "出苗",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=23",
+      "minPartArea": 0.9993011571038446,
+      "triangles": 1354,
+      "bytes": 12784
+    },
+    "rice-tillers.glb": {
+      "id": "rice",
+      "key": "tillers",
+      "phase": 1,
+      "label": "分蘖",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=24",
+      "minPartArea": 0.8623171017545245,
+      "triangles": 1409,
+      "bytes": 16252
+    },
+    "rice-stem.glb": {
+      "id": "rice",
+      "key": "stem",
+      "phase": 2,
+      "label": "拔节",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=24",
+      "minPartArea": 0.8847942539253478,
+      "triangles": 1397,
+      "bytes": 14584
+    },
+    "rice-head.glb": {
+      "id": "rice",
+      "key": "head",
+      "phase": 3,
+      "label": "抽穗",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=25",
+      "minPartArea": 0.7517235936949036,
+      "triangles": 13954,
+      "bytes": 101392
+    },
+    "rice-flower.glb": {
+      "id": "rice",
+      "key": "flower",
+      "phase": 4,
+      "label": "开花",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=26",
+      "minPartArea": 0.7316086602921447,
+      "triangles": 15802,
+      "bytes": 116636
+    },
+    "rice-fill.glb": {
+      "id": "rice",
+      "key": "fill",
+      "phase": 5,
+      "label": "灌浆",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=26",
+      "minPartArea": 0.6774486056758496,
+      "triangles": 8980,
+      "bytes": 69872
+    },
+    "rice-full.glb": {
+      "id": "rice",
+      "key": "full",
+      "phase": 6,
+      "label": "成熟",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=27",
+      "minPartArea": 0.7159446297056237,
+      "triangles": 9622,
+      "bytes": 73820
+    },
+    "maize-sprout.glb": {
+      "id": "maize",
+      "key": "sprout",
+      "phase": 0,
+      "label": "出苗",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=28",
+      "minPartArea": 0.9992775209224933,
+      "triangles": 1352,
+      "bytes": 12772
+    },
+    "maize-stem.glb": {
+      "id": "maize",
+      "key": "stem",
+      "phase": 1,
+      "label": "拔节",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=29",
+      "minPartArea": 0.9208293105977059,
+      "triangles": 1386,
+      "bytes": 15012
+    },
+    "maize-head.glb": {
+      "id": "maize",
+      "key": "head",
+      "phase": 2,
+      "label": "抽雄",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=29",
+      "minPartArea": 0.9286375431590886,
+      "triangles": 17842,
+      "bytes": 126320
+    },
+    "maize-flower.glb": {
+      "id": "maize",
+      "key": "flower",
+      "phase": 3,
+      "label": "吐丝",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=30",
+      "minPartArea": 0.6388645677807777,
+      "triangles": 7401,
+      "bytes": 55116
+    },
+    "maize-fill.glb": {
+      "id": "maize",
+      "key": "fill",
+      "phase": 4,
+      "label": "灌浆",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=30",
+      "minPartArea": 0.5484846083214925,
+      "triangles": 14202,
+      "bytes": 99048
+    },
+    "maize-full.glb": {
+      "id": "maize",
+      "key": "full",
+      "phase": 5,
+      "label": "成熟",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=31",
+      "minPartArea": 0.621019976437329,
+      "triangles": 14856,
+      "bytes": 103416
+    },
+    "sorghum-sprout.glb": {
+      "id": "sorghum",
+      "key": "sprout",
+      "phase": 0,
+      "label": "出苗",
+      "reference": "https://bookstore.ksre.ksu.edu/pubs/grain-sorghum-production-handbook_C687.pdf#page=3",
+      "minPartArea": 0.9993011571038446,
+      "triangles": 1354,
+      "bytes": 12784
+    },
+    "sorghum-stem.glb": {
+      "id": "sorghum",
+      "key": "stem",
+      "phase": 1,
+      "label": "拔节",
+      "reference": "https://bookstore.ksre.ksu.edu/pubs/grain-sorghum-production-handbook_C687.pdf#page=3",
+      "minPartArea": 0.8847942539253478,
+      "triangles": 1397,
+      "bytes": 14616
+    },
+    "sorghum-head.glb": {
+      "id": "sorghum",
+      "key": "head",
+      "phase": 2,
+      "label": "抽穗",
+      "reference": "https://bookstore.ksre.ksu.edu/pubs/grain-sorghum-production-handbook_C687.pdf#page=3",
+      "minPartArea": 0.6429861890479619,
+      "triangles": 20910,
+      "bytes": 155980
+    },
+    "sorghum-flower.glb": {
+      "id": "sorghum",
+      "key": "flower",
+      "phase": 3,
+      "label": "开花",
+      "reference": "https://bookstore.ksre.ksu.edu/pubs/grain-sorghum-production-handbook_C687.pdf#page=3",
+      "minPartArea": 0.6441155512995907,
+      "triangles": 29138,
+      "bytes": 216636
+    },
+    "sorghum-fill.glb": {
+      "id": "sorghum",
+      "key": "fill",
+      "phase": 4,
+      "label": "灌浆",
+      "reference": "https://bookstore.ksre.ksu.edu/pubs/grain-sorghum-production-handbook_C687.pdf#page=3",
+      "minPartArea": 0.6441155512995907,
+      "triangles": 17163,
+      "bytes": 124644
+    },
+    "sorghum-full.glb": {
+      "id": "sorghum",
+      "key": "full",
+      "phase": 5,
+      "label": "成熟",
+      "reference": "https://bookstore.ksre.ksu.edu/pubs/grain-sorghum-production-handbook_C687.pdf#page=3",
+      "minPartArea": 0.6441155512995907,
+      "triangles": 20009,
+      "bytes": 140316
+    },
+    "soybean-sprout.glb": {
+      "id": "soybean",
+      "key": "sprout",
+      "phase": 0,
+      "label": "子叶",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=58",
+      "minPartArea": 0.9971574090209506,
+      "triangles": 1174,
+      "bytes": 10108
+    },
+    "soybean-leaf.glb": {
+      "id": "soybean",
+      "key": "leaf",
+      "phase": 1,
+      "label": "展叶",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=58",
+      "minPartArea": 0.8982460360542855,
+      "triangles": 1301,
+      "bytes": 16476
+    },
+    "soybean-flower.glb": {
+      "id": "soybean",
+      "key": "flower",
+      "phase": 2,
+      "label": "开花",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=60",
+      "minPartArea": 0.7973663284412358,
+      "triangles": 1892,
+      "bytes": 17388
+    },
+    "soybean-young.glb": {
+      "id": "soybean",
+      "key": "young",
+      "phase": 3,
+      "label": "结荚",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=61",
+      "minPartArea": 0.8768238382414466,
+      "triangles": 1420,
+      "bytes": 16372
+    },
+    "soybean-full.glb": {
+      "id": "soybean",
+      "key": "full",
+      "phase": 4,
+      "label": "鼓粒",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=61",
+      "minPartArea": 0.8168186981185463,
+      "triangles": 2997,
+      "bytes": 41036
+    },
+    "soybean-dry.glb": {
+      "id": "soybean",
+      "key": "dry",
+      "phase": 5,
+      "label": "成熟",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=61",
+      "minPartArea": 0.818185560182055,
+      "triangles": 2699,
+      "bytes": 36292
+    },
+    "peanut-sprout.glb": {
+      "id": "peanut",
+      "key": "sprout",
+      "phase": 0,
+      "label": "幼苗",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=68",
+      "minPartArea": 1,
+      "triangles": 1384,
+      "bytes": 14864
+    },
+    "peanut-leaf.glb": {
+      "id": "peanut",
+      "key": "leaf",
+      "phase": 1,
+      "label": "分枝",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=69",
+      "minPartArea": 0.6177347086762561,
+      "triangles": 1420,
+      "bytes": 17584
+    },
+    "peanut-flower.glb": {
+      "id": "peanut",
+      "key": "flower",
+      "phase": 2,
+      "label": "开花",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=70",
+      "minPartArea": 0.7236065762189227,
+      "triangles": 3247,
+      "bytes": 26716
+    },
+    "peanut-peg.glb": {
+      "id": "peanut",
+      "key": "peg",
+      "phase": 3,
+      "label": "下针",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=70",
+      "minPartArea": 0.5674187505267791,
+      "triangles": 1425,
+      "bytes": 17356
+    },
+    "peanut-young.glb": {
+      "id": "peanut",
+      "key": "young",
+      "phase": 4,
+      "label": "结荚",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=71",
+      "minPartArea": 0.7588271795408318,
+      "triangles": 2379,
+      "bytes": 22900
+    },
+    "peanut-full.glb": {
+      "id": "peanut",
+      "key": "full",
+      "phase": 5,
+      "label": "饱果",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=71",
+      "minPartArea": 0.6758411089380967,
+      "triangles": 7538,
+      "bytes": 56876
+    },
+    "rapeseed-sprout.glb": {
+      "id": "rapeseed",
+      "key": "sprout",
+      "phase": 0,
+      "label": "子叶",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=32",
+      "minPartArea": 0.9947736200621013,
+      "triangles": 1416,
+      "bytes": 12264
+    },
+    "rapeseed-rosette.glb": {
+      "id": "rapeseed",
+      "key": "rosette",
+      "phase": 1,
+      "label": "莲座",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=32",
+      "minPartArea": 0.9439086776714981,
+      "triangles": 1333,
+      "bytes": 16620
+    },
+    "rapeseed-bud.glb": {
+      "id": "rapeseed",
+      "key": "bud",
+      "phase": 2,
+      "label": "现蕾",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=34",
+      "minPartArea": 0.746780740292182,
+      "triangles": 2409,
+      "bytes": 19044
+    },
+    "rapeseed-flower.glb": {
+      "id": "rapeseed",
+      "key": "flower",
+      "phase": 3,
+      "label": "开花",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=34",
+      "minPartArea": 0.7138533198111701,
+      "triangles": 3906,
+      "bytes": 32816
+    },
+    "rapeseed-full.glb": {
+      "id": "rapeseed",
+      "key": "full",
+      "phase": 4,
+      "label": "结角",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=35",
+      "minPartArea": 0.7037456148096093,
+      "triangles": 2664,
+      "bytes": 23324
+    },
+    "rapeseed-dry.glb": {
+      "id": "rapeseed",
+      "key": "dry",
+      "phase": 5,
+      "label": "成熟",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=35",
+      "minPartArea": 0.8769960998824078,
+      "triangles": 1450,
+      "bytes": 14084
+    },
+    "cotton-sprout.glb": {
+      "id": "cotton",
+      "key": "sprout",
+      "phase": 0,
+      "label": "子叶",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=63",
+      "minPartArea": 0.9934461509188189,
+      "triangles": 1332,
+      "bytes": 11392
+    },
+    "cotton-leaf.glb": {
+      "id": "cotton",
+      "key": "leaf",
+      "phase": 1,
+      "label": "展叶",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=63",
+      "minPartArea": 0.9695707057778419,
+      "triangles": 1369,
+      "bytes": 14976
+    },
+    "cotton-bud.glb": {
+      "id": "cotton",
+      "key": "bud",
+      "phase": 2,
+      "label": "现蕾",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=65",
+      "minPartArea": 0.7221794572851411,
+      "triangles": 1441,
+      "bytes": 16668
+    },
+    "cotton-flower.glb": {
+      "id": "cotton",
+      "key": "flower",
+      "phase": 3,
+      "label": "开花",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=65",
+      "minPartArea": 0.600824776547939,
+      "triangles": 3027,
+      "bytes": 26724
+    },
+    "cotton-young.glb": {
+      "id": "cotton",
+      "key": "young",
+      "phase": 4,
+      "label": "结铃",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=66",
+      "minPartArea": 0.9230698941821884,
+      "triangles": 1446,
+      "bytes": 15288
+    },
+    "cotton-full.glb": {
+      "id": "cotton",
+      "key": "full",
+      "phase": 5,
+      "label": "吐絮",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=66",
+      "minPartArea": 0.5771332447492751,
+      "triangles": 2098,
+      "bytes": 15964
+    },
+    "potato-sprout.glb": {
+      "id": "potato",
+      "key": "sprout",
+      "phase": 0,
+      "label": "萌芽",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=51",
+      "minPartArea": 0.9672801143396462,
+      "triangles": 1449,
+      "bytes": 12920
+    },
+    "potato-leaf.glb": {
+      "id": "potato",
+      "key": "leaf",
+      "phase": 1,
+      "label": "出苗",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=52",
+      "minPartArea": 0.5555546693045299,
+      "triangles": 1585,
+      "bytes": 17696
+    },
+    "potato-runner.glb": {
+      "id": "potato",
+      "key": "runner",
+      "phase": 2,
+      "label": "伸展",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=54",
+      "minPartArea": 0.7511988041632525,
+      "triangles": 2374,
+      "bytes": 22744
+    },
+    "potato-young.glb": {
+      "id": "potato",
+      "key": "young",
+      "phase": 3,
+      "label": "结薯",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=54",
+      "minPartArea": 0.7730584081697545,
+      "triangles": 2492,
+      "bytes": 22448
+    },
+    "potato-full.glb": {
+      "id": "potato",
+      "key": "full",
+      "phase": 4,
+      "label": "膨大",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=54",
+      "minPartArea": 0.5651950030167772,
+      "triangles": 2614,
+      "bytes": 20652
+    },
+    "sunflower-sprout.glb": {
+      "id": "sunflower",
+      "key": "sprout",
+      "phase": 0,
+      "label": "子叶",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=42",
+      "minPartArea": 0.9980237511728325,
+      "triangles": 1332,
+      "bytes": 11288
+    },
+    "sunflower-leaf.glb": {
+      "id": "sunflower",
+      "key": "leaf",
+      "phase": 1,
+      "label": "展叶",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=42",
+      "minPartArea": 0.9736480221629469,
+      "triangles": 1361,
+      "bytes": 14556
+    },
+    "sunflower-bud.glb": {
+      "id": "sunflower",
+      "key": "bud",
+      "phase": 2,
+      "label": "现蕾",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=43",
+      "minPartArea": 0.9301742919672163,
+      "triangles": 1421,
+      "bytes": 17036
+    },
+    "sunflower-opening.glb": {
+      "id": "sunflower",
+      "key": "opening",
+      "phase": 3,
+      "label": "初开",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=44",
+      "minPartArea": 0.785745073332487,
+      "triangles": 14794,
+      "bytes": 130756
+    },
+    "sunflower-full.glb": {
+      "id": "sunflower",
+      "key": "full",
+      "phase": 4,
+      "label": "盛开",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=44",
+      "minPartArea": 0.697825503509452,
+      "triangles": 14856,
+      "bytes": 125196
+    },
+    "sunflower-dry.glb": {
+      "id": "sunflower",
+      "key": "dry",
+      "phase": 5,
+      "label": "成熟",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=45",
+      "minPartArea": 0.7765045514791674,
+      "triangles": 17325,
+      "bytes": 134828
+    },
+    "rose-sprout.glb": {
+      "id": "rose",
+      "key": "sprout",
+      "phase": 0,
+      "label": "萌芽",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=14",
+      "minPartArea": 0.9295375434165887,
+      "triangles": 1446,
+      "bytes": 14648
+    },
+    "rose-leaf.glb": {
+      "id": "rose",
+      "key": "leaf",
+      "phase": 1,
+      "label": "展叶",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=14",
+      "minPartArea": 0.9213529768946664,
+      "triangles": 1424,
+      "bytes": 16916
+    },
+    "rose-bud.glb": {
+      "id": "rose",
+      "key": "bud",
+      "phase": 2,
+      "label": "现蕾",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=16",
+      "minPartArea": 0.8142895769631617,
+      "triangles": 1427,
+      "bytes": 16460
+    },
+    "rose-opening.glb": {
+      "id": "rose",
+      "key": "opening",
+      "phase": 3,
+      "label": "初开",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=16",
+      "minPartArea": 0.6422949661864666,
+      "triangles": 1812,
+      "bytes": 19704
+    },
+    "rose-full.glb": {
+      "id": "rose",
+      "key": "full",
+      "phase": 4,
+      "label": "盛开",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=16",
+      "minPartArea": 0.6325526911618902,
+      "triangles": 1816,
+      "bytes": 19628
+    },
+    "lily-sprout.glb": {
+      "id": "lily",
+      "key": "sprout",
+      "phase": 0,
+      "label": "萌发",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=14",
+      "minPartArea": 0.8608443474091281,
+      "triangles": 1442,
+      "bytes": 14616
+    },
+    "lily-leaf.glb": {
+      "id": "lily",
+      "key": "leaf",
+      "phase": 1,
+      "label": "展叶",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=14",
+      "minPartArea": 0.94152791365692,
+      "triangles": 1440,
+      "bytes": 14856
+    },
+    "lily-bud.glb": {
+      "id": "lily",
+      "key": "bud",
+      "phase": 2,
+      "label": "现蕾",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=16",
+      "minPartArea": 0.9108091107604298,
+      "triangles": 1405,
+      "bytes": 14920
+    },
+    "lily-opening.glb": {
+      "id": "lily",
+      "key": "opening",
+      "phase": 3,
+      "label": "初开",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=16",
+      "minPartArea": 0.8483153210358199,
+      "triangles": 1644,
+      "bytes": 15796
+    },
+    "lily-full.glb": {
+      "id": "lily",
+      "key": "full",
+      "phase": 4,
+      "label": "盛开",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=16",
+      "minPartArea": 0.8550969875968636,
+      "triangles": 1654,
+      "bytes": 15892
+    },
+    "lotus-sprout.glb": {
+      "id": "lotus",
+      "key": "sprout",
+      "phase": 0,
+      "label": "萌发",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=14",
+      "minPartArea": 0.9865989543185208,
+      "triangles": 1396,
+      "bytes": 11944
+    },
+    "lotus-leaf.glb": {
+      "id": "lotus",
+      "key": "leaf",
+      "phase": 1,
+      "label": "展叶",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=14",
+      "minPartArea": 0.9872886659228606,
+      "triangles": 1423,
+      "bytes": 14668
+    },
+    "lotus-bud.glb": {
+      "id": "lotus",
+      "key": "bud",
+      "phase": 2,
+      "label": "现蕾",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=16",
+      "minPartArea": 0.9256152483098652,
+      "triangles": 1431,
+      "bytes": 15380
+    },
+    "lotus-opening.glb": {
+      "id": "lotus",
+      "key": "opening",
+      "phase": 3,
+      "label": "初开",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=16",
+      "minPartArea": 0.6613022027322154,
+      "triangles": 6225,
+      "bytes": 46496
+    },
+    "lotus-full.glb": {
+      "id": "lotus",
+      "key": "full",
+      "phase": 4,
+      "label": "盛开",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=16",
+      "minPartArea": 0.6613022027322154,
+      "triangles": 6229,
+      "bytes": 46792
+    },
+    "hibiscus-sprout.glb": {
+      "id": "hibiscus",
+      "key": "sprout",
+      "phase": 0,
+      "label": "萌芽",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=14",
+      "minPartArea": 0.916421146914762,
+      "triangles": 1447,
+      "bytes": 14312
+    },
+    "hibiscus-leaf.glb": {
+      "id": "hibiscus",
+      "key": "leaf",
+      "phase": 1,
+      "label": "展叶",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=14",
+      "minPartArea": 0.9607816057445834,
+      "triangles": 1372,
+      "bytes": 14536
+    },
+    "hibiscus-bud.glb": {
+      "id": "hibiscus",
+      "key": "bud",
+      "phase": 2,
+      "label": "现蕾",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=16",
+      "minPartArea": 0.9136353330594745,
+      "triangles": 1376,
+      "bytes": 15272
+    },
+    "hibiscus-opening.glb": {
+      "id": "hibiscus",
+      "key": "opening",
+      "phase": 3,
+      "label": "初开",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=16",
+      "minPartArea": 0.6999931053449209,
+      "triangles": 3230,
+      "bytes": 26548
+    },
+    "hibiscus-full.glb": {
+      "id": "hibiscus",
+      "key": "full",
+      "phase": 4,
+      "label": "盛开",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=16",
+      "minPartArea": 0.7767192335827511,
+      "triangles": 3484,
+      "bytes": 28264
+    },
+    "daffodil-sprout.glb": {
+      "id": "daffodil",
+      "key": "sprout",
+      "phase": 0,
+      "label": "萌发",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=14",
+      "minPartArea": 0.86346534749551,
+      "triangles": 1442,
+      "bytes": 14528
+    },
+    "daffodil-leaf.glb": {
+      "id": "daffodil",
+      "key": "leaf",
+      "phase": 1,
+      "label": "展叶",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=14",
+      "minPartArea": 0.9726451188337906,
+      "triangles": 1444,
+      "bytes": 14956
+    },
+    "daffodil-bud.glb": {
+      "id": "daffodil",
+      "key": "bud",
+      "phase": 2,
+      "label": "现蕾",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=16",
+      "minPartArea": 0.9733796173794873,
+      "triangles": 1415,
+      "bytes": 14652
+    },
+    "daffodil-opening.glb": {
+      "id": "daffodil",
+      "key": "opening",
+      "phase": 3,
+      "label": "初开",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=16",
+      "minPartArea": 0.8739574877044964,
+      "triangles": 1632,
+      "bytes": 17048
+    },
+    "daffodil-full.glb": {
+      "id": "daffodil",
+      "key": "full",
+      "phase": 4,
+      "label": "盛开",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=16",
+      "minPartArea": 0.8811060020861877,
+      "triangles": 1634,
+      "bytes": 17216
+    },
+    "cosmos-sprout.glb": {
+      "id": "cosmos",
+      "key": "sprout",
+      "phase": 0,
+      "label": "出苗",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=14",
+      "minPartArea": 0.9994282011804491,
+      "triangles": 1421,
+      "bytes": 13232
+    },
+    "cosmos-leaf.glb": {
+      "id": "cosmos",
+      "key": "leaf",
+      "phase": 1,
+      "label": "展叶",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=14",
+      "minPartArea": 0.8240007276951008,
+      "triangles": 1419,
+      "bytes": 16996
+    },
+    "cosmos-bud.glb": {
+      "id": "cosmos",
+      "key": "bud",
+      "phase": 2,
+      "label": "现蕾",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=16",
+      "minPartArea": 0.6235657410950578,
+      "triangles": 1646,
+      "bytes": 18240
+    },
+    "cosmos-opening.glb": {
+      "id": "cosmos",
+      "key": "opening",
+      "phase": 3,
+      "label": "初开",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=16",
+      "minPartArea": 0.6136244751941211,
+      "triangles": 6834,
+      "bytes": 62416
+    },
+    "cosmos-full.glb": {
+      "id": "cosmos",
+      "key": "full",
+      "phase": 4,
+      "label": "盛开",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=16",
+      "minPartArea": 0.6176487122531529,
+      "triangles": 6818,
+      "bytes": 61048
+    },
+    "marigold-sprout.glb": {
+      "id": "marigold",
+      "key": "sprout",
+      "phase": 0,
+      "label": "出苗",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=14",
+      "minPartArea": 0.9994282011804491,
+      "triangles": 1421,
+      "bytes": 13240
+    },
+    "marigold-leaf.glb": {
+      "id": "marigold",
+      "key": "leaf",
+      "phase": 1,
+      "label": "展叶",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=14",
+      "minPartArea": 0.8128941603181011,
+      "triangles": 1408,
+      "bytes": 16908
+    },
+    "marigold-bud.glb": {
+      "id": "marigold",
+      "key": "bud",
+      "phase": 2,
+      "label": "现蕾",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=16",
+      "minPartArea": 0.6188305803108815,
+      "triangles": 1654,
+      "bytes": 18400
+    },
+    "marigold-opening.glb": {
+      "id": "marigold",
+      "key": "opening",
+      "phase": 3,
+      "label": "初开",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=16",
+      "minPartArea": 0.6284714832883425,
+      "triangles": 7674,
+      "bytes": 75152
+    },
+    "marigold-full.glb": {
+      "id": "marigold",
+      "key": "full",
+      "phase": 4,
+      "label": "盛开",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=16",
+      "minPartArea": 0.5911509326707846,
+      "triangles": 9461,
+      "bytes": 87624
+    },
+    "zinnia-sprout.glb": {
+      "id": "zinnia",
+      "key": "sprout",
+      "phase": 0,
+      "label": "出苗",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=14",
+      "minPartArea": 0.9919708262416761,
+      "triangles": 1447,
+      "bytes": 14088
+    },
+    "zinnia-leaf.glb": {
+      "id": "zinnia",
+      "key": "leaf",
+      "phase": 1,
+      "label": "展叶",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=14",
+      "minPartArea": 0.9739716552335982,
+      "triangles": 1447,
+      "bytes": 14936
+    },
+    "zinnia-bud.glb": {
+      "id": "zinnia",
+      "key": "bud",
+      "phase": 2,
+      "label": "现蕾",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=16",
+      "minPartArea": 0.9247991254608107,
+      "triangles": 1438,
+      "bytes": 17276
+    },
+    "zinnia-opening.glb": {
+      "id": "zinnia",
+      "key": "opening",
+      "phase": 3,
+      "label": "初开",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=16",
+      "minPartArea": 0.6404651337302297,
+      "triangles": 8474,
+      "bytes": 77428
+    },
+    "zinnia-full.glb": {
+      "id": "zinnia",
+      "key": "full",
+      "phase": 4,
+      "label": "盛开",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=16",
+      "minPartArea": 0.6267132305969856,
+      "triangles": 7254,
+      "bytes": 67008
+    },
+    "daisy-sprout.glb": {
+      "id": "daisy",
+      "key": "sprout",
+      "phase": 0,
+      "label": "萌芽",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=14",
+      "minPartArea": 1,
+      "triangles": 1292,
+      "bytes": 11300
+    },
+    "daisy-leaf.glb": {
+      "id": "daisy",
+      "key": "leaf",
+      "phase": 1,
+      "label": "展叶",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=14",
+      "minPartArea": 0.9602827851152776,
+      "triangles": 1379,
+      "bytes": 14700
+    },
+    "daisy-bud.glb": {
+      "id": "daisy",
+      "key": "bud",
+      "phase": 2,
+      "label": "现蕾",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=16",
+      "minPartArea": 0.9080347006093553,
+      "triangles": 1434,
+      "bytes": 16908
+    },
+    "daisy-opening.glb": {
+      "id": "daisy",
+      "key": "opening",
+      "phase": 3,
+      "label": "初开",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=16",
+      "minPartArea": 0.5473663350081048,
+      "triangles": 6998,
+      "bytes": 63892
+    },
+    "daisy-full.glb": {
+      "id": "daisy",
+      "key": "full",
+      "phase": 4,
+      "label": "盛开",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=16",
+      "minPartArea": 0.7834099933865764,
+      "triangles": 7061,
+      "bytes": 64168
+    },
+    "poppy-sprout.glb": {
+      "id": "poppy",
+      "key": "sprout",
+      "phase": 0,
+      "label": "幼苗",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=14",
+      "minPartArea": 1,
+      "triangles": 1292,
+      "bytes": 11292
+    },
+    "poppy-leaf.glb": {
+      "id": "poppy",
+      "key": "leaf",
+      "phase": 1,
+      "label": "展叶",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=14",
+      "minPartArea": 0.9706695321197565,
+      "triangles": 1379,
+      "bytes": 14852
+    },
+    "poppy-bud.glb": {
+      "id": "poppy",
+      "key": "bud",
+      "phase": 2,
+      "label": "现蕾",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=16",
+      "minPartArea": 0.9499518754043694,
+      "triangles": 1402,
+      "bytes": 14096
+    },
+    "poppy-opening.glb": {
+      "id": "poppy",
+      "key": "opening",
+      "phase": 3,
+      "label": "初开",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=16",
+      "minPartArea": 0.8298930619588218,
+      "triangles": 5098,
+      "bytes": 40528
+    },
+    "poppy-full.glb": {
+      "id": "poppy",
+      "key": "full",
+      "phase": 4,
+      "label": "盛开",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=16",
+      "minPartArea": 0.8457441814937606,
+      "triangles": 5195,
+      "bytes": 41348
+    },
+    "apple-sprout.glb": {
+      "id": "apple",
+      "key": "sprout",
+      "phase": 0,
+      "label": "萌芽",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=73",
+      "minPartArea": 0.6629225559110339,
+      "triangles": 7568,
+      "bytes": 68484
+    },
+    "apple-bud.glb": {
+      "id": "apple",
+      "key": "bud",
+      "phase": 1,
+      "label": "现蕾",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=74",
+      "minPartArea": 0.582445625177246,
+      "triangles": 7458,
+      "bytes": 79248
+    },
+    "apple-flower.glb": {
+      "id": "apple",
+      "key": "flower",
+      "phase": 2,
+      "label": "开花",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=75",
+      "minPartArea": 0.5564631832720248,
+      "triangles": 24518,
+      "bytes": 205672
+    },
+    "apple-young.glb": {
+      "id": "apple",
+      "key": "young",
+      "phase": 3,
+      "label": "坐果",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=75",
+      "minPartArea": 0.6762740352301111,
+      "triangles": 5208,
+      "bytes": 46648
+    },
+    "apple-grow.glb": {
+      "id": "apple",
+      "key": "grow",
+      "phase": 4,
+      "label": "膨大",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=75",
+      "minPartArea": 0.6762740352301111,
+      "triangles": 5208,
+      "bytes": 47976
+    },
+    "apple-full.glb": {
+      "id": "apple",
+      "key": "full",
+      "phase": 5,
+      "label": "成熟",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=76",
+      "minPartArea": 0.6762740352301111,
+      "triangles": 5178,
+      "bytes": 47164
+    },
+    "pear-sprout.glb": {
+      "id": "pear",
+      "key": "sprout",
+      "phase": 0,
+      "label": "萌芽",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=73",
+      "minPartArea": 0.6609042909406466,
+      "triangles": 7498,
+      "bytes": 67752
+    },
+    "pear-bud.glb": {
+      "id": "pear",
+      "key": "bud",
+      "phase": 1,
+      "label": "现蕾",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=74",
+      "minPartArea": 0.582445625177246,
+      "triangles": 7458,
+      "bytes": 81112
+    },
+    "pear-flower.glb": {
+      "id": "pear",
+      "key": "flower",
+      "phase": 2,
+      "label": "开花",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=75",
+      "minPartArea": 0.5564631832720248,
+      "triangles": 24518,
+      "bytes": 205672
+    },
+    "pear-young.glb": {
+      "id": "pear",
+      "key": "young",
+      "phase": 3,
+      "label": "坐果",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=75",
+      "minPartArea": 0.7709393821997277,
+      "triangles": 4448,
+      "bytes": 42320
+    },
+    "pear-grow.glb": {
+      "id": "pear",
+      "key": "grow",
+      "phase": 4,
+      "label": "膨大",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=75",
+      "minPartArea": 0.7709393821997277,
+      "triangles": 4468,
+      "bytes": 42748
+    },
+    "pear-full.glb": {
+      "id": "pear",
+      "key": "full",
+      "phase": 5,
+      "label": "成熟",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=76",
+      "minPartArea": 0.7709393821997277,
+      "triangles": 4488,
+      "bytes": 43256
+    },
+    "peach-sprout.glb": {
+      "id": "peach",
+      "key": "sprout",
+      "phase": 0,
+      "label": "萌芽",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=77",
+      "minPartArea": 0.6823641423200015,
+      "triangles": 7798,
+      "bytes": 70760
+    },
+    "peach-bud.glb": {
+      "id": "peach",
+      "key": "bud",
+      "phase": 1,
+      "label": "现蕾",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=78",
+      "minPartArea": 0.790255173084408,
+      "triangles": 4508,
+      "bytes": 49620
+    },
+    "peach-flower.glb": {
+      "id": "peach",
+      "key": "flower",
+      "phase": 2,
+      "label": "开花",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=79",
+      "minPartArea": 0.5887366974648166,
+      "triangles": 9808,
+      "bytes": 86848
+    },
+    "peach-young.glb": {
+      "id": "peach",
+      "key": "young",
+      "phase": 3,
+      "label": "坐果",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=79",
+      "minPartArea": 0.8248764185488572,
+      "triangles": 4508,
+      "bytes": 40836
+    },
+    "peach-grow.glb": {
+      "id": "peach",
+      "key": "grow",
+      "phase": 4,
+      "label": "膨大",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=79",
+      "minPartArea": 0.7299199400109603,
+      "triangles": 4498,
+      "bytes": 40028
+    },
+    "peach-full.glb": {
+      "id": "peach",
+      "key": "full",
+      "phase": 5,
+      "label": "成熟",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=80",
+      "minPartArea": 0.7457826695337434,
+      "triangles": 4498,
+      "bytes": 40448
+    },
+    "plum-sprout.glb": {
+      "id": "plum",
+      "key": "sprout",
+      "phase": 0,
+      "label": "萌芽",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=77",
+      "minPartArea": 0.6823641423200015,
+      "triangles": 7798,
+      "bytes": 70756
+    },
+    "plum-bud.glb": {
+      "id": "plum",
+      "key": "bud",
+      "phase": 1,
+      "label": "现蕾",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=78",
+      "minPartArea": 0.591060736273477,
+      "triangles": 6968,
+      "bytes": 74708
+    },
+    "plum-flower.glb": {
+      "id": "plum",
+      "key": "flower",
+      "phase": 2,
+      "label": "开花",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=79",
+      "minPartArea": 0.5517080935177558,
+      "triangles": 23738,
+      "bytes": 194192
+    },
+    "plum-young.glb": {
+      "id": "plum",
+      "key": "young",
+      "phase": 3,
+      "label": "坐果",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=79",
+      "minPartArea": 0.7709393821997277,
+      "triangles": 4448,
+      "bytes": 41840
+    },
+    "plum-grow.glb": {
+      "id": "plum",
+      "key": "grow",
+      "phase": 4,
+      "label": "膨大",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=79",
+      "minPartArea": 0.7278978620553365,
+      "triangles": 4618,
+      "bytes": 42268
+    },
+    "plum-full.glb": {
+      "id": "plum",
+      "key": "full",
+      "phase": 5,
+      "label": "成熟",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=80",
+      "minPartArea": 0.7278978620553365,
+      "triangles": 4588,
+      "bytes": 41392
+    },
+    "cherry-sprout.glb": {
+      "id": "cherry",
+      "key": "sprout",
+      "phase": 0,
+      "label": "萌芽",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=77",
+      "minPartArea": 0.6823641423200015,
+      "triangles": 7798,
+      "bytes": 70764
+    },
+    "cherry-bud.glb": {
+      "id": "cherry",
+      "key": "bud",
+      "phase": 1,
+      "label": "现蕾",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=78",
+      "minPartArea": 0.591060736273477,
+      "triangles": 6968,
+      "bytes": 74744
+    },
+    "cherry-flower.glb": {
+      "id": "cherry",
+      "key": "flower",
+      "phase": 2,
+      "label": "开花",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=79",
+      "minPartArea": 0.5517080935177558,
+      "triangles": 23738,
+      "bytes": 194200
+    },
+    "cherry-young.glb": {
+      "id": "cherry",
+      "key": "young",
+      "phase": 3,
+      "label": "坐果",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=79",
+      "minPartArea": 0.6151699509497025,
+      "triangles": 6538,
+      "bytes": 43516
+    },
+    "cherry-grow.glb": {
+      "id": "cherry",
+      "key": "grow",
+      "phase": 4,
+      "label": "膨大",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=79",
+      "minPartArea": 0.7020924852254583,
+      "triangles": 6798,
+      "bytes": 46900
+    },
+    "cherry-full.glb": {
+      "id": "cherry",
+      "key": "full",
+      "phase": 5,
+      "label": "成熟",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=80",
+      "minPartArea": 0.7020924852254583,
+      "triangles": 6898,
+      "bytes": 44228
+    },
+    "citrus-leaf.glb": {
+      "id": "citrus",
+      "key": "leaf",
+      "phase": 0,
+      "label": "抽梢",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=81",
+      "minPartArea": 0.9073976482882016,
+      "triangles": 4508,
+      "bytes": 53316
+    },
+    "citrus-bud.glb": {
+      "id": "citrus",
+      "key": "bud",
+      "phase": 1,
+      "label": "现蕾",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=82",
+      "minPartArea": 0.7797358681538247,
+      "triangles": 4798,
+      "bytes": 56336
+    },
+    "citrus-flower.glb": {
+      "id": "citrus",
+      "key": "flower",
+      "phase": 2,
+      "label": "开花",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=83",
+      "minPartArea": 0.6469123380731472,
+      "triangles": 10618,
+      "bytes": 94768
+    },
+    "citrus-young.glb": {
+      "id": "citrus",
+      "key": "young",
+      "phase": 3,
+      "label": "坐果",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=83",
+      "minPartArea": 0.6762740352301111,
+      "triangles": 5338,
+      "bytes": 47628
+    },
+    "citrus-grow.glb": {
+      "id": "citrus",
+      "key": "grow",
+      "phase": 4,
+      "label": "膨大",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=83",
+      "minPartArea": 0.6762740352301111,
+      "triangles": 5298,
+      "bytes": 47860
+    },
+    "citrus-full.glb": {
+      "id": "citrus",
+      "key": "full",
+      "phase": 5,
+      "label": "成熟",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=84",
+      "minPartArea": 0.6762740352301111,
+      "triangles": 5368,
+      "bytes": 48332
+    },
+    "lemon-leaf.glb": {
+      "id": "lemon",
+      "key": "leaf",
+      "phase": 0,
+      "label": "抽梢",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=81",
+      "minPartArea": 0.9061504521182197,
+      "triangles": 4488,
+      "bytes": 52652
+    },
+    "lemon-bud.glb": {
+      "id": "lemon",
+      "key": "bud",
+      "phase": 1,
+      "label": "现蕾",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=82",
+      "minPartArea": 0.7797358681538247,
+      "triangles": 4738,
+      "bytes": 56036
+    },
+    "lemon-flower.glb": {
+      "id": "lemon",
+      "key": "flower",
+      "phase": 2,
+      "label": "开花",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=83",
+      "minPartArea": 0.6469123380731472,
+      "triangles": 10618,
+      "bytes": 94764
+    },
+    "lemon-young.glb": {
+      "id": "lemon",
+      "key": "young",
+      "phase": 3,
+      "label": "坐果",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=83",
+      "minPartArea": 0.6762740352301111,
+      "triangles": 5178,
+      "bytes": 46108
+    },
+    "lemon-grow.glb": {
+      "id": "lemon",
+      "key": "grow",
+      "phase": 4,
+      "label": "膨大",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=83",
+      "minPartArea": 0.6762740352301111,
+      "triangles": 5198,
+      "bytes": 47204
+    },
+    "lemon-full.glb": {
+      "id": "lemon",
+      "key": "full",
+      "phase": 5,
+      "label": "成熟",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=84",
+      "minPartArea": 0.6762740352301111,
+      "triangles": 5118,
+      "bytes": 46680
+    },
+    "grape-sprout.glb": {
+      "id": "grape",
+      "key": "sprout",
+      "phase": 0,
+      "label": "萌芽",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=93",
+      "minPartArea": 0.9295375434165887,
+      "triangles": 1446,
+      "bytes": 14652
+    },
+    "grape-bud.glb": {
+      "id": "grape",
+      "key": "bud",
+      "phase": 1,
+      "label": "现蕾",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=94",
+      "minPartArea": 0.7053949676653952,
+      "triangles": 3148,
+      "bytes": 23116
+    },
+    "grape-flower.glb": {
+      "id": "grape",
+      "key": "flower",
+      "phase": 2,
+      "label": "开花",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=94",
+      "minPartArea": 0.8037466090154083,
+      "triangles": 19994,
+      "bytes": 132492
+    },
+    "grape-young.glb": {
+      "id": "grape",
+      "key": "young",
+      "phase": 3,
+      "label": "坐果",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=95",
+      "minPartArea": 0.5832620920249808,
+      "triangles": 3439,
+      "bytes": 23896
+    },
+    "grape-grow.glb": {
+      "id": "grape",
+      "key": "grow",
+      "phase": 4,
+      "label": "膨大",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=95",
+      "minPartArea": 0.7347568509669414,
+      "triangles": 3740,
+      "bytes": 26780
+    },
+    "grape-full.glb": {
+      "id": "grape",
+      "key": "full",
+      "phase": 5,
+      "label": "成熟",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=95",
+      "minPartArea": 0.7971403031098727,
+      "triangles": 4056,
+      "bytes": 28616
+    },
+    "persimmon-sprout.glb": {
+      "id": "persimmon",
+      "key": "sprout",
+      "phase": 0,
+      "label": "萌芽",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=14",
+      "minPartArea": 0.6705966295867505,
+      "triangles": 7608,
+      "bytes": 69584
+    },
+    "persimmon-bud.glb": {
+      "id": "persimmon",
+      "key": "bud",
+      "phase": 1,
+      "label": "现蕾",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=16",
+      "minPartArea": 0.7797358681538247,
+      "triangles": 4768,
+      "bytes": 56220
+    },
+    "persimmon-flower.glb": {
+      "id": "persimmon",
+      "key": "flower",
+      "phase": 2,
+      "label": "开花",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=16",
+      "minPartArea": 0.7933628933325662,
+      "triangles": 4448,
+      "bytes": 49532
+    },
+    "persimmon-young.glb": {
+      "id": "persimmon",
+      "key": "young",
+      "phase": 3,
+      "label": "坐果",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=16",
+      "minPartArea": 0.6762740352301111,
+      "triangles": 4768,
+      "bytes": 44896
+    },
+    "persimmon-grow.glb": {
+      "id": "persimmon",
+      "key": "grow",
+      "phase": 4,
+      "label": "膨大",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=16",
+      "minPartArea": 0.6762740352301111,
+      "triangles": 5118,
+      "bytes": 47896
+    },
+    "persimmon-full.glb": {
+      "id": "persimmon",
+      "key": "full",
+      "phase": 5,
+      "label": "成熟",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=17",
+      "minPartArea": 0.6762740352301111,
+      "triangles": 5078,
+      "bytes": 46856
+    },
+    "strawberry-leaf.glb": {
+      "id": "strawberry",
+      "key": "leaf",
+      "phase": 0,
+      "label": "展叶",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=89",
+      "minPartArea": 0.9996410823098507,
+      "triangles": 1447,
+      "bytes": 14408
+    },
+    "strawberry-bud.glb": {
+      "id": "strawberry",
+      "key": "bud",
+      "phase": 1,
+      "label": "现蕾",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=90",
+      "minPartArea": 0.9709251168377342,
+      "triangles": 1448,
+      "bytes": 15288
+    },
+    "strawberry-flower.glb": {
+      "id": "strawberry",
+      "key": "flower",
+      "phase": 2,
+      "label": "开花",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=91",
+      "minPartArea": 0.7135187662439194,
+      "triangles": 1772,
+      "bytes": 17980
+    },
+    "strawberry-young.glb": {
+      "id": "strawberry",
+      "key": "young",
+      "phase": 3,
+      "label": "坐果",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=91",
+      "minPartArea": 0.7077686427333493,
+      "triangles": 6787,
+      "bytes": 47048
+    },
+    "strawberry-grow.glb": {
+      "id": "strawberry",
+      "key": "grow",
+      "phase": 4,
+      "label": "膨大",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=91",
+      "minPartArea": 0.7346437558413526,
+      "triangles": 7152,
+      "bytes": 49192
+    },
+    "strawberry-full.glb": {
+      "id": "strawberry",
+      "key": "full",
+      "phase": 5,
+      "label": "成熟",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=92",
+      "minPartArea": 0.7345605036784428,
+      "triangles": 7147,
+      "bytes": 48776
+    },
+    "tomato-sprout.glb": {
+      "id": "tomato",
+      "key": "sprout",
+      "phase": 0,
+      "label": "子叶",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=129",
+      "minPartArea": 0.9999301726851639,
+      "triangles": 1174,
+      "bytes": 9720
+    },
+    "tomato-leaf.glb": {
+      "id": "tomato",
+      "key": "leaf",
+      "phase": 1,
+      "label": "展叶",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=129",
+      "minPartArea": 0.9556899533006992,
+      "triangles": 1431,
+      "bytes": 16712
+    },
+    "tomato-bud.glb": {
+      "id": "tomato",
+      "key": "bud",
+      "phase": 2,
+      "label": "现蕾",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=130",
+      "minPartArea": 0.7672005533421943,
+      "triangles": 1447,
+      "bytes": 16044
+    },
+    "tomato-flower.glb": {
+      "id": "tomato",
+      "key": "flower",
+      "phase": 3,
+      "label": "开花",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=131",
+      "minPartArea": 0.5613313400567354,
+      "triangles": 2886,
+      "bytes": 24344
+    },
+    "tomato-young.glb": {
+      "id": "tomato",
+      "key": "young",
+      "phase": 4,
+      "label": "坐果",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=16",
+      "minPartArea": 0.82063052970382,
+      "triangles": 1448,
+      "bytes": 14536
+    },
+    "tomato-full.glb": {
+      "id": "tomato",
+      "key": "full",
+      "phase": 5,
+      "label": "成熟",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=132",
+      "minPartArea": 0.8472655412966794,
+      "triangles": 1448,
+      "bytes": 14780
+    },
+    "eggplant-sprout.glb": {
+      "id": "eggplant",
+      "key": "sprout",
+      "phase": 0,
+      "label": "子叶",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=129",
+      "minPartArea": 0.9999483422075338,
+      "triangles": 1174,
+      "bytes": 9852
+    },
+    "eggplant-leaf.glb": {
+      "id": "eggplant",
+      "key": "leaf",
+      "phase": 1,
+      "label": "展叶",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=129",
+      "minPartArea": 0.970776196392786,
+      "triangles": 1411,
+      "bytes": 14972
+    },
+    "eggplant-bud.glb": {
+      "id": "eggplant",
+      "key": "bud",
+      "phase": 2,
+      "label": "现蕾",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=130",
+      "minPartArea": 0.9508780123427992,
+      "triangles": 1437,
+      "bytes": 15904
+    },
+    "eggplant-flower.glb": {
+      "id": "eggplant",
+      "key": "flower",
+      "phase": 3,
+      "label": "开花",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=131",
+      "minPartArea": 0.7189206520803874,
+      "triangles": 1784,
+      "bytes": 18640
+    },
+    "eggplant-young.glb": {
+      "id": "eggplant",
+      "key": "young",
+      "phase": 4,
+      "label": "坐果",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=16",
+      "minPartArea": 0.9232409247448337,
+      "triangles": 1435,
+      "bytes": 14988
+    },
+    "eggplant-full.glb": {
+      "id": "eggplant",
+      "key": "full",
+      "phase": 5,
+      "label": "采收",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=131",
+      "minPartArea": 0.9232409247448337,
+      "triangles": 1434,
+      "bytes": 15192
+    },
+    "pepper-sprout.glb": {
+      "id": "pepper",
+      "key": "sprout",
+      "phase": 0,
+      "label": "子叶",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=129",
+      "minPartArea": 0.9994282011804491,
+      "triangles": 1421,
+      "bytes": 13232
+    },
+    "pepper-leaf.glb": {
+      "id": "pepper",
+      "key": "leaf",
+      "phase": 1,
+      "label": "展叶",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=129",
+      "minPartArea": 0.970776196392786,
+      "triangles": 1411,
+      "bytes": 14964
+    },
+    "pepper-bud.glb": {
+      "id": "pepper",
+      "key": "bud",
+      "phase": 2,
+      "label": "现蕾",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=130",
+      "minPartArea": 0.9508780123427992,
+      "triangles": 1437,
+      "bytes": 15852
+    },
+    "pepper-flower.glb": {
+      "id": "pepper",
+      "key": "flower",
+      "phase": 3,
+      "label": "开花",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=131",
+      "minPartArea": 0.7189206520803874,
+      "triangles": 1784,
+      "bytes": 18656
+    },
+    "pepper-young.glb": {
+      "id": "pepper",
+      "key": "young",
+      "phase": 4,
+      "label": "坐果",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=16",
+      "minPartArea": 0.9232409247448337,
+      "triangles": 1434,
+      "bytes": 15044
+    },
+    "pepper-full.glb": {
+      "id": "pepper",
+      "key": "full",
+      "phase": 5,
+      "label": "成熟",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=132",
+      "minPartArea": 0.9232409247448337,
+      "triangles": 1432,
+      "bytes": 15192
+    },
+    "cucumber-sprout.glb": {
+      "id": "cucumber",
+      "key": "sprout",
+      "phase": 0,
+      "label": "子叶",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=125",
+      "minPartArea": 0.9997579353954252,
+      "triangles": 1174,
+      "bytes": 10144
+    },
+    "cucumber-leaf.glb": {
+      "id": "cucumber",
+      "key": "leaf",
+      "phase": 1,
+      "label": "展叶",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=125",
+      "minPartArea": 0.9531532898734091,
+      "triangles": 1409,
+      "bytes": 14864
+    },
+    "cucumber-bud.glb": {
+      "id": "cucumber",
+      "key": "bud",
+      "phase": 2,
+      "label": "现蕾",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=126",
+      "minPartArea": 0.9233719437445345,
+      "triangles": 1421,
+      "bytes": 15092
+    },
+    "cucumber-flower.glb": {
+      "id": "cucumber",
+      "key": "flower",
+      "phase": 3,
+      "label": "开花",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=127",
+      "minPartArea": 0.7426674315996996,
+      "triangles": 1978,
+      "bytes": 17464
+    },
+    "cucumber-young.glb": {
+      "id": "cucumber",
+      "key": "young",
+      "phase": 4,
+      "label": "坐果",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=16",
+      "minPartArea": 0.908401355623005,
+      "triangles": 1444,
+      "bytes": 14140
+    },
+    "cucumber-full.glb": {
+      "id": "cucumber",
+      "key": "full",
+      "phase": 5,
+      "label": "采收",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=127",
+      "minPartArea": 0.5717387630497022,
+      "triangles": 3628,
+      "bytes": 28804
+    },
+    "pumpkin-sprout.glb": {
+      "id": "pumpkin",
+      "key": "sprout",
+      "phase": 0,
+      "label": "子叶",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=125",
+      "minPartArea": 0.9919708262416761,
+      "triangles": 1447,
+      "bytes": 14092
+    },
+    "pumpkin-leaf.glb": {
+      "id": "pumpkin",
+      "key": "leaf",
+      "phase": 1,
+      "label": "展叶",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=125",
+      "minPartArea": 0.9531532898734091,
+      "triangles": 1409,
+      "bytes": 14860
+    },
+    "pumpkin-bud.glb": {
+      "id": "pumpkin",
+      "key": "bud",
+      "phase": 2,
+      "label": "现蕾",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=126",
+      "minPartArea": 0.9233719437445345,
+      "triangles": 1421,
+      "bytes": 15088
+    },
+    "pumpkin-flower.glb": {
+      "id": "pumpkin",
+      "key": "flower",
+      "phase": 3,
+      "label": "开花",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=127",
+      "minPartArea": 0.5423243845668145,
+      "triangles": 1816,
+      "bytes": 16460
+    },
+    "pumpkin-young.glb": {
+      "id": "pumpkin",
+      "key": "young",
+      "phase": 4,
+      "label": "坐果",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=16",
+      "minPartArea": 0.908401355623005,
+      "triangles": 1443,
+      "bytes": 14508
+    },
+    "pumpkin-full.glb": {
+      "id": "pumpkin",
+      "key": "full",
+      "phase": 5,
+      "label": "成熟",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=128",
+      "minPartArea": 0.908401355623005,
+      "triangles": 1443,
+      "bytes": 14404
+    },
+    "bean-sprout.glb": {
+      "id": "bean",
+      "key": "sprout",
+      "phase": 0,
+      "label": "出苗",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=137",
+      "minPartArea": 0.9915000659288232,
+      "triangles": 1447,
+      "bytes": 14136
+    },
+    "bean-leaf.glb": {
+      "id": "bean",
+      "key": "leaf",
+      "phase": 1,
+      "label": "展叶",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=137",
+      "minPartArea": 0.9064092891678804,
+      "triangles": 1365,
+      "bytes": 17548
+    },
+    "bean-flower.glb": {
+      "id": "bean",
+      "key": "flower",
+      "phase": 2,
+      "label": "开花",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=139",
+      "minPartArea": 0.7973663284412358,
+      "triangles": 1903,
+      "bytes": 17580
+    },
+    "bean-young.glb": {
+      "id": "bean",
+      "key": "young",
+      "phase": 3,
+      "label": "结荚",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=139",
+      "minPartArea": 0.8768238382414466,
+      "triangles": 1420,
+      "bytes": 16360
+    },
+    "bean-full.glb": {
+      "id": "bean",
+      "key": "full",
+      "phase": 4,
+      "label": "鼓粒",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=139",
+      "minPartArea": 0.8750061601851722,
+      "triangles": 1443,
+      "bytes": 16244
+    },
+    "pea-sprout.glb": {
+      "id": "pea",
+      "key": "sprout",
+      "phase": 0,
+      "label": "出苗",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=133",
+      "minPartArea": 0.9999985102875921,
+      "triangles": 1346,
+      "bytes": 13096
+    },
+    "pea-leaf.glb": {
+      "id": "pea",
+      "key": "leaf",
+      "phase": 1,
+      "label": "展叶",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=133",
+      "minPartArea": 0.8599820000823866,
+      "triangles": 1435,
+      "bytes": 16444
+    },
+    "pea-flower.glb": {
+      "id": "pea",
+      "key": "flower",
+      "phase": 2,
+      "label": "开花",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=135",
+      "minPartArea": 0.8349962874664174,
+      "triangles": 2107,
+      "bytes": 18824
+    },
+    "pea-young.glb": {
+      "id": "pea",
+      "key": "young",
+      "phase": 3,
+      "label": "结荚",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=135",
+      "minPartArea": 0.8449296030013916,
+      "triangles": 1430,
+      "bytes": 16024
+    },
+    "pea-full.glb": {
+      "id": "pea",
+      "key": "full",
+      "phase": 4,
+      "label": "鼓粒",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=135",
+      "minPartArea": 0.8459466643484891,
+      "triangles": 1430,
+      "bytes": 15588
+    },
+    "radish-sprout.glb": {
+      "id": "radish",
+      "key": "sprout",
+      "phase": 0,
+      "label": "子叶",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=107",
+      "minPartArea": 0.9876377479267654,
+      "triangles": 1443,
+      "bytes": 14476
+    },
+    "radish-leaf.glb": {
+      "id": "radish",
+      "key": "leaf",
+      "phase": 1,
+      "label": "展叶",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=107",
+      "minPartArea": 0.9181037474755478,
+      "triangles": 1425,
+      "bytes": 15104
+    },
+    "radish-young.glb": {
+      "id": "radish",
+      "key": "young",
+      "phase": 2,
+      "label": "膨大",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=108",
+      "minPartArea": 0.7674928571552565,
+      "triangles": 1380,
+      "bytes": 15504
+    },
+    "radish-full.glb": {
+      "id": "radish",
+      "key": "full",
+      "phase": 3,
+      "label": "采收",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=108",
+      "minPartArea": 0.7674928571552565,
+      "triangles": 1381,
+      "bytes": 15744
+    },
+    "carrot-sprout.glb": {
+      "id": "carrot",
+      "key": "sprout",
+      "phase": 0,
+      "label": "子叶",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=107",
+      "minPartArea": 0.9993016780870342,
+      "triangles": 1450,
+      "bytes": 13880
+    },
+    "carrot-leaf.glb": {
+      "id": "carrot",
+      "key": "leaf",
+      "phase": 1,
+      "label": "展叶",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=107",
+      "minPartArea": 0.6263876038364432,
+      "triangles": 1819,
+      "bytes": 18784
+    },
+    "carrot-young.glb": {
+      "id": "carrot",
+      "key": "young",
+      "phase": 2,
+      "label": "膨大",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=108",
+      "minPartArea": 0.6847840396629796,
+      "triangles": 4687,
+      "bytes": 41888
+    },
+    "carrot-full.glb": {
+      "id": "carrot",
+      "key": "full",
+      "phase": 3,
+      "label": "采收",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=108",
+      "minPartArea": 0.6847840396629796,
+      "triangles": 4687,
+      "bytes": 41884
+    },
+    "lettuce-sprout.glb": {
+      "id": "lettuce",
+      "key": "sprout",
+      "phase": 0,
+      "label": "子叶",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=111",
+      "minPartArea": 0.9995026868780928,
+      "triangles": 1174,
+      "bytes": 10016
+    },
+    "lettuce-leaf.glb": {
+      "id": "lettuce",
+      "key": "leaf",
+      "phase": 1,
+      "label": "展叶",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=111",
+      "minPartArea": 0.9840485061405174,
+      "triangles": 1449,
+      "bytes": 14788
+    },
+    "lettuce-rosette.glb": {
+      "id": "lettuce",
+      "key": "rosette",
+      "phase": 2,
+      "label": "莲座",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=111",
+      "minPartArea": 0.9688236372873927,
+      "triangles": 1443,
+      "bytes": 15524
+    },
+    "lettuce-young.glb": {
+      "id": "lettuce",
+      "key": "young",
+      "phase": 3,
+      "label": "结球",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=112",
+      "minPartArea": 0.9355323169461028,
+      "triangles": 1439,
+      "bytes": 15732
+    },
+    "lettuce-full.glb": {
+      "id": "lettuce",
+      "key": "full",
+      "phase": 4,
+      "label": "采收",
+      "reference": "https://www.julius-kuehn.de/media/Veroeffentlichungen/bbch%20epaper%20en/page.pdf#page=112",
+      "minPartArea": 0.8250251440615862,
+      "triangles": 1574,
+      "bytes": 16308
+    }
+  }
+}

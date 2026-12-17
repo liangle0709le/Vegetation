@@ -1,17 +1,14 @@
-// ============================================================================
-// 周边大田景观带 —— 教学四块田之外，村落谷地里的商品粮大田
-// 非交互背景农田：稻/麦/玉米/棉/豆五大种植区，InstancedMesh 千株级批量种植，
-// 生长阶段随节气变化——让整个世界读起来就是"农业生产的山谷"。
-// ============================================================================
+// Surrounding stands use the same atlas crop and phase as the matching plot.
 import React, { Suspense, useMemo } from 'react';
 import * as THREE from 'three';
 import { useGLTF } from '@react-three/drei';
-import { leafTextureForCrop, detailTexture } from './textureLib';
+import { detailTexture } from './textureLib';
 import { useHoverCursor } from './hoverCursor';
 import { soilPBR } from './realTextures';
 import { useGroundSampler } from './groundSampler';
 import { assetUrl } from './dracoConfig';
-import { CROP_METADATA } from '../engine/phenologyEngine';
+import { crowdGeometry,crowdPath,stageInfo,stageList,stageLink,visualIndex } from './atlasCrop';
+import type { Field as PlotState } from './sandbox';
 
 type CropKey = 'rice' | 'wheat' | 'maize' | 'cotton' | 'soybean';
 
@@ -39,18 +36,10 @@ function seeded(n: number) {
   return x - Math.floor(x);
 }
 
-// 节气→生长阶段粗略映射（作物按江南茬口：稻麦轮作、玉米夏季、棉豆春播秋收）
-function stageFor(crop: CropKey, doy: number): number {
-  switch (crop) {
-    case 'rice': return doy < 160 ? 0 : doy < 190 ? 1 : doy < 230 ? 2 : doy < 265 ? 3 : doy < 300 ? 4 : 0;
-    case 'wheat': return doy < 60 ? 1 : doy < 100 ? 2 : doy < 140 ? 3 : doy < 160 ? 4 : doy > 300 ? 1 : 0;
-    case 'maize': return doy < 150 ? 0 : doy < 180 ? 1 : doy < 220 ? 2 : doy < 250 ? 3 : doy < 285 ? 4 : 0;
-    case 'cotton': return doy < 110 ? 0 : doy < 150 ? 1 : doy < 200 ? 2 : doy < 250 ? 3 : doy < 310 ? 4 : 0;
-    case 'soybean': return doy < 120 ? 0 : doy < 160 ? 1 : doy < 210 ? 2 : doy < 260 ? 3 : doy < 300 ? 4 : 0;
-  }
+function stageFor(crop:CropKey,plots:PlotState[]){
+  const example=plots.find(p=>p.cropType===crop);
+  return example?visualIndex(example):stageList(crop).length-1;
 }
-
-const STAGE_LABELS = ['萌发/备耕', '幼苗出土', '营养生长', '生殖生长(抽穗/现蕾)', '成熟收获'];
 
 const FLAT_SAMPLER = () => 0;
 
@@ -79,23 +68,10 @@ function soilTexFor(patch: Patch): THREE.Texture {
 const FieldPatch: React.FC<{ patch: Patch; stage: number; onInspect?: (crop: CropKey) => void }> = ({ patch, stage, onInspect }) => {
   const hover = useHoverCursor();
   const sampler = useGroundSampler();
-  const gltf = useGLTF(assetUrl(`models/crops/${patch.crop}/${patch.crop}_stage_${stage}.glb`));
-
-  const { geometry, material } = useMemo(() => {
-    let geo: THREE.BufferGeometry | null = null;
-    let mat: THREE.Material | null = null;
-    gltf.scene.traverse((o) => {
-      if (!geo && (o as THREE.Mesh).isMesh) {
-        geo = (o as THREE.Mesh).geometry;
-        mat = (o as THREE.Mesh).material as THREE.Material;
-        if ((mat as THREE.MeshLambertMaterial).map === null) {
-          (mat as THREE.MeshLambertMaterial).map = leafTextureForCrop(patch.crop);
-          mat.needsUpdate = true;
-        }
-      }
-    });
-    return { geometry: geo, material: mat };
-  }, [gltf]);
+  const gltf=useGLTF(assetUrl(crowdPath(patch.crop,stage)));
+  const geometry=useMemo(()=>crowdGeometry(gltf.scene),[gltf.scene]);
+  const material=useMemo(()=>new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}),[]);
+  React.useEffect(()=>()=>material.dispose(),[material]);
 
   const count = patch.rows * patch.cols;
   const instRef = React.useRef<THREE.InstancedMesh>(null);
@@ -141,44 +117,28 @@ const FieldPatch: React.FC<{ patch: Patch; stage: number; onInspect?: (crop: Cro
           <meshStandardMaterial color="#6a9aae" roughness={0.15} metalness={0.3} transparent opacity={0.75} map={detailTexture('waterRipple')} />
         </mesh>
       )}
-      <instancedMesh ref={instRef} args={[geometry, material, count]} castShadow onClick={handleClick} {...hover} />
+      <instancedMesh ref={instRef} args={[geometry, material, count]} dispose={null} onClick={handleClick} {...hover} />
     </group>
   );
 };
 
-// 大田作物信息卡——风格对齐 SpeciesCard，数据源自农学元数据与实时节气物候
-export function CropCard({ crop, stage, onClose }: { crop: CropKey; stage: number; onClose: () => void }) {
-  const meta = CROP_METADATA[crop];
-  if (!meta) return null;
-  return (
-    <section aria-label="大田作物观察" className="species-observation" onKeyDown={(e) => {
-      if (e.key === 'Escape') { e.stopPropagation(); onClose(); }
-    }}>
-      <header>
-        <div className="min-w-0 flex-1">
-          <strong>{meta.label}</strong>
-          <i className="block text-xs text-slate-300">周边商品粮大田 · 当前物候：{STAGE_LABELS[stage] ?? '收获后'}</i>
-        </div>
-        <button type="button" aria-label="关闭作物观察" onClick={onClose} autoFocus>关闭</button>
-      </header>
-      <div>
-        <div className="mt-2 text-xs text-slate-200 leading-relaxed">{meta.summary}</div>
-        <div className="mt-2 grid grid-cols-2 gap-1.5 text-[10px] text-slate-400">
-          <div className="rounded bg-slate-800/70 px-1.5 py-1">三基点 {meta.baseTemp}/{meta.optTemp}/{meta.maxTemp}℃</div>
-          <div className="rounded bg-slate-800/70 px-1.5 py-1">标准亩产 {meta.baseYield}kg · {meta.preferPaddy ? '水田作物' : '旱地作物'}</div>
-        </div>
-        <div className="mt-1.5 text-[10px] text-sky-400/90">这块大田随节气自动演替生长阶段——翻节气时间轴观察全年茬口</div>
-      </div>
-    </section>
-  );
+const labels={rice:'水稻',wheat:'冬小麦',maize:'玉米',cotton:'棉花',soybean:'大豆'};
+export function CropCard({crop,plots,onClose}:{crop:CropKey;plots:PlotState[];onClose:()=>void}){
+ const stage=stageFor(crop,plots),item=stageInfo(crop,stage);
+ const example=plots.find(p=>p.cropType===crop);
+ return <section aria-label="大田作物观察" className="species-observation">
+   <header><strong>{labels[crop]} · {item.label}</strong><button onClick={onClose} autoFocus>关闭</button></header>
+   <div><p>{item.note}</p><p>{example?`跟随 ${example.plotId+1} 号田的形态。`:'展示图鉴最后一个阶段。'}</p>
+   <a href={stageLink(crop,stage)} target="_blank" rel="noreferrer">打开图鉴 ↗</a>　<a href={item.url} target="_blank" rel="noreferrer">{item.citation} ↗</a></div>
+ </section>;
 }
 
-export const FarmlandLandscape: React.FC<{ dayOfYear: number; onInspectCrop?: (crop: CropKey) => void }> = ({ dayOfYear, onInspectCrop }) => {
+export const FarmlandLandscape: React.FC<{ plots:PlotState[]; onInspectCrop?: (crop: CropKey) => void }> = ({ plots, onInspectCrop }) => {
   return (
     <group>
       {PATCHES.map((p) => (
         <Suspense key={p.crop} fallback={null}>
-          <FieldPatch patch={p} stage={stageFor(p.crop, dayOfYear)} onInspect={onInspectCrop} />
+          <FieldPatch patch={p} stage={stageFor(p.crop, plots)} onInspect={onInspectCrop} />
         </Suspense>
       ))}
     </group>
@@ -186,4 +146,3 @@ export const FarmlandLandscape: React.FC<{ dayOfYear: number; onInspectCrop?: (c
 };
 
 export type { CropKey };
-export { stageFor as landscapeStageFor };

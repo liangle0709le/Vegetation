@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 
 export type PresetScenarioId =
+  | 'underground'
   | 'autumn_harvest'
   | 'spring_blossom'
   | 'winter_greenhouse'
@@ -37,28 +38,34 @@ export const SCENARIO_CARDS: Array<{
   desc: string;
 }> = [
   {
+    id: 'underground',
+    badge: '地下找一找',
+    title: '地下长的都是根吗？',
+    desc: '提起四种作物，再点“四田对照”辨认地下部分。',
+  },
+  {
     id: 'spring_blossom',
     badge: '🌸 春日盛景',
-    title: '春分·金色油菜花海',
-    desc: '一键切到春分暖阳，看江南盛花期油菜花海与拔节冬麦同框。',
+    title: '油菜花与麦秆',
+    desc: '找出正在开花的油菜和正在拔节的小麦。',
   },
   {
     id: 'autumn_harvest',
     badge: '🌾 金秋丰稔',
-    title: '秋分·稻金玉米黄',
-    desc: '四块农田满载低垂金稻、饱满玉米棒与琥珀冬麦的丰收全景。',
+    title: '收获器官',
+    desc: '找一找水稻和玉米的籽粒分别长在哪里。',
   },
   {
     id: 'winter_greenhouse',
     badge: '❄️ 对照实验',
-    title: '大雪·拱棚保温奇迹',
-    desc: '零下飘雪天里，对比露地受冻发黄 vs 小拱棚内温暖翠绿！',
+    title: '露地与拱棚',
+    desc: '比较前两块玉米田，哪些条件相同？哪一项不同？',
   },
   {
     id: 'mismatch_lesson',
-    badge: '⚠️ 趣味避坑',
-    title: '水旱错配·为什么会枯萎？',
-    desc: '故意把怕涝的小麦泡进水田、把喜水的水稻种上干垄，秒懂农艺禁忌。',
+    badge: '水旱对照',
+    title: '水田与旱地',
+    desc: '比较两对田。哪一对种的是水稻？哪一对种的是小麦？',
   },
 ];
 

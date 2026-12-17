@@ -12,7 +12,7 @@ const result = await build({
   format: 'esm',
   write: false,
 });
-const { CROP_PESTS, LADYBUG, PROCEDURAL_INSECTS, cropSurfaces, attachToCrop, updateCropAttachment, createCropInsectModel } = await import(`data:text/javascript;base64,${Buffer.from(result.outputFiles[0].contents).toString('base64')}`);
+const { insectLesson, insectSelection, CROP_PESTS, LADYBUG, PROCEDURAL_INSECTS, cropSurfaces, attachToCrop, updateCropAttachment, createCropInsectModel } = await import(`data:text/javascript;base64,${Buffer.from(result.outputFiles[0].contents).toString('base64')}`);
 
 function leafGeometry(indexed = false) {
   const geometry = new THREE.BufferGeometry();
@@ -115,4 +115,33 @@ test('small pest archetypes have distinct silhouettes and valid bounds', () => {
     materials.forEach(material => material.dispose());
   }
   assert.ok(silhouettes.size >= 5);
+});
+
+test('all clickable crop visitors resolve to a species and a working lesson route',()=>{
+  for(const visitor of [...Object.values(CROP_PESTS).flat(),LADYBUG]){
+    const key=insectSelection(visitor);
+    assert.equal(key,(visitor.larva?'larva:':'')+visitor.speciesKey);
+    assert.match(insectLesson(visitor.speciesKey).href,/^\.\/index\.html#(health-(aphid|fly|mite)|green|ladybird)$/);
+  }
+  assert.equal(insectLesson('honeybee-chinese').href,'./atlas.html?find=pollen#cucumber');
+  assert.equal(insectSelection({arch:'spider'}),'spider');
+  assert.equal(insectLesson('whitefly-bemisia').href,'./index.html#health-fly');
+});
+
+test('sandbox shares the observation lens anatomy and keeps local feet on the leaf',()=>{
+ const parts={aphid:'腹管',whitefly:'翅',mite:'体侧斑',ladybug:'中间斑'};
+ for(const [id,part] of Object.entries(parts)){
+   const group=createCropInsectModel(id,'#eee');
+   assert(PROCEDURAL_INSECTS.has(id));
+   assert.equal(group.children.length,1);
+   assert(group.userData.parts.includes(part));
+   assert.equal(group.userData.parts.filter(k=>k.startsWith('足')).length,id==='mite'?4:3);
+   const mesh=group.children[0],g=mesh.geometry;
+   assert(g.index.count/3<6000);
+   g.computeBoundingBox();
+   assert(Math.abs(g.boundingBox.min.y)<1e-5);
+   assert(Math.abs(g.boundingBox.max.z-g.boundingBox.min.z-1)<1e-5);
+   g.dispose();mesh.material.dispose();
+ }
+ assert.equal(insectLesson(LADYBUG.speciesKey).href,'./index.html#ladybird');
 });

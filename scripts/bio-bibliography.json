@@ -1,0 +1,23 @@
+[
+  [7, "fusarium-head-blight", "安徽省小麦赤霉病气象风险评估与区划", "https://zwbh.ijournals.cn/zwbh/article/pdf/20220522"],
+  [15, "rice-blast-cma", "稻瘟病发生发展气象条件等级业务预报技术研究", "http://qxqk.nmc.cn/html/2008/12/20081215.html"],
+  [16, "sheath-blight", "水稻纹枯病发生与防治（植保专题库）", "https://sdjnny.jining.gov.cn/art/2014/6/25/art_31350_1445952.html"],
+  [17, "pear-scab", "梨黑星病（Venturia nashicola）发生规律", "https://www.kepuchina.cn/xc/201712/t20171218_302056.shtml"],
+  [18, "apple-ringrot", "苹果轮纹病发生规律", "https://www.kepuchina.cn/xc/201712/t20171218_301950.shtml"],
+  [19, "apple-anthracnose", "苹果炭疽病发病条件（菏泽农科所系统调查）", "https://shandong-chorography.org/database/a/section/64/article/67/"],
+  [20, "bph-model", "温度对褐飞虱发育、存活和产卵影响的关系模型", "https://www.ecologica.cn/html/2014/20/stxb201301260163.htm"],
+  [21, "bollworm-dd", "棉铃虫在变温环境中发育起点温度的研究", "https://www.insect.org.cn/CN/Y1987/V30/I3/253"],
+  [22, "locust-ecology", "东亚飞蝗发生的生态因素辨识及监测预测", "https://www.cje.net.cn/CN/Y2007/V26/I05/737"],
+  [23, "longhorn-citrus", "星天牛生态习性与生活史", "https://kmweb.moa.gov.tw/subject/subject.php?id=25150"],
+  [24, "agri-insects-cn", "中国农业昆虫（上、下册）", ""],
+  [25, "plant-protection-general", "植物保护学通论（第2版）", ""],
+  [26, "crop-diseases-cn", "中国农业植物病害", ""],
+  [27, "cabi-datasheets", "CABI Invasive Species Compendium datasheets", "https://www.cabidigitallibrary.org"],
+  [28, "forecast-specs", "农作物病虫害测报调查规范（GB/T 15794 等系列）", ""],
+  [29, "wheat-aphid", "麦蚜发生与气象条件关系研究", ""],
+  [30, "beneficial-insects", "中国天敌昆虫资源与利用", ""],
+  [31, "pollinator-book", "中国传粉昆虫与作物授粉", ""],
+  [32, "soil-insects", "地下害虫（蛴螬/金针虫/蝼蛄/地老虎）测报与防治", ""],
+  [33, "citrus-hlb", "柑橘黄龙病与木虱传播研究", ""],
+  [34, "rust-wheat", "小麦条锈病流行与气象条件", ""]
+]

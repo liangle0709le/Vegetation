@@ -1,0 +1,72 @@
+header a{text-decoration:none;border-bottom:1px solid #8aa390}
+nav{flex-wrap:wrap;gap:8px;padding-bottom:18px;margin:18px 0 24px;border-bottom:1px solid var(--edge)}
+nav button{padding:5px 14px;font-size:15px}
+main{grid-template-columns:minmax(0,1.85fr) minmax(312px,1fr);gap:3.4vw}
+#stage{height:clamp(365px,39vw,610px);background:radial-gradient(ellipse at 47% 40%,#f7fbf2,#d6e4de 90%);border:1px solid #cad7cc}
+#stage #loading{color:#204e3a}
+#stage #expand,#stage .tools button{background:#214a40de;border-color:#c8d6cf}
+#room #dock{margin:0}
+.switch,.switch>div{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.switch{margin:14px 0 10px;justify-content:space-between;gap:9px}
+.switch>div{gap:0;background:#e5eadf;border-radius:10px;padding:3px}
+.switch button{border-radius:8px;padding:4px 13px;font-size:14px}
+.switch button[aria-pressed=true]{background:#174c39;color:white}
+#views button[aria-pressed=true]{background:#fff;box-shadow:0 1px 4px #40574426;color:#174c39}
+#parts{gap:6px}
+#parts button{font-size:14px;padding:4px 10px}
+h1{font-size:clamp(30px,3vw,46px);margin:12px 0}
+#guide{margin:6px 0 18px;border-bottom:1px solid var(--edge)}
+#guide button{display:block;width:100%;text-align:left;font-weight:600;font-size:15px;padding:7px 0;border-top:1px solid var(--edge)}
+#guide button:after{content:'＋';float:right;font-size:16px}
+#guide button[aria-expanded=true]:after{content:'−'}
+#guide p{font-size:14px;padding:1px 0 12px;color:#475c50}
+.observe{border:none;padding:0}
+body.expanded #room{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;padding:12px;background:#163c32}
+.expanded #dock .hint{display:none}
+.expanded .switch{margin:2px 8px}
+.expanded #stage{flex:1}
+.expanded #room #dock{padding:5px;max-height:38vh;overflow:auto}
+@media(max-width:950px){main{grid-template-columns:1fr;gap:24px}#stage{height:clamp(295px,58vw,480px)}}
+@media(max-width:560px){nav{margin:14px 0 16px;padding-bottom:13px;gap:6px}nav button{font-size:14px;padding:4px 9px}
+ .switch button{font-size:13px;padding:4px 7px}#parts button{font-size:13px;padding:5px 9px}
+ #expand,.tools{right:6px}#stage .tools button,#stage #expand{width:31px;height:31px}header span{display:inline;font-size:11px}.brand{font-size:13px;letter-spacing:0}.brand svg{width:19px}
+}
+@media(max-width:380px){.brand svg{display:none}.brand{font-size:12px}header span{font-size:11px}}
+body.embedded header,body.embedded nav{display:none}
+body.embedded{padding:16px 2.6vw}
+
+#guide .lit button{color:#166143;background:#dcead9;padding-inline:10px;border-radius:6px}
+#loading:not([hidden]){color:#fff}
+#stage:not(.wheat) #loading{color:#fff}
+@media(min-width:951px){body:not(.expanded) #parts{display:none}}
+@media(max-width:950px){#guide,article h2{display:none}}
+
+.houseActions,#partRef:not([hidden]){display:flex;gap:10px 16px;align-items:center;flex-wrap:wrap;margin-top:12px;font-size:14px}
+.houseActions button,#houseCsv{border:1px solid #668b77;padding:4px 12px;border-radius:16px;font-weight:600}
+#partRef:not([hidden]){background:#e7efe3;padding:8px 12px;border-radius:9px;color:#164635}
+#partRef a{overflow-wrap:anywhere}
+body:has(#hunt) #startFind,.embedded .houseActions{display:none}
+body.expanded #room #dock{color:#f3f5ed}
+.expanded #room #parts button[aria-pressed=false]{color:#164635}
+
+
+#checkHouse{margin-top:16px;padding:14px 16px;border:1px solid #cdddcf;background:#eef3e8;border-radius:14px;font-size:15px}
+body:has(#hunt) #checkHouse,.embedded #checkHouse,.partInfo{display:none}
+.checkHead,#houseOptions{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#seeHousePart,#houseResponse a{font-size:14px;text-decoration:underline;text-underline-offset:3px}
+#houseOptions{margin-top:10px;align-items:stretch}
+#houseOptions button{flex:1 1 185px;padding:9px;border:1px solid #b6c9b6;border-radius:9px;background:#fffefa}
+#houseOptions button[aria-pressed=true]{background:#fae4c6;color:#6c3c16}
+#houseOptions button[aria-pressed=true]:disabled{background:#17563c;color:white}
+#houseOptions button:disabled{cursor:default;opacity:1}
+#houseResponse{margin-top:12px}
+#houseResponse p{margin:4px 0}
+.expanded .partInfo{display:block;flex-basis:100%}
+@media(max-width:950px){.partInfo{display:block;flex-basis:100%}#room #partRef{gap:5px 10px}}
+
+.expanded #room>#partRef:not([hidden]){margin:6px 0;gap:2px 10px;flex:none;max-height:22dvh;overflow:auto;font-size:14px}
+.expanded #room:has(#hunt) #dock{max-height:26dvh}
+.expanded #room:has(#hunt) #partRef:not([hidden]){max-height:16dvh}
+.expanded #room :focus-visible{outline:3px solid #ffd481;outline-offset:-3px;box-shadow:inset 0 0 0 5px #154b35}
+.expanded #room #parts button{scroll-margin-block:5px}
+.expanded #room #stage{min-height:0}

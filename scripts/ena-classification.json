@@ -1,0 +1,212 @@
+{
+  "Eumeta variegata": {
+    "lookup": {
+      "scientificName": "Eumeta variegata",
+      "taxId": "1368026",
+      "rank": "species",
+      "lineage": "Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Allotriocarida; Hexapoda; Insecta; Pterygota; Neoptera; Eumetabola; Endopterygota; Aparaglossata; Panorpida; Lepidoptera; Glossata; Ditrysia; Tineoidea; Psychidae; Oiketicinae; Eumeta; ",
+      "formalName": "true"
+    },
+    "record": {
+      "scientificName": "Eumeta variegata",
+      "taxId": "1368026",
+      "rank": "species",
+      "lineage": "Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Allotriocarida; Hexapoda; Insecta; Pterygota; Neoptera; Eumetabola; Endopterygota; Aparaglossata; Panorpida; Lepidoptera; Glossata; Ditrysia; Tineoidea; Psychidae; Oiketicinae; Eumeta; ",
+      "formalName": "true"
+    },
+    "variant": {
+      "canonicalName": "Eumeta variegatus",
+      "key": "6GWS9",
+      "rank": "SPECIES",
+      "status": "ACCEPTED"
+    }
+  },
+  "Parnara guttata": {
+    "lookup": {
+      "scientificName": "Parnara guttata",
+      "taxId": "218706",
+      "rank": "species",
+      "lineage": "Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Allotriocarida; Hexapoda; Insecta; Pterygota; Neoptera; Eumetabola; Endopterygota; Aparaglossata; Panorpida; Lepidoptera; Glossata; Ditrysia; Papilionoidea; Hesperiidae; Hesperiinae; Baorini; Parnara; ",
+      "formalName": "true"
+    },
+    "record": {
+      "scientificName": "Parnara guttata",
+      "taxId": "218706",
+      "rank": "species",
+      "lineage": "Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Allotriocarida; Hexapoda; Insecta; Pterygota; Neoptera; Eumetabola; Endopterygota; Aparaglossata; Panorpida; Lepidoptera; Glossata; Ditrysia; Papilionoidea; Hesperiidae; Hesperiinae; Baorini; Parnara; ",
+      "formalName": "true"
+    },
+    "variant": {
+      "canonicalName": "Parnara guttatus",
+      "key": "4DQ53",
+      "rank": "SPECIES",
+      "status": "ACCEPTED"
+    }
+  },
+  "Philonthus": {
+    "lookup": {
+      "scientificName": "Philonthus",
+      "taxId": "219450",
+      "rank": "genus",
+      "lineage": "Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Allotriocarida; Hexapoda; Insecta; Pterygota; Neoptera; Eumetabola; Endopterygota; Aparaglossata; Neuropteroidea; Coleoptera; Polyphaga; Staphyliniformia; Staphylinidae; Staphylininae group; Staphylininae; Staphylinini; ",
+      "formalName": "false"
+    },
+    "record": {
+      "scientificName": "Philonthus",
+      "taxId": "219450",
+      "rank": "genus",
+      "lineage": "Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Allotriocarida; Hexapoda; Insecta; Pterygota; Neoptera; Eumetabola; Endopterygota; Aparaglossata; Neuropteroidea; Coleoptera; Polyphaga; Staphyliniformia; Staphylinidae; Staphylininae group; Staphylininae; Staphylinini; ",
+      "formalName": "false"
+    }
+  },
+  "Hoplocampa pyricola": {
+    "lookup": {
+      "scientificName": "Hoplocampa pyricola",
+      "taxId": "2478355",
+      "rank": "species",
+      "lineage": "Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Allotriocarida; Hexapoda; Insecta; Pterygota; Neoptera; Eumetabola; Endopterygota; Hymenoptera; Tenthredinoidea; Tenthredinidae; Hoplocampinae; Hoplocampa; ",
+      "formalName": "true"
+    },
+    "record": {
+      "scientificName": "Hoplocampa pyricola",
+      "taxId": "2478355",
+      "rank": "species",
+      "lineage": "Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Allotriocarida; Hexapoda; Insecta; Pterygota; Neoptera; Eumetabola; Endopterygota; Hymenoptera; Tenthredinoidea; Tenthredinidae; Hoplocampinae; Hoplocampa; ",
+      "formalName": "true"
+    }
+  },
+  "Bombus lucorum": {
+    "lookup": {
+      "scientificName": "Bombus lucorum",
+      "taxId": "30193",
+      "rank": "species",
+      "lineage": "Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Allotriocarida; Hexapoda; Insecta; Pterygota; Neoptera; Eumetabola; Endopterygota; Hymenoptera; Apocrita; Aculeata; Apoidea; Anthophila; Apidae; Bombus; Bombus; ",
+      "formalName": "true"
+    },
+    "record": {
+      "scientificName": "Bombus lucorum",
+      "taxId": "30193",
+      "rank": "species",
+      "lineage": "Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Allotriocarida; Hexapoda; Insecta; Pterygota; Neoptera; Eumetabola; Endopterygota; Hymenoptera; Apocrita; Aculeata; Apoidea; Anthophila; Apidae; Bombus; Bombus; ",
+      "formalName": "true"
+    }
+  },
+  "Bombus terrestris": {
+    "lookup": {
+      "scientificName": "Bombus terrestris",
+      "taxId": "30195",
+      "rank": "species",
+      "lineage": "Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Allotriocarida; Hexapoda; Insecta; Pterygota; Neoptera; Eumetabola; Endopterygota; Hymenoptera; Apocrita; Aculeata; Apoidea; Anthophila; Apidae; Bombus; Bombus; ",
+      "formalName": "true"
+    },
+    "record": {
+      "scientificName": "Bombus terrestris",
+      "taxId": "30195",
+      "rank": "species",
+      "lineage": "Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Allotriocarida; Hexapoda; Insecta; Pterygota; Neoptera; Eumetabola; Endopterygota; Hymenoptera; Apocrita; Aculeata; Apoidea; Anthophila; Apidae; Bombus; Bombus; ",
+      "formalName": "true"
+    }
+  },
+  "Dolerus tritici": {
+    "lookup": {
+      "scientificName": "Dolerus tritici",
+      "taxId": "3375059",
+      "rank": "species",
+      "lineage": "Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Allotriocarida; Hexapoda; Insecta; Pterygota; Neoptera; Eumetabola; Endopterygota; Hymenoptera; Tenthredinoidea; Tenthredinidae; Selandriinae; Dolerus; ",
+      "formalName": "true"
+    },
+    "record": {
+      "scientificName": "Dolerus tritici",
+      "taxId": "3375059",
+      "rank": "species",
+      "lineage": "Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Allotriocarida; Hexapoda; Insecta; Pterygota; Neoptera; Eumetabola; Endopterygota; Hymenoptera; Tenthredinoidea; Tenthredinidae; Selandriinae; Dolerus; ",
+      "formalName": "true"
+    }
+  },
+  "Paederus": {
+    "lookup": {
+      "scientificName": "Paederus",
+      "taxId": "347426",
+      "rank": "genus",
+      "lineage": "Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Allotriocarida; Hexapoda; Insecta; Pterygota; Neoptera; Eumetabola; Endopterygota; Aparaglossata; Neuropteroidea; Coleoptera; Polyphaga; Staphyliniformia; Staphylinidae; Paederinae; ",
+      "formalName": "false"
+    },
+    "record": {
+      "scientificName": "Paederus",
+      "taxId": "347426",
+      "rank": "genus",
+      "lineage": "Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Allotriocarida; Hexapoda; Insecta; Pterygota; Neoptera; Eumetabola; Endopterygota; Aparaglossata; Neuropteroidea; Coleoptera; Polyphaga; Staphyliniformia; Staphylinidae; Paederinae; ",
+      "formalName": "false"
+    }
+  },
+  "Colaphellus bowringi": {
+    "lookup": {
+      "scientificName": "Colaphellus bowringi",
+      "taxId": "561076",
+      "rank": "species",
+      "lineage": "Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Allotriocarida; Hexapoda; Insecta; Pterygota; Neoptera; Eumetabola; Endopterygota; Aparaglossata; Neuropteroidea; Coleoptera; Polyphaga; Cucujiformia; Chrysomeloidea; Chrysomelidae; Chrysomelinae; Chrysomelini; Colaphellus; ",
+      "formalName": "true"
+    },
+    "record": {
+      "scientificName": "Colaphellus bowringi",
+      "taxId": "561076",
+      "rank": "species",
+      "lineage": "Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Allotriocarida; Hexapoda; Insecta; Pterygota; Neoptera; Eumetabola; Endopterygota; Aparaglossata; Neuropteroidea; Coleoptera; Polyphaga; Cucujiformia; Chrysomeloidea; Chrysomelidae; Chrysomelinae; Chrysomelini; Colaphellus; ",
+      "formalName": "true"
+    },
+    "variant": {
+      "canonicalName": "Colaphellus bowringii",
+      "key": "V66FY",
+      "rank": "SPECIES",
+      "status": "ACCEPTED"
+    }
+  },
+  "Holotrichia oblita": {
+    "lookup": {
+      "scientificName": "Holotrichia oblita",
+      "taxId": "644536",
+      "rank": "species",
+      "lineage": "Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Allotriocarida; Hexapoda; Insecta; Pterygota; Neoptera; Eumetabola; Endopterygota; Aparaglossata; Neuropteroidea; Coleoptera; Polyphaga; Scarabaeiformia; Scarabaeidae; Melolonthinae; Holotrichia; ",
+      "formalName": "true"
+    },
+    "record": {
+      "scientificName": "Holotrichia oblita",
+      "taxId": "644536",
+      "rank": "species",
+      "lineage": "Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Allotriocarida; Hexapoda; Insecta; Pterygota; Neoptera; Eumetabola; Endopterygota; Aparaglossata; Neuropteroidea; Coleoptera; Polyphaga; Scarabaeiformia; Scarabaeidae; Melolonthinae; Holotrichia; ",
+      "formalName": "true"
+    }
+  },
+  "Araneae": {
+    "lookup": {
+      "scientificName": "Araneae",
+      "taxId": "6893",
+      "rank": "order",
+      "lineage": "Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Chelicerata; Arachnida; ",
+      "formalName": "false"
+    },
+    "record": {
+      "scientificName": "Araneae",
+      "taxId": "6893",
+      "rank": "order",
+      "lineage": "Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Chelicerata; Arachnida; ",
+      "formalName": "false"
+    }
+  },
+  "Agriotes fuscicollis": {
+    "lookup": {
+      "scientificName": "Agriotes fuscicollis",
+      "taxId": "941251",
+      "rank": "species",
+      "lineage": "Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Allotriocarida; Hexapoda; Insecta; Pterygota; Neoptera; Eumetabola; Endopterygota; Aparaglossata; Neuropteroidea; Coleoptera; Polyphaga; Elateriformia; Elateroidea; Elateridae; Elaterinae; Agriotes; ",
+      "formalName": "true"
+    },
+    "record": {
+      "scientificName": "Agriotes fuscicollis",
+      "taxId": "941251",
+      "rank": "species",
+      "lineage": "Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Allotriocarida; Hexapoda; Insecta; Pterygota; Neoptera; Eumetabola; Endopterygota; Aparaglossata; Neuropteroidea; Coleoptera; Polyphaga; Elateriformia; Elateroidea; Elateridae; Elaterinae; Agriotes; ",
+      "formalName": "true"
+    }
+  }
+}

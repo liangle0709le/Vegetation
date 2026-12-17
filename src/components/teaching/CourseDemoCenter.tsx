@@ -37,7 +37,6 @@ interface CourseDemoCenterProps {
   onOpenBioModal: () => void;
   onOpenTeardownModal?: (type: GreenhouseTeardownType) => void;
   onOpenLab?: () => void;
-  onOpenFourPlot?: () => void;
   onSwitchCollege?: () => void;
 }
 
@@ -75,7 +74,6 @@ export const CourseDemoCenter: React.FC<CourseDemoCenterProps> = ({
   onOpenBioModal,
   onOpenTeardownModal,
   onOpenLab,
-  onOpenFourPlot,
   onSwitchCollege,
 }) => {
   const [lessonId, setLessonId] = useState<string>(() => {
@@ -443,15 +441,6 @@ export const CourseDemoCenter: React.FC<CourseDemoCenterProps> = ({
                     className="flex-1 min-w-[5.8rem] rounded-lg border border-purple-400/40 bg-purple-500/15 hover:bg-purple-500/30 px-2 py-1 text-[10px] font-semibold text-purple-200 transition"
                   >
                     🔬 院内探究实验
-                  </button>
-                )}
-                {onOpenFourPlot && (collegeId === 'agronomy' || collegeId === 'horticulture') && (
-                  <button
-                    type="button"
-                    onClick={onOpenFourPlot}
-                    className="flex-1 min-w-[5.8rem] rounded-lg border border-emerald-400/40 bg-emerald-500/15 hover:bg-emerald-500/30 px-2 py-1 text-[10px] font-semibold text-emerald-200 transition"
-                  >
-                    📚 {collegeId === 'horticulture' ? '园艺四田推演' : '大田四田推演'}
                   </button>
                 )}
                 {collegeId === 'plant-protection' && (

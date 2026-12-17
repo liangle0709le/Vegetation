@@ -1,0 +1,15 @@
+.bloom #farm>.row,.bloom #bloomQuiz{margin-top:14px}
+.bloom .scrub{margin:10px 0}
+.bloom .scrub button,.bloom .chips button,.bloom .actions button{padding:6px 11px;font-size:14px}
+.bloom .fieldPanel h3{margin:16px 0 6px}
+#bloomSummary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+#bloomSummary>div{padding:12px;border-radius:13px;background:#fbefd0;color:#694211}
+#bloomSummary>div+div{background:#e4eee4;color:#204f3d}
+#bloomSummary strong{display:block;font-size:23px}
+#bloomSummary small{font-size:13px;color:inherit}
+#bloomTimes>div{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:6px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
+#bloomTimes button{font-variant-numeric:tabular-nums;padding:4px 1px;font-size:14px}
+#bloomTimes button:before{content:'';display:inline-block;width:8px;height:8px;border:1px solid currentColor;border-radius:50%;margin-right:5px}
+#bloomTimes button.reached:before{background:currentColor}
+#bloomTimes button.reached:not([aria-pressed=true]){background:#ebf4e7}
+@media(max-width:480px){#bloomSummary>div{padding:8px}#bloomSummary strong{font-size:19px}#bloomTimes>div,#bloomTimes button{font-size:13px}.bloom #farm .scrub{gap:7px}}

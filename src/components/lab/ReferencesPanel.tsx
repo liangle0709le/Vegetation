@@ -1,3 +1,4 @@
+import { cultivarFor } from '../../engine/cultivars';
 // 学术背书与模型说明书弹窗：公式说明 + 作物三基点参数表 + 标准参考文献目录 [1]-[36]
 import React, { useMemo, useState } from 'react';
 import { AGRO_PROFILES, ALL_REFERENCES } from '../../engine/agronomyData';
@@ -10,7 +11,7 @@ const FORMULAS = [
     title: '1. 生理发育时间（PVT）与有效积温（GDD）',
     badge: '南农 CropGrow [35][36]',
     formula: 'PVT = ∑ ( RTE(T) × RPE(DL) × RVE(V) )    |    GDD = ∑ max(0, min(T_mean, T_max) − T_b)',
-    desc: '其中 RTE(T) 为基于三基点温度（T_b、T_opt、T_max）的非线性正弦相对热效应；RPE(DL) 为按 32°N 昼长计算的相对光周期效应；RVE(V) 为冬小麦 0–7℃ 低温春化完成度。PVT 归一化至 0~100% 驱动拔节、抽穗与成熟。',
+    desc: '其中 RTE(T) 为基于三基点温度（T_b、T_opt、T_max）的非线性正弦相对热效应；RPE(DL) 为按 32°N 昼长计算的相对光周期效应；RVE(V) 为冬性小麦在 0–5℃ 的春化完成度，教学模型按累计 45 天计算 [5]。PVT 归一化至 0~100% 驱动拔节、抽穗与成熟。',
   },
   {
     title: '2. 叶面积指数（LAI）动态扩展与衰老模型',
@@ -137,6 +138,7 @@ export function ReferencesPanel({ open, onClose }: { open: boolean; onClose: () 
             <div className="space-y-4">
               <div>
                 <h3 className="mb-2 text-xs font-bold text-emerald-300">四大主栽作物三基点温度与 CropGrow 核心参数表</h3>
+                <p className="mb-3 text-xs text-slate-300">每种作物采用一个教学代表品种，点击品种名可查选用依据。表中数值为教学模型参数，尚未按各品种逐项实测校准。</p>
                 <div className="overflow-x-auto rounded-xl border border-slate-700/80">
                   <table className="w-full min-w-[44rem] border-collapse text-left text-xs">
                     <thead className="bg-slate-800 text-slate-300">
@@ -155,10 +157,11 @@ export function ReferencesPanel({ open, onClose }: { open: boolean; onClose: () 
                     <tbody>
                       {coreCrops.map((k) => {
                         const p = AGRO_PROFILES[k];
+                        const example = cultivarFor(k);
                         const c = p.yieldBaseComponents;
                         return (
                           <tr key={k} className="border-t border-slate-700/70 hover:bg-slate-800/40">
-                            <td className="px-2.5 py-2.5 font-semibold text-white">{p.label}</td>
+                            <td className="px-2.5 py-2.5 font-semibold text-white">{p.label}{example && <a className="block text-xs text-emerald-300 underline" href={example.url} title={example.basis} target="_blank" rel="noreferrer">{example.name} ↗</a>}</td>
                             <td className="px-2.5 py-2.5 tabular-nums text-sky-300">{p.baseTemp}℃</td>
                             <td className="px-2.5 py-2.5 tabular-nums text-emerald-300">{p.optTemp}℃</td>
                             <td className="px-2.5 py-2.5 tabular-nums text-rose-300">{p.maxTemp}℃</td>
@@ -195,9 +198,10 @@ export function ReferencesPanel({ open, onClose }: { open: boolean; onClose: () 
                     <tbody>
                       {extendedCrops.map((k) => {
                         const p = AGRO_PROFILES[k];
+                        const example = cultivarFor(k);
                         return (
                           <tr key={k} className="border-t border-slate-800">
-                            <td className="px-2.5 py-2 font-medium text-slate-200">{p.label}</td>
+                            <td className="px-2.5 py-2 font-medium text-slate-200">{p.label}{example && <a className="block text-xs text-emerald-300 underline" href={example.url} title={example.basis} target="_blank" rel="noreferrer">{example.name} ↗</a>}</td>
                             <td className="px-2.5 py-2 tabular-nums text-sky-300">{p.baseTemp}℃</td>
                             <td className="px-2.5 py-2 tabular-nums text-emerald-300">{p.optTemp}℃</td>
                             <td className="px-2.5 py-2 tabular-nums text-rose-300">{p.maxTemp}℃</td>

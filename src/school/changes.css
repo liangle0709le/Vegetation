@@ -1,0 +1,25 @@
+.gains{padding:15px 16px;background:#f2f6ec;border-radius:12px;border:1px solid #c7d6bf;margin-top:16px}
+.gains h3{margin:0;font-size:17px}
+.gains p{margin:6px 0}
+.gains small{display:block;color:#476152}
+.gains .actions{gap:9px;margin-top:10px}
+.gainTable{width:100%;border-collapse:collapse;margin:10px 0 5px;font-variant-numeric:tabular-nums;background:#fffef9}
+.gainTable td,.gainTable th{font-size:15px;text-align:right;padding:5px 10px;line-height:1.6;border-bottom:1px solid #d0dbce;overflow-wrap:anywhere}
+.gainTable th:first-child{text-align:left}
+.gainTable thead{background:#dfead9}
+.gainTable td:last-child{background:#fcf3d9}
+#gainPeriod{font-variant-numeric:tabular-nums}
+#gainResult,#cornAnswer{font-weight:650;color:#1c513d}
+.gains button{font-size:14px;padding:5px 10px}
+@media(max-width:480px){
+ .gains{padding:10px}.gainTable td,.gainTable th{font-size:14px;padding:5px 3px}
+ .gains .row{gap:6px}.gains small{font-size:13px}
+}
+
+#cornTask{margin-top:0}
+#cornTask .gainTable{margin-top:14px}
+#cornTable.atStart tr>:nth-child(2),#cornTable.atEnd tr>:nth-child(3){background:#d8ecda;color:#114731;font-weight:700}
+#cornPick button:disabled[aria-pressed="true"]{opacity:1}
+.history #farm .chips{margin:10px 0}
+.history #farm{scroll-margin-top:16px}
+.history #sampleQuiz{margin-top:16px}

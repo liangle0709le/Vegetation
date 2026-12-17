@@ -1,0 +1,1126 @@
+{
+  "Aphidius gifuensis": {
+    "col": {
+      "match": "EXACT",
+      "usage": {
+        "canonicalName": "Aphidius gifuensis",
+        "rank": "SPECIES",
+        "status": "ACCEPTED",
+        "key": "5VLJP",
+        "code": "ZOOLOGICAL"
+      },
+      "accepted": {},
+      "path": [
+        {
+          "rank": "KINGDOM",
+          "name": "Animalia",
+          "key": "N"
+        },
+        {
+          "rank": "PHYLUM",
+          "name": "Arthropoda",
+          "key": "RT"
+        },
+        {
+          "rank": "FAMILY",
+          "name": "Braconidae",
+          "key": "7D4"
+        },
+        {
+          "rank": "SUBFAMILY",
+          "name": "Aphidiinae",
+          "key": "V49WL"
+        },
+        {
+          "rank": "SPECIES",
+          "name": "Aphidius gifuensis",
+          "key": "5VLJP"
+        }
+      ]
+    },
+    "ena": [
+      {
+        "taxId": "684658",
+        "scientificName": "Aphidius gifuensis",
+        "formalName": "true",
+        "rank": "species",
+        "lineage": "Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Allotriocarida; Hexapoda; Insecta; Pterygota; Neoptera; Eumetabola; Endopterygota; Hymenoptera; Apocrita; Ichneumonoidea; Braconidae; Aphidiinae; Aphidius; "
+      }
+    ]
+  },
+  "Cicindela chinensis": {
+    "col": {
+      "match": "EXACT",
+      "usage": {
+        "canonicalName": "Cicindela chinensis",
+        "rank": "SPECIES",
+        "status": "ACCEPTED",
+        "key": "V8GQ",
+        "code": "ZOOLOGICAL"
+      },
+      "accepted": {},
+      "path": [
+        {
+          "rank": "KINGDOM",
+          "name": "Animalia",
+          "key": "N"
+        },
+        {
+          "rank": "PHYLUM",
+          "name": "Arthropoda",
+          "key": "RT"
+        },
+        {
+          "rank": "FAMILY",
+          "name": "Carabidae",
+          "key": "8KTL7"
+        },
+        {
+          "rank": "SUBFAMILY",
+          "name": "Cicindelinae",
+          "key": "8KTNV"
+        },
+        {
+          "rank": "SPECIES",
+          "name": "Cicindela chinensis",
+          "key": "V8GQ"
+        }
+      ]
+    },
+    "ena": [
+      {
+        "taxId": "941256",
+        "scientificName": "Cicindela chinensis",
+        "formalName": "true",
+        "rank": "species",
+        "lineage": "Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Allotriocarida; Hexapoda; Insecta; Pterygota; Neoptera; Eumetabola; Endopterygota; Aparaglossata; Neuropteroidea; Coleoptera; Adephaga; Caraboidea; Carabidae; Cicindelinae; Cicindelini; Cicindela; Sophiodela; "
+      }
+    ]
+  },
+  "Eumenes pomiformis": {
+    "col": {
+      "match": "EXACT",
+      "usage": {
+        "canonicalName": "Eumenes pomiformis",
+        "rank": "SPECIES",
+        "status": "ACCEPTED",
+        "key": "DGW6W",
+        "code": "ZOOLOGICAL"
+      },
+      "accepted": {},
+      "path": [
+        {
+          "rank": "KINGDOM",
+          "name": "Animalia",
+          "key": "N"
+        },
+        {
+          "rank": "PHYLUM",
+          "name": "Arthropoda",
+          "key": "RT"
+        },
+        {
+          "rank": "FAMILY",
+          "name": "Vespidae",
+          "key": "KZG3T"
+        },
+        {
+          "rank": "SUBFAMILY",
+          "name": "Eumeninae",
+          "key": "DGW5G"
+        },
+        {
+          "rank": "SPECIES",
+          "name": "Eumenes pomiformis",
+          "key": "DGW6W"
+        }
+      ]
+    },
+    "ena": [
+      {
+        "taxId": "693051",
+        "scientificName": "Eumenes pomiformis",
+        "formalName": "true",
+        "rank": "species",
+        "lineage": "Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Allotriocarida; Hexapoda; Insecta; Pterygota; Neoptera; Eumetabola; Endopterygota; Hymenoptera; Apocrita; Aculeata; Vespoidea; Vespidae; Eumeninae; Eumenes; "
+      }
+    ]
+  },
+  "Anisolabis maritima": {
+    "col": {
+      "match": "EXACT",
+      "usage": {
+        "canonicalName": "Anisolabis maritima",
+        "rank": "SPECIES",
+        "status": "ACCEPTED",
+        "key": "5V3KJ",
+        "code": "ZOOLOGICAL"
+      },
+      "accepted": {},
+      "path": [
+        {
+          "rank": "KINGDOM",
+          "name": "Animalia",
+          "key": "N"
+        },
+        {
+          "rank": "PHYLUM",
+          "name": "Arthropoda",
+          "key": "RT"
+        },
+        {
+          "rank": "FAMILY",
+          "name": "Anisolabididae",
+          "key": "8MPCH"
+        },
+        {
+          "rank": "SUBFAMILY",
+          "name": "Anisolabidinae",
+          "key": "8N7XP"
+        },
+        {
+          "rank": "SPECIES",
+          "name": "Anisolabis maritima",
+          "key": "5V3KJ"
+        }
+      ]
+    },
+    "ena": [
+      {
+        "taxId": "62749",
+        "scientificName": "Anisolabis maritima",
+        "formalName": "true",
+        "rank": "species",
+        "lineage": "Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Allotriocarida; Hexapoda; Insecta; Pterygota; Neoptera; Polyneoptera; Dermaptera; Neodermaptera; Epidermaptera; Anisolabidoidea; Anisolabididae; Anisolabis; "
+      }
+    ]
+  },
+  "Sipyloidea sipylus": {
+    "col": {
+      "match": "EXACT",
+      "usage": {
+        "canonicalName": "Sipyloidea sipylus",
+        "rank": "SPECIES",
+        "status": "SYNONYM",
+        "key": "4XQV9",
+        "code": "ZOOLOGICAL"
+      },
+      "accepted": {
+        "canonicalName": "Sipyloidea chlorotica",
+        "rank": "SPECIES",
+        "key": "C4M28",
+        "code": "ZOOLOGICAL"
+      },
+      "path": [
+        {
+          "rank": "KINGDOM",
+          "name": "Animalia",
+          "key": "N"
+        },
+        {
+          "rank": "PHYLUM",
+          "name": "Arthropoda",
+          "key": "RT"
+        },
+        {
+          "rank": "FAMILY",
+          "name": "Lonchodidae",
+          "key": "8PMVX"
+        },
+        {
+          "rank": "SUBFAMILY",
+          "name": "Necrosciinae",
+          "key": "8Q6YZ"
+        },
+        {
+          "rank": "SPECIES",
+          "name": "Sipyloidea chlorotica",
+          "key": "C4M28"
+        }
+      ]
+    },
+    "ena": [
+      {
+        "taxId": "202427",
+        "scientificName": "Sipyloidea sipylus",
+        "formalName": "true",
+        "rank": "species",
+        "lineage": "Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Allotriocarida; Hexapoda; Insecta; Pterygota; Neoptera; Polyneoptera; Phasmatodea; Verophasmatodea; Anareolatae; Lonchodidae; Necrosciinae; Sipyloidea; "
+      }
+    ]
+  },
+  "Penthaleus major": {
+    "col": {
+      "match": "EXACT",
+      "usage": {
+        "canonicalName": "Penthaleus major",
+        "rank": "SPECIES",
+        "status": "ACCEPTED",
+        "key": "BJWXD",
+        "code": "ZOOLOGICAL"
+      },
+      "accepted": {},
+      "path": [
+        {
+          "rank": "KINGDOM",
+          "name": "Animalia",
+          "key": "N"
+        },
+        {
+          "rank": "PHYLUM",
+          "name": "Arthropoda",
+          "key": "RT"
+        },
+        {
+          "rank": "FAMILY",
+          "name": "Penthaleidae",
+          "key": "BJ7FR"
+        },
+        {
+          "rank": "SPECIES",
+          "name": "Penthaleus major",
+          "key": "BJWXD"
+        }
+      ]
+    },
+    "ena": [
+      {
+        "taxId": "2842337",
+        "scientificName": "Penthaleus major",
+        "formalName": "true",
+        "rank": "species",
+        "lineage": "Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Chelicerata; Arachnida; Acari; Acariformes; Trombidiformes; Prostigmata; Eupodina; Eupodoidea; Penthaleidae; Penthaleus; "
+      }
+    ]
+  },
+  "Lycorma delicatula": {
+    "col": {
+      "match": "EXACT",
+      "usage": {
+        "canonicalName": "Lycorma delicatula",
+        "rank": "SPECIES",
+        "status": "ACCEPTED",
+        "key": "3WNDJ",
+        "code": "ZOOLOGICAL"
+      },
+      "accepted": {},
+      "path": [
+        {
+          "rank": "KINGDOM",
+          "name": "Animalia",
+          "key": "N"
+        },
+        {
+          "rank": "PHYLUM",
+          "name": "Arthropoda",
+          "key": "RT"
+        },
+        {
+          "rank": "FAMILY",
+          "name": "Fulgoridae",
+          "key": "PGZVT"
+        },
+        {
+          "rank": "SUBFAMILY",
+          "name": "Aphaeninae",
+          "key": "LBPHX"
+        },
+        {
+          "rank": "SPECIES",
+          "name": "Lycorma delicatula",
+          "key": "3WNDJ"
+        }
+      ]
+    },
+    "ena": [
+      {
+        "taxId": "130591",
+        "scientificName": "Lycorma delicatula",
+        "formalName": "true",
+        "rank": "species",
+        "lineage": "Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Allotriocarida; Hexapoda; Insecta; Pterygota; Neoptera; Eumetabola; Paraneoptera; Hemiptera; Auchenorrhyncha; Fulgoroidea; Fulgoridae; Aphaeninae; Lycorma; "
+      }
+    ]
+  },
+  "Ricania sublimbata": {
+    "col": {
+      "match": "EXACT",
+      "usage": {
+        "canonicalName": "Ricania sublimbata",
+        "rank": "SPECIES",
+        "status": "SYNONYM",
+        "key": "4SYTZ",
+        "code": "ZOOLOGICAL"
+      },
+      "accepted": {
+        "canonicalName": "Ricanula sublimata",
+        "rank": "SPECIES",
+        "key": "4SYWL",
+        "code": "ZOOLOGICAL"
+      },
+      "path": [
+        {
+          "rank": "KINGDOM",
+          "name": "Animalia",
+          "key": "N"
+        },
+        {
+          "rank": "PHYLUM",
+          "name": "Arthropoda",
+          "key": "RT"
+        },
+        {
+          "rank": "FAMILY",
+          "name": "Ricaniidae",
+          "key": "SPK93"
+        },
+        {
+          "rank": "SUBFAMILY",
+          "name": "Ricaniinae",
+          "key": "SPK9T"
+        },
+        {
+          "rank": "SPECIES",
+          "name": "Ricanula sublimata",
+          "key": "4SYWL"
+        }
+      ]
+    },
+    "ena": [
+      {
+        "taxId": "2250318",
+        "scientificName": "Ricania sublimbata",
+        "formalName": "true",
+        "rank": "species",
+        "lineage": "Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Allotriocarida; Hexapoda; Insecta; Pterygota; Neoptera; Eumetabola; Paraneoptera; Hemiptera; Auchenorrhyncha; Fulgoroidea; Ricaniidae; Ricania; "
+      }
+    ]
+  },
+  "Icerya purchasi": {
+    "col": {
+      "match": "EXACT",
+      "usage": {
+        "canonicalName": "Icerya purchasi",
+        "rank": "SPECIES",
+        "status": "ACCEPTED",
+        "key": "PSP4Q",
+        "code": "ZOOLOGICAL"
+      },
+      "accepted": {},
+      "path": [
+        {
+          "rank": "KINGDOM",
+          "name": "Animalia",
+          "key": "N"
+        },
+        {
+          "rank": "PHYLUM",
+          "name": "Arthropoda",
+          "key": "RT"
+        },
+        {
+          "rank": "FAMILY",
+          "name": "Monophlebidae",
+          "key": "BXWMH"
+        },
+        {
+          "rank": "SPECIES",
+          "name": "Icerya purchasi",
+          "key": "PSP4Q"
+        }
+      ]
+    },
+    "ena": [
+      {
+        "taxId": "249532",
+        "scientificName": "Icerya purchasi",
+        "formalName": "true",
+        "rank": "species",
+        "lineage": "Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Allotriocarida; Hexapoda; Insecta; Pterygota; Neoptera; Eumetabola; Paraneoptera; Hemiptera; Sternorrhyncha; Coccoidea; Monophlebidae; Icerya; "
+      }
+    ]
+  },
+  "Atractomorpha sinensis": {
+    "col": {
+      "match": "EXACT",
+      "usage": {
+        "canonicalName": "Atractomorpha sinensis",
+        "rank": "SPECIES",
+        "status": "ACCEPTED",
+        "key": "JJPZ",
+        "code": "ZOOLOGICAL"
+      },
+      "accepted": {},
+      "path": [
+        {
+          "rank": "KINGDOM",
+          "name": "Animalia",
+          "key": "N"
+        },
+        {
+          "rank": "PHYLUM",
+          "name": "Arthropoda",
+          "key": "RT"
+        },
+        {
+          "rank": "FAMILY",
+          "name": "Pyrgomorphidae",
+          "key": "8NKPZ"
+        },
+        {
+          "rank": "SUBFAMILY",
+          "name": "Pyrgomorphinae",
+          "key": "8NL2D"
+        },
+        {
+          "rank": "SPECIES",
+          "name": "Atractomorpha sinensis",
+          "key": "JJPZ"
+        }
+      ]
+    },
+    "ena": [
+      {
+        "taxId": "244711",
+        "scientificName": "Atractomorpha sinensis",
+        "formalName": "true",
+        "rank": "species",
+        "lineage": "Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Allotriocarida; Hexapoda; Insecta; Pterygota; Neoptera; Polyneoptera; Orthoptera; Caelifera; Acrididea; Acridomorpha; Pyrgomorphoidea; Pyrgomorphidae; Pyrgomorphinae; Atractomorpha; "
+      }
+    ]
+  },
+  "Homeogryllus japonicus": {
+    "col": {
+      "match": "NONE",
+      "usage": {},
+      "accepted": {},
+      "path": []
+    },
+    "ena": []
+  },
+  "Latoia consocia": {
+    "col": {
+      "match": "EXACT",
+      "usage": {
+        "canonicalName": "Latoia consocia",
+        "rank": "SPECIES",
+        "status": "SYNONYM",
+        "key": "V6LY8",
+        "code": "ZOOLOGICAL"
+      },
+      "accepted": {
+        "canonicalName": "Parasa consocia",
+        "rank": "SPECIES",
+        "key": "6TQT3",
+        "code": "ZOOLOGICAL"
+      },
+      "path": [
+        {
+          "rank": "KINGDOM",
+          "name": "Animalia",
+          "key": "N"
+        },
+        {
+          "rank": "PHYLUM",
+          "name": "Arthropoda",
+          "key": "RT"
+        },
+        {
+          "rank": "FAMILY",
+          "name": "Limacodidae",
+          "key": "C2K"
+        },
+        {
+          "rank": "SPECIES",
+          "name": "Parasa consocia",
+          "key": "6TQT3"
+        }
+      ]
+    },
+    "ena": []
+  },
+  "Lymantria dispar": {
+    "col": {
+      "match": "EXACT",
+      "usage": {
+        "canonicalName": "Lymantria dispar",
+        "rank": "SPECIES",
+        "status": "ACCEPTED",
+        "key": "3WRPC",
+        "code": "ZOOLOGICAL"
+      },
+      "accepted": {},
+      "path": [
+        {
+          "rank": "KINGDOM",
+          "name": "Animalia",
+          "key": "N"
+        },
+        {
+          "rank": "PHYLUM",
+          "name": "Arthropoda",
+          "key": "RT"
+        },
+        {
+          "rank": "FAMILY",
+          "name": "Erebidae",
+          "key": "NZPS6"
+        },
+        {
+          "rank": "SUBFAMILY",
+          "name": "Lymantriinae",
+          "key": "BJ7KP"
+        },
+        {
+          "rank": "SPECIES",
+          "name": "Lymantria dispar",
+          "key": "3WRPC"
+        }
+      ]
+    },
+    "ena": [
+      {
+        "taxId": "13123",
+        "scientificName": "Lymantria dispar",
+        "formalName": "true",
+        "rank": "species",
+        "lineage": "Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Allotriocarida; Hexapoda; Insecta; Pterygota; Neoptera; Eumetabola; Endopterygota; Aparaglossata; Panorpida; Lepidoptera; Glossata; Ditrysia; Noctuoidea; Erebidae; Lymantriinae; Lymantria; "
+      }
+    ]
+  },
+  "Hyphantria cunea": {
+    "col": {
+      "match": "EXACT",
+      "usage": {
+        "canonicalName": "Hyphantria cunea",
+        "rank": "SPECIES",
+        "status": "ACCEPTED",
+        "key": "935C8",
+        "code": "ZOOLOGICAL"
+      },
+      "accepted": {},
+      "path": [
+        {
+          "rank": "KINGDOM",
+          "name": "Animalia",
+          "key": "N"
+        },
+        {
+          "rank": "PHYLUM",
+          "name": "Arthropoda",
+          "key": "RT"
+        },
+        {
+          "rank": "FAMILY",
+          "name": "Erebidae",
+          "key": "NZPS6"
+        },
+        {
+          "rank": "SUBFAMILY",
+          "name": "Arctiinae",
+          "key": "BJ7KJ"
+        },
+        {
+          "rank": "SPECIES",
+          "name": "Hyphantria cunea",
+          "key": "935C8"
+        }
+      ]
+    },
+    "ena": [
+      {
+        "taxId": "39466",
+        "scientificName": "Hyphantria cunea",
+        "formalName": "true",
+        "rank": "species",
+        "lineage": "Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Allotriocarida; Hexapoda; Insecta; Pterygota; Neoptera; Eumetabola; Endopterygota; Aparaglossata; Panorpida; Lepidoptera; Glossata; Ditrysia; Noctuoidea; Erebidae; Arctiinae; Hyphantria; "
+      }
+    ]
+  },
+  "Euproctis pseudoconspersa": {
+    "col": {
+      "match": "EXACT",
+      "usage": {
+        "canonicalName": "Euproctis pseudoconspersa",
+        "rank": "SPECIES",
+        "status": "ACCEPTED",
+        "key": "3CXXW",
+        "code": "ZOOLOGICAL"
+      },
+      "accepted": {},
+      "path": [
+        {
+          "rank": "KINGDOM",
+          "name": "Animalia",
+          "key": "N"
+        },
+        {
+          "rank": "PHYLUM",
+          "name": "Arthropoda",
+          "key": "RT"
+        },
+        {
+          "rank": "FAMILY",
+          "name": "Erebidae",
+          "key": "NZPS6"
+        },
+        {
+          "rank": "SUBFAMILY",
+          "name": "Lymantriinae",
+          "key": "BJ7KP"
+        },
+        {
+          "rank": "SPECIES",
+          "name": "Euproctis pseudoconspersa",
+          "key": "3CXXW"
+        }
+      ]
+    },
+    "ena": [
+      {
+        "taxId": "1510228",
+        "scientificName": "Euproctis pseudoconspersa",
+        "formalName": "true",
+        "rank": "species",
+        "lineage": "Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Allotriocarida; Hexapoda; Insecta; Pterygota; Neoptera; Eumetabola; Endopterygota; Aparaglossata; Panorpida; Lepidoptera; Glossata; Ditrysia; Noctuoidea; Erebidae; Lymantriinae; Euproctis; "
+      }
+    ]
+  },
+  "Mycalesis gotama": {
+    "col": {
+      "match": "EXACT",
+      "usage": {
+        "canonicalName": "Mycalesis gotama",
+        "rank": "SPECIES",
+        "status": "ACCEPTED",
+        "key": "44SCD",
+        "code": "ZOOLOGICAL"
+      },
+      "accepted": {},
+      "path": [
+        {
+          "rank": "KINGDOM",
+          "name": "Animalia",
+          "key": "N"
+        },
+        {
+          "rank": "PHYLUM",
+          "name": "Arthropoda",
+          "key": "RT"
+        },
+        {
+          "rank": "FAMILY",
+          "name": "Nymphalidae",
+          "key": "DGC"
+        },
+        {
+          "rank": "SUBFAMILY",
+          "name": "Satyrinae",
+          "key": "93MZX"
+        },
+        {
+          "rank": "SPECIES",
+          "name": "Mycalesis gotama",
+          "key": "44SCD"
+        }
+      ]
+    },
+    "ena": [
+      {
+        "taxId": "76254",
+        "scientificName": "Mycalesis gotama",
+        "formalName": "true",
+        "rank": "species",
+        "lineage": "Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Allotriocarida; Hexapoda; Insecta; Pterygota; Neoptera; Eumetabola; Endopterygota; Aparaglossata; Panorpida; Lepidoptera; Glossata; Ditrysia; Papilionoidea; Nymphalidae; Satyrinae; Satyrini; Mycalesina; Mycalesis; "
+      }
+    ]
+  },
+  "Paranthrene regalis": {
+    "col": {
+      "match": "HIGHERRANK",
+      "usage": {
+        "canonicalName": "Paranthrene",
+        "rank": "GENUS",
+        "status": "ACCEPTED",
+        "key": "63LQ6",
+        "code": "ZOOLOGICAL"
+      },
+      "accepted": {},
+      "path": [
+        {
+          "rank": "KINGDOM",
+          "name": "Animalia",
+          "key": "N"
+        },
+        {
+          "rank": "PHYLUM",
+          "name": "Arthropoda",
+          "key": "RT"
+        },
+        {
+          "rank": "FAMILY",
+          "name": "Sesiidae",
+          "key": "B8W2Q"
+        },
+        {
+          "rank": "SUBFAMILY",
+          "name": "Sesiinae",
+          "key": "B8X67"
+        }
+      ]
+    },
+    "ena": []
+  },
+  "Anomala corpulenta": {
+    "col": {
+      "match": "EXACT",
+      "usage": {
+        "canonicalName": "Anomala corpulenta",
+        "rank": "SPECIES",
+        "status": "ACCEPTED",
+        "key": "675H6",
+        "code": "ZOOLOGICAL"
+      },
+      "accepted": {},
+      "path": [
+        {
+          "rank": "KINGDOM",
+          "name": "Animalia",
+          "key": "N"
+        },
+        {
+          "rank": "PHYLUM",
+          "name": "Arthropoda",
+          "key": "RT"
+        },
+        {
+          "rank": "FAMILY",
+          "name": "Scarabaeidae",
+          "key": "6278C"
+        },
+        {
+          "rank": "SUBFAMILY",
+          "name": "Rutelinae",
+          "key": "K9Y"
+        },
+        {
+          "rank": "SPECIES",
+          "name": "Anomala corpulenta",
+          "key": "675H6"
+        }
+      ]
+    },
+    "ena": [
+      {
+        "taxId": "931571",
+        "scientificName": "Anomala corpulenta",
+        "formalName": "true",
+        "rank": "species",
+        "lineage": "Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Allotriocarida; Hexapoda; Insecta; Pterygota; Neoptera; Eumetabola; Endopterygota; Aparaglossata; Neuropteroidea; Coleoptera; Polyphaga; Scarabaeiformia; Scarabaeidae; Rutelinae; Anomala; "
+      }
+    ]
+  },
+  "Holotrichia parallela": {
+    "col": {
+      "match": "EXACT",
+      "usage": {
+        "canonicalName": "Holotrichia parallela",
+        "rank": "SPECIES",
+        "status": "SYNONYM",
+        "key": "PCFC2",
+        "code": "ZOOLOGICAL"
+      },
+      "accepted": {
+        "canonicalName": "Pedinotrichia parallela",
+        "rank": "SPECIES",
+        "key": "6TYG7",
+        "code": "ZOOLOGICAL"
+      },
+      "path": [
+        {
+          "rank": "KINGDOM",
+          "name": "Animalia",
+          "key": "N"
+        },
+        {
+          "rank": "PHYLUM",
+          "name": "Arthropoda",
+          "key": "RT"
+        },
+        {
+          "rank": "FAMILY",
+          "name": "Scarabaeidae",
+          "key": "6278C"
+        },
+        {
+          "rank": "SUBFAMILY",
+          "name": "Melolonthinae",
+          "key": "L2BV2"
+        },
+        {
+          "rank": "SPECIES",
+          "name": "Pedinotrichia parallela",
+          "key": "6TYG7"
+        }
+      ]
+    },
+    "ena": [
+      {
+        "taxId": "93412",
+        "scientificName": "Holotrichia parallela",
+        "formalName": "true",
+        "rank": "species",
+        "lineage": "Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Allotriocarida; Hexapoda; Insecta; Pterygota; Neoptera; Eumetabola; Endopterygota; Aparaglossata; Neuropteroidea; Coleoptera; Polyphaga; Scarabaeiformia; Scarabaeidae; Melolonthinae; Holotrichia; "
+      }
+    ]
+  },
+  "Holotrichia oblita": {
+    "col": {
+      "match": "NONE",
+      "usage": {},
+      "accepted": {},
+      "path": []
+    },
+    "ena": [
+      {
+        "taxId": "644536",
+        "scientificName": "Holotrichia oblita",
+        "formalName": "true",
+        "rank": "species",
+        "lineage": "Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Allotriocarida; Hexapoda; Insecta; Pterygota; Neoptera; Eumetabola; Endopterygota; Aparaglossata; Neuropteroidea; Coleoptera; Polyphaga; Scarabaeiformia; Scarabaeidae; Melolonthinae; Holotrichia; "
+      }
+    ]
+  },
+  "Trypoxylus dichotomus": {
+    "col": {
+      "match": "EXACT",
+      "usage": {
+        "canonicalName": "Trypoxylus dichotomus",
+        "rank": "SPECIES",
+        "status": "ACCEPTED",
+        "key": "7CY6N",
+        "code": "ZOOLOGICAL"
+      },
+      "accepted": {},
+      "path": [
+        {
+          "rank": "KINGDOM",
+          "name": "Animalia",
+          "key": "N"
+        },
+        {
+          "rank": "PHYLUM",
+          "name": "Arthropoda",
+          "key": "RT"
+        },
+        {
+          "rank": "FAMILY",
+          "name": "Scarabaeidae",
+          "key": "6278C"
+        },
+        {
+          "rank": "SUBFAMILY",
+          "name": "Dynastinae",
+          "key": "7NLQQ"
+        },
+        {
+          "rank": "SPECIES",
+          "name": "Trypoxylus dichotomus",
+          "key": "7CY6N"
+        }
+      ]
+    },
+    "ena": [
+      {
+        "taxId": "273928",
+        "scientificName": "Trypoxylus dichotomus",
+        "formalName": "true",
+        "rank": "species",
+        "lineage": "Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Allotriocarida; Hexapoda; Insecta; Pterygota; Neoptera; Eumetabola; Endopterygota; Aparaglossata; Neuropteroidea; Coleoptera; Polyphaga; Scarabaeiformia; Scarabaeidae; Dynastinae; Trypoxylus; "
+      }
+    ]
+  },
+  "Oulema oryzae": {
+    "col": {
+      "match": "EXACT",
+      "usage": {
+        "canonicalName": "Oulema oryzae",
+        "rank": "SPECIES",
+        "status": "ACCEPTED",
+        "key": "R5SWY",
+        "code": "ZOOLOGICAL"
+      },
+      "accepted": {},
+      "path": [
+        {
+          "rank": "KINGDOM",
+          "name": "Animalia",
+          "key": "N"
+        },
+        {
+          "rank": "PHYLUM",
+          "name": "Arthropoda",
+          "key": "RT"
+        },
+        {
+          "rank": "FAMILY",
+          "name": "Chrysomelidae",
+          "key": "87S"
+        },
+        {
+          "rank": "SUBFAMILY",
+          "name": "Criocerinae",
+          "key": "62769"
+        },
+        {
+          "rank": "SPECIES",
+          "name": "Oulema oryzae",
+          "key": "R5SWY"
+        }
+      ]
+    },
+    "ena": [
+      {
+        "taxId": "213085",
+        "scientificName": "Oulema oryzae",
+        "formalName": "true",
+        "rank": "species",
+        "lineage": "Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Allotriocarida; Hexapoda; Insecta; Pterygota; Neoptera; Eumetabola; Endopterygota; Aparaglossata; Neuropteroidea; Coleoptera; Polyphaga; Cucujiformia; Chrysomeloidea; Chrysomelidae; Criocerinae; Oulema; "
+      }
+    ]
+  },
+  "Pleonomus canaliculatus": {
+    "col": {
+      "match": "HIGHERRANK",
+      "usage": {
+        "canonicalName": "Pleonomus",
+        "rank": "GENUS",
+        "status": "ACCEPTED",
+        "key": "DDPGT",
+        "code": "ZOOLOGICAL"
+      },
+      "accepted": {},
+      "path": [
+        {
+          "rank": "KINGDOM",
+          "name": "Animalia",
+          "key": "N"
+        },
+        {
+          "rank": "PHYLUM",
+          "name": "Arthropoda",
+          "key": "RT"
+        },
+        {
+          "rank": "FAMILY",
+          "name": "Elateridae",
+          "key": "KV76N"
+        },
+        {
+          "rank": "SUBFAMILY",
+          "name": "Dendrometrinae",
+          "key": "DDPGB"
+        }
+      ]
+    },
+    "ena": []
+  },
+  "Colasposoma dauricum": {
+    "col": {
+      "match": "EXACT",
+      "usage": {
+        "canonicalName": "Colasposoma dauricum",
+        "rank": "SPECIES",
+        "status": "ACCEPTED",
+        "key": "MKWMR",
+        "code": "ZOOLOGICAL"
+      },
+      "accepted": {},
+      "path": [
+        {
+          "rank": "KINGDOM",
+          "name": "Animalia",
+          "key": "N"
+        },
+        {
+          "rank": "PHYLUM",
+          "name": "Arthropoda",
+          "key": "RT"
+        },
+        {
+          "rank": "FAMILY",
+          "name": "Chrysomelidae",
+          "key": "87S"
+        },
+        {
+          "rank": "SUBFAMILY",
+          "name": "Eumolpinae",
+          "key": "JK5"
+        },
+        {
+          "rank": "SPECIES",
+          "name": "Colasposoma dauricum",
+          "key": "MKWMR"
+        }
+      ]
+    },
+    "ena": [
+      {
+        "taxId": "1301243",
+        "scientificName": "Colasposoma dauricum",
+        "formalName": "true",
+        "rank": "species",
+        "lineage": "Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Allotriocarida; Hexapoda; Insecta; Pterygota; Neoptera; Eumetabola; Endopterygota; Aparaglossata; Neuropteroidea; Coleoptera; Polyphaga; Cucujiformia; Chrysomeloidea; Chrysomelidae; Eumolpinae; Colasposoma; "
+      }
+    ]
+  },
+  "Phyllocnistis citrella": {
+    "col": {
+      "match": "EXACT",
+      "usage": {
+        "canonicalName": "Phyllocnistis citrella",
+        "rank": "SPECIES",
+        "status": "ACCEPTED",
+        "key": "4H645",
+        "code": "ZOOLOGICAL"
+      },
+      "accepted": {},
+      "path": [
+        {
+          "rank": "KINGDOM",
+          "name": "Animalia",
+          "key": "N"
+        },
+        {
+          "rank": "PHYLUM",
+          "name": "Arthropoda",
+          "key": "RT"
+        },
+        {
+          "rank": "FAMILY",
+          "name": "Gracillariidae",
+          "key": "8V4GK"
+        },
+        {
+          "rank": "SUBFAMILY",
+          "name": "Phyllocnistinae",
+          "key": "8V4X7"
+        },
+        {
+          "rank": "SPECIES",
+          "name": "Phyllocnistis citrella",
+          "key": "4H645"
+        }
+      ]
+    },
+    "ena": [
+      {
+        "taxId": "199020",
+        "scientificName": "Phyllocnistis citrella",
+        "formalName": "true",
+        "rank": "species",
+        "lineage": "Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Allotriocarida; Hexapoda; Insecta; Pterygota; Neoptera; Eumetabola; Endopterygota; Aparaglossata; Panorpida; Lepidoptera; Glossata; Ditrysia; Gracillarioidea; Gracillariidae; Phyllocnistis; "
+      }
+    ]
+  }
+}

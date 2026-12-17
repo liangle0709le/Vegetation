@@ -5,7 +5,10 @@ import { OrbitControls } from '@react-three/drei';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { CameraPreset } from '../types/simulation';
 
+import {orchardRows,type FruitSpecies} from './atlasCrop';
+
 interface Props {
+  orchardFocus: FruitSpecies;
   preset: CameraPreset;
   autoRotate: boolean;
 }
@@ -20,20 +23,24 @@ const CAMERA_PRESETS: Record<
     pos: [-14, 22, 58],
     target: [2, 6, -14],
   },
+  fields: {
+    pos: [0, 30, 15],
+    target: [0, .6, 0],
+  },
   plot_0: {
-    pos: [-11.2, 4.2, 2.2],
+    pos: [-8.75, 2.45, -1.75],
     target: [-5.2, 0.7, -5.2],
   },
   plot_1: {
-    pos: [11.2, 4.2, 2.2],
+    pos: [8.75, 2.45, -1.75],
     target: [5.2, 0.8, -5.2],
   },
   plot_2: {
-    pos: [-10.8, 3.6, 12.6],
+    pos: [-8.75, 2.45, 8.65],
     target: [-5.2, 0.5, 5.2],
   },
   plot_3: {
-    pos: [10.8, 3.6, 12.6],
+    pos: [8.75, 2.45, 8.65],
     target: [5.2, 0.5, 5.2],
   },
   orchard: {
@@ -42,7 +49,7 @@ const CAMERA_PRESETS: Record<
   },
 };
 
-export const CameraRig: React.FC<Props> = ({ preset, autoRotate }) => {
+export const CameraRig: React.FC<Props> = ({ preset, autoRotate, orchardFocus }) => {
   const controlsRef = useRef<OrbitControlsImpl>(null);
   const { camera, size } = useThree();
   const portraitAspect = Math.min(1, size.width / Math.max(1, size.height));
@@ -55,6 +62,20 @@ export const CameraRig: React.FC<Props> = ({ preset, autoRotate }) => {
     const spec = CAMERA_PRESETS[preset];
     desiredPos.current.set(...spec.pos);
     desiredTarget.current.set(...spec.target);
+    if (preset==='orchard') {
+      const row=orchardRows[orchardFocus];
+      desiredTarget.current.set(row.x,1.65,row.z);
+      desiredPos.current.set(row.x+.6,5.7,row.z-4.2);
+    }
+    if(preset==='fields'){
+      // Frame the 2x2 square inside the space left by both desktop panels.
+      const w=size.width,h=size.height;
+      const usableWidth=Math.max(260,w-(w>=1024?680:24));
+      const usableHeight=Math.max(240,h-(w>=1024?270:225));
+      const fraction=Math.min(usableWidth/h,usableHeight/h);
+      const distance=10.5/(Math.tan(THREE.MathUtils.degToRad(21))*fraction)+3.6;
+      desiredPos.current.set(0,.6+.8944*distance,.4472*distance);
+    }
     const portraitOverview = preset === 'overview' && portraitAspect < 0.8;
     if (portraitOverview) desiredTarget.current.set(1, 4.5, -5);
     if (camera instanceof THREE.PerspectiveCamera) {
@@ -64,7 +85,7 @@ export const CameraRig: React.FC<Props> = ({ preset, autoRotate }) => {
       camera.updateProjectionMatrix();
     }
     isTransitioning.current = true;
-  }, [preset, camera, portraitAspect]);
+  }, [preset, camera, portraitAspect, orchardFocus,size.width,size.height]);
 
   useEffect(() => {
     if (import.meta.env.DEV && controlsRef.current) {

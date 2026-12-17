@@ -1,0 +1,296 @@
+{
+  "1771228": {
+    "key": 1771228,
+    "canonicalName": "Agrotis ypsilon",
+    "scientificName": "Agrotis ypsilon von Rottemburg, 1776",
+    "taxonomicStatus": "SYNONYM",
+    "rank": "SPECIES",
+    "kingdom": "Animalia",
+    "order": "Lepidoptera",
+    "family": "Noctuidae",
+    "acceptedKey": 1771245
+  },
+  "1771245": {
+    "key": 1771245,
+    "canonicalName": "Agrotis ipsilon",
+    "scientificName": "Agrotis ipsilon (Hufnagel, 1766)",
+    "taxonomicStatus": "ACCEPTED",
+    "rank": "SPECIES",
+    "kingdom": "Animalia",
+    "order": "Lepidoptera",
+    "family": "Noctuidae"
+  },
+  "5003759": {
+    "key": 5003759,
+    "canonicalName": "Apriona germari",
+    "scientificName": "Apriona germari N.Ohbayashi, Ogawa & Su, 2009",
+    "taxonomicStatus": "SYNONYM",
+    "rank": "SPECIES",
+    "kingdom": "Animalia",
+    "order": "Coleoptera",
+    "family": "Cerambycidae",
+    "acceptedKey": 8607294
+  },
+  "8607294": {
+    "key": 8607294,
+    "canonicalName": "Apriona germarii",
+    "scientificName": "Apriona germarii (Hope, 1831)",
+    "taxonomicStatus": "ACCEPTED",
+    "rank": "SPECIES",
+    "kingdom": "Animalia",
+    "order": "Coleoptera",
+    "family": "Cerambycidae"
+  },
+  "11361837": {
+    "key": 11361837,
+    "canonicalName": "Aulacophora femoralis",
+    "scientificName": "Aulacophora femoralis (Motschulsky)",
+    "taxonomicStatus": "SYNONYM",
+    "rank": "SPECIES",
+    "kingdom": "Animalia",
+    "order": "Coleoptera",
+    "family": "Chrysomelidae",
+    "acceptedKey": 5876578
+  },
+  "5876578": {
+    "key": 5876578,
+    "canonicalName": "Aulacophora indica",
+    "scientificName": "Aulacophora indica (Gmelin, 1790)",
+    "taxonomicStatus": "ACCEPTED",
+    "rank": "SPECIES",
+    "kingdom": "Animalia",
+    "order": "Coleoptera",
+    "family": "Chrysomelidae"
+  },
+  "2105333": {
+    "key": 2105333,
+    "canonicalName": "Chrysoperla sinica",
+    "scientificName": "Chrysoperla sinica (Tjeder, 1936)",
+    "taxonomicStatus": "SYNONYM",
+    "rank": "SPECIES",
+    "kingdom": "Animalia",
+    "order": "Neuroptera",
+    "family": "Chrysopidae",
+    "acceptedKey": 2105330
+  },
+  "2105330": {
+    "key": 2105330,
+    "canonicalName": "Chrysoperla nipponensis",
+    "scientificName": "Chrysoperla nipponensis (Okamoto, 1914)",
+    "taxonomicStatus": "ACCEPTED",
+    "rank": "SPECIES",
+    "kingdom": "Animalia",
+    "order": "Neuroptera",
+    "family": "Chrysopidae"
+  },
+  "1729010": {
+    "key": 1729010,
+    "canonicalName": "Diestrammena japonica",
+    "scientificName": "Diestrammena japonica",
+    "taxonomicStatus": "SYNONYM",
+    "rank": "SPECIES",
+    "kingdom": "Animalia",
+    "order": "Orthoptera",
+    "family": "Rhaphidophoridae",
+    "acceptedKey": 1729009
+  },
+  "1729009": {
+    "key": 1729009,
+    "canonicalName": "Diestrammena japanica",
+    "scientificName": "Diestrammena japanica Blatchley, 1920",
+    "taxonomicStatus": "ACCEPTED",
+    "rank": "SPECIES",
+    "kingdom": "Animalia",
+    "order": "Orthoptera",
+    "family": "Rhaphidophoridae"
+  },
+  "2042795": {
+    "key": 2042795,
+    "canonicalName": "Empoasca biguttula",
+    "scientificName": "Empoasca biguttula (Shiraki, 1913)",
+    "taxonomicStatus": "SYNONYM",
+    "rank": "SPECIES",
+    "kingdom": "Animalia",
+    "order": "Hemiptera",
+    "family": "Cicadellidae",
+    "acceptedKey": 2042790
+  },
+  "2042790": {
+    "key": 2042790,
+    "canonicalName": "Amrasca biguttula",
+    "scientificName": "Amrasca biguttula (Ishida, 1913)",
+    "taxonomicStatus": "ACCEPTED",
+    "rank": "SPECIES",
+    "kingdom": "Animalia",
+    "order": "Hemiptera",
+    "family": "Cicadellidae"
+  },
+  "5045191": {
+    "key": 5045191,
+    "canonicalName": "Eurytoma samsonovi",
+    "scientificName": "Eurytoma samsonovi Vassiliev",
+    "taxonomicStatus": "SYNONYM",
+    "rank": "SPECIES",
+    "kingdom": "Animalia",
+    "order": "Hymenoptera",
+    "family": "Eurytomidae",
+    "acceptedKey": 5045190
+  },
+  "5045190": {
+    "key": 5045190,
+    "canonicalName": "Eurytoma samsonowi",
+    "scientificName": "Eurytoma samsonowi Vassiliev, 1915",
+    "taxonomicStatus": "ACCEPTED",
+    "rank": "SPECIES",
+    "kingdom": "Animalia",
+    "order": "Hymenoptera",
+    "family": "Eurytomidae"
+  },
+  "4993889": {
+    "key": 4993889,
+    "canonicalName": "Holotrichia parallela",
+    "scientificName": "Holotrichia parallela (Motschulsky, 1854)",
+    "taxonomicStatus": "HETEROTYPIC_SYNONYM",
+    "rank": "SPECIES",
+    "kingdom": "Animalia",
+    "order": "Coleoptera",
+    "family": "Scarabaeidae",
+    "acceptedKey": 9480072
+  },
+  "9480072": {
+    "key": 9480072,
+    "canonicalName": "Pedinotrichia parallela",
+    "scientificName": "Pedinotrichia parallela (Motschulsky, 1854)",
+    "taxonomicStatus": "ACCEPTED",
+    "rank": "SPECIES",
+    "kingdom": "Animalia",
+    "order": "Coleoptera",
+    "family": "Scarabaeidae"
+  },
+  "5099374": {
+    "key": 5099374,
+    "canonicalName": "Locusta migratoria manilensis",
+    "scientificName": "Locusta migratoria manilensis (Meyen, 1835)",
+    "taxonomicStatus": "SYNONYM",
+    "rank": "SUBSPECIES",
+    "kingdom": "Animalia",
+    "order": "Orthoptera",
+    "family": "Acrididae",
+    "acceptedKey": 5099388
+  },
+  "5099388": {
+    "key": 5099388,
+    "canonicalName": "Locusta migratoria migratorioides",
+    "scientificName": "Locusta migratoria migratorioides (Reiche & Fairmaire, 1849)",
+    "taxonomicStatus": "ACCEPTED",
+    "rank": "SUBSPECIES",
+    "kingdom": "Animalia",
+    "order": "Orthoptera",
+    "family": "Acrididae"
+  },
+  "1043323": {
+    "key": 1043323,
+    "canonicalName": "Menochilus sexmaculatus",
+    "scientificName": "Menochilus sexmaculatus (Fabricius, 1781)",
+    "taxonomicStatus": "SYNONYM",
+    "rank": "SPECIES",
+    "kingdom": "Animalia",
+    "order": "Coleoptera",
+    "family": "Coccinellidae",
+    "acceptedKey": 1043321
+  },
+  "1043321": {
+    "key": 1043321,
+    "canonicalName": "Cheilomenes sexmaculata",
+    "scientificName": "Cheilomenes sexmaculata (Fabricius, 1781)",
+    "taxonomicStatus": "ACCEPTED",
+    "rank": "SPECIES",
+    "kingdom": "Animalia",
+    "order": "Coleoptera",
+    "family": "Coccinellidae"
+  },
+  "1943222": {
+    "key": 1943222,
+    "canonicalName": "Parnara bada",
+    "scientificName": "Parnara bada (Moore, 1878)",
+    "taxonomicStatus": "HOMOTYPIC_SYNONYM",
+    "rank": "SPECIES",
+    "kingdom": "Animalia",
+    "order": "Lepidoptera",
+    "family": "Hesperiidae",
+    "acceptedKey": 6205898
+  },
+  "6205898": {
+    "key": 6205898,
+    "canonicalName": "Parnara naso bada",
+    "scientificName": "Parnara naso bada (Moore, 1878)",
+    "taxonomicStatus": "ACCEPTED",
+    "rank": "SUBSPECIES",
+    "kingdom": "Animalia",
+    "order": "Lepidoptera",
+    "family": "Hesperiidae"
+  },
+  "2057489": {
+    "key": 2057489,
+    "canonicalName": "Ricania sublimbata",
+    "scientificName": "Ricania sublimbata Jacobi, 1916",
+    "taxonomicStatus": "SYNONYM",
+    "rank": "SPECIES",
+    "kingdom": "Animalia",
+    "order": "Hemiptera",
+    "family": "Ricaniidae",
+    "acceptedKey": 2057487
+  },
+  "2057487": {
+    "key": 2057487,
+    "canonicalName": "Ricanula sublimata",
+    "scientificName": "Ricanula sublimata (Jacobi, 1916)",
+    "taxonomicStatus": "ACCEPTED",
+    "rank": "SPECIES",
+    "kingdom": "Animalia",
+    "order": "Hemiptera",
+    "family": "Ricaniidae"
+  },
+  "1540758": {
+    "key": 1540758,
+    "canonicalName": "Syrphus corollae",
+    "scientificName": "Syrphus corollae Fabricius, 1794",
+    "taxonomicStatus": "HOMOTYPIC_SYNONYM",
+    "rank": "SPECIES",
+    "kingdom": "Animalia",
+    "order": "Diptera",
+    "family": "Syrphidae",
+    "acceptedKey": 1540742
+  },
+  "1540742": {
+    "key": 1540742,
+    "canonicalName": "Eupeodes corollae",
+    "scientificName": "Eupeodes corollae (Fabricius, 1794)",
+    "taxonomicStatus": "ACCEPTED",
+    "rank": "SPECIES",
+    "kingdom": "Animalia",
+    "order": "Diptera",
+    "family": "Syrphidae"
+  },
+  "2130191": {
+    "key": 2130191,
+    "canonicalName": "Tetranychus cinnabarinus",
+    "scientificName": "Tetranychus cinnabarinus (Boisduval, 1867)",
+    "taxonomicStatus": "HETEROTYPIC_SYNONYM",
+    "rank": "SPECIES",
+    "kingdom": "Animalia",
+    "order": "Trombidiformes",
+    "family": "Tetranychidae",
+    "acceptedKey": 2130185
+  },
+  "2130185": {
+    "key": 2130185,
+    "canonicalName": "Tetranychus urticae",
+    "scientificName": "Tetranychus urticae Koch, 1836",
+    "taxonomicStatus": "ACCEPTED",
+    "rank": "SPECIES",
+    "kingdom": "Animalia",
+    "order": "Trombidiformes",
+    "family": "Tetranychidae"
+  }
+}

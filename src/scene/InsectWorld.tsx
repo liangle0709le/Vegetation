@@ -2,16 +2,20 @@
 // 昆虫世界 —— 农田微观生态系统
 // 按节气月份 + 昼夜节律决定什么昆虫出现：白天蝴蝶蜜蜂蜻蜓、夏夜萤火虫流萤、
 // 傍晚锹甲独角仙上树、蝉鸣午后。飞行昆虫有漫游路径，蝶/蜻蜓翅膀关节扇动。
-// 点击任意昆虫弹出该物种的文献溯源卡片（数据来自 engine/bio 数据库）。
+// 点选模型可查看类群与 GBIF 分类示例。
 // ============================================================================
 import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
+import { useHoverCursor } from './hoverCursor';
+import { fruits, orchardRows, stageList } from './atlasCrop';
+import { insectSelection, insectLesson } from './cropInsects';
 import { assetUrl } from './dracoConfig';
 import { useGroundSampler } from './groundSampler';
-import { ALL_INSECTS } from '../engine/bio/epidemiology';
-import { PlotState } from '../types/simulation';
+import {groupInfo,legsSource,miteSource} from '../atlas/animalGroups.js';
+import { visitors } from './visitors';
+import type {Field as PlotState} from './sandbox';
 import { sharedWindUniforms } from './windShader';
 import { attachToCrop, CROP_PESTS, CropAttachment, cropSurfaces, createCropInsectModel, insectSeed, LADYBUG, PROCEDURAL_INSECTS, updateCropAttachment } from './cropInsects';
 
@@ -33,8 +37,7 @@ const ARCH_SPECIES: Record<string, string> = {
   moth: 'armyworm',
   spider: 'spider-orb',
 };
-const TYPE_COLOR: Record<string, string> = { pest: '#e8654a', beneficial: '#4ac85a', neutral: '#c8a84a' };
-const TYPE_LABEL: Record<string, string> = { pest: '害虫', beneficial: '天敌/益虫', neutral: '生态' };
+
 
 function seeded(n: number) {
   const x = Math.sin(n * 127.1 + 311.7) * 43758.5453123;
@@ -76,14 +79,15 @@ interface Spawn {
 }
 
 // ── 生态栖息地规划：什么节气、什么时间、哪里有什么虫 ──
-function planInsects(month: number, hour: number, weather: string): Spawn[] {
+function planInsects(season: number, hour: number, weather: string, orchardPhase:number): Spawn[] {
   const out: Spawn[] = [];
   const isDay = hour >= 5.5 && hour <= 18.5;
   const isDusk = hour >= 17.5 && hour <= 21.5;
   const isNight = hour >= 19 || hour <= 4.5;
-  const warm = month >= 5 && month <= 10;
-  const summer = month >= 6 && month <= 8;
-  const spring = month >= 3 && month <= 5;
+  // Decorative seasonal scenes only. Crop visitor examples are selected separately.
+  const warm = season !== 3;
+  const summer = season === 1;
+  const spring = season === 0;
   if (weather === 'rainy' || weather === 'snowy') {
     // 雨天雪天昆虫避雨——只留极少数静态的
     return out;
@@ -109,29 +113,26 @@ function planInsects(month: number, hour: number, weather: string): Spawn[] {
   if (isNight && warm) {
     for (let i = 0; i < 2; i++) add('moth', [-3 + i * 6, 1.4, -3 + i * 5], 4.0, true, 2.5 + R() * 2, 0.4 + R() * 0.3);
   }
-  // —— 春季花期：蜂群转场果园授粉（惊蛰-谷雨，与 OrchardBand 花期同步）——
-  // 教学点：果树依赖传粉者，蜂群在花季聚集果园是"互惠关系"的直观演示
-  const blossom = month === 3 || month === 4; // 惊蛰-谷雨，与 OrchardBand 花期(day 65-115)吻合
-  if (isDay && blossom) {
-    // 梨行(z-14)白花期最早，蜂最多；苹果行(z-19)粉白花次之
-    for (let i = 0; i < 3; i++) add('bee', [-26 - i * 4.5, 2.4 + R() * 0.8, -14 + (i % 2) * 1.5], 4.0, true, 1.5 + R() * 1.5, 0.5 + R() * 0.3);
-    for (let i = 0; i < 2; i++) add('bee', [-27 - i * 5.5, 2.3 + R() * 0.7, -19 + i * 0.8], 4.0, true, 1.5 + R() * 1.2, 0.45 + R() * 0.3);
-    add('butterfly', [-28, 2.6, 12.3], 4.0, true, 2.5 + R(), 0.3); // 桃园粉花间蝶舞
+  // Orchard visitors follow the selected flowering model, not a preset date.
+  if(isDay){
+    for(const id of fruits){
+      const row=orchardRows[id];
+      if(stageList(id)[orchardPhase].key==='flower'){
+        add('bee',[row.x,2.05,row.z],3.2,true,1.12,.72);
+      }
+    }
   }
-  // —— 果园树干昆虫（锚定 OrchardBand 实际树位：梨 z-14/苹果 z-19/桃 z12/柑橘 z17，x -25~-40）——
-  // 生态精确匹配：星天牛是梨树苹果头号蛀干害虫、蝉栖苹果枝、锹甲独角仙傍晚聚集桃树流汁处
-  if (summer && isDay) {
-    add('cicada', [-27.5, 2.6, -19.2], 2.8, false, 0, 0);      // 苹果行第1株树干
-    add('cicada', [-33.8, 2.5, -18.8], 2.8, false, 0, 0);      // 苹果行第3株
-    add('longhorn', [-26.3, 1.9, -14.1], 2.8, false, 0, 0);    // 梨树干——星天牛经典寄主
+  const {apple,pear,peach}=orchardRows;
+  if(summer && isDay){
+    add('cicada',[apple.x,.95,apple.z-.07],2.8,false,0,0);
+    add('longhorn',[pear.x,.86,pear.z-.07],2.8,false,0,0);
   }
-  if (summer && isDusk) {
-    add('stagbeetle', [-25.4, 1.7, 12.2], 2.6, false, 0, 0);   // 桃树流汁——锹甲聚集
-    add('rhinobeetle', [-28.6, 1.8, 11.8], 2.6, false, 0, 0);  // 独角仙争食树汁
-    if (isNight) add('stagbeetle', [-31.8, 1.9, 12.4], 2.6, false, 0, 0);
+  if(summer && isDusk){
+    add('stagbeetle',[peach.x,.75,peach.z-.07],2.6,false,0,0);
+    add('rhinobeetle',[peach.x,.75,peach.z+3-.07],2.6,false,0,0);
   }
   // —— 夏夜稻田流萤（19-24时 & 4-5时，6-8月）——
-  if ((summer || month === 9) && (hour >= 19 || hour <= 4.5)) {
+  if (summer && (hour >= 19 || hour <= 4.5)) {
     for (let i = 0; i < 10; i++) {
       add('firefly', [-8 + R() * 16, 0.7 + R() * 1.1, -7 + R() * 14], 2.8, true, 2.5 + R() * 3, 0.25 + R() * 0.25, true);
     }
@@ -143,6 +144,7 @@ function planInsects(month: number, hour: number, weather: string): Spawn[] {
 
 // ── 单个昆虫实体 ──
 const Insect: React.FC<{ spawn: Spawn; sourceScene: THREE.Group; onClick: (arch: string) => void; night: boolean }> = ({ spawn, sourceScene, onClick, night }) => {
+  const hover=useHoverCursor();
   const group = useRef<THREE.Group>(null);
   const { gltfScene, ownedGeometries } = useMemo(() => {
     const clone = sourceScene.clone(true);
@@ -156,7 +158,7 @@ const Insect: React.FC<{ spawn: Spawn; sourceScene: THREE.Group; onClick: (arch:
       const vertex = new THREE.Color();
       const hsl = { h: 0, s: 0, l: 0 };
       clone.traverse(object => {
-        if (!(object instanceof THREE.Mesh) || spawn.arch === 'ladybug') return;
+        if (!(object instanceof THREE.Mesh) || ['ladybug','whitefly','aphid','mite'].includes(spawn.arch)) return;
         const colors = object.geometry.getAttribute('color');
         if (!colors) return;
         object.geometry = object.geometry.clone();
@@ -230,6 +232,7 @@ const Insect: React.FC<{ spawn: Spawn; sourceScene: THREE.Group; onClick: (arch:
   const hitSize = 0.09 * spawn.scale;
   return (
     <group
+      {...hover}
       name={'insect-' + (spawn.speciesKey ?? spawn.arch)}
       userData={{ speciesKey: spawn.speciesKey, archetype: spawn.arch, attached: !!spawn.attachment }}
       ref={group}
@@ -237,7 +240,7 @@ const Insect: React.FC<{ spawn: Spawn; sourceScene: THREE.Group; onClick: (arch:
       rotation={[spawn.perchTilt ?? 0, 0, 0]}
       onClick={(e) => {
         e.stopPropagation();
-        onClick(spawn.speciesKey ? `${spawn.larva ? 'larva:' : ''}${spawn.speciesKey} onPointerOver={() => { document.body.style.cursor = 'pointer'; }} onPointerOut={() => { document.body.style.cursor = 'auto'; }}` : spawn.arch);
+        onClick(insectSelection(spawn));
       }}
     >
       <primitive object={gltfScene} />
@@ -259,7 +262,7 @@ const Insect: React.FC<{ spawn: Spawn; sourceScene: THREE.Group; onClick: (arch:
 export function SpeciesCard({ arch, onClose }: { arch: string; onClose: () => void }) {
   const isLarva = arch === 'caterpillar' || arch.startsWith('larva:');
   const speciesKey = arch.startsWith('larva:') ? arch.slice(6) : ARCH_SPECIES[arch] ?? arch;
-  const sp = ALL_INSECTS.find(item => item.key === speciesKey);
+  const sp = visitors[speciesKey];
   const [expanded, setExpanded] = useState(() => !window.matchMedia('(max-width: 767px), (max-height: 520px)').matches);
   const closeRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -274,7 +277,9 @@ export function SpeciesCard({ arch, onClose }: { arch: string; onClose: () => vo
     };
   }, []);
   if (!sp) return null;
-  const note = isLarva ? `当前观察为${sp.name}的幼虫。${sp.detail}` : sp.detail;
+  const lesson=insectLesson(speciesKey);
+  const group=groupInfo(sp.order,sp.family);
+  const mite=sp.family==='Tetranychidae';
   return (
   <section aria-label="物种观察" className="species-observation" onKeyDown={e => {
     if (e.key === 'Escape') { e.stopPropagation(); onClose(); }
@@ -282,19 +287,22 @@ export function SpeciesCard({ arch, onClose }: { arch: string; onClose: () => vo
     <header>
       <div className="min-w-0 flex-1">
         <strong>{isLarva ? `${sp.name}（幼虫）` : sp.name}</strong>
-        <i className="block text-xs text-slate-300">{sp.latin}</i>
+        <span className="block text-xs text-slate-300">{sp.rank==='species'?'同类举例':'分类到科'} · <i>{sp.latin}</i></span>
       </div>
       <button type="button" aria-controls="species-detail" aria-expanded={expanded} onClick={() => setExpanded(v => !v)}>{expanded ? '收起资料' : '展开资料'}</button>
       <button ref={closeRef} type="button" aria-label="关闭物种观察" onClick={onClose}>关闭</button>
     </header>
     <div id="species-detail" hidden={!expanded}>
-    <span style={{ color: TYPE_COLOR[sp.type] }}>{TYPE_LABEL[sp.type]}</span> · {sp.order} · {sp.family}
-    <div className="mt-2 text-xs text-slate-200 leading-relaxed">{note}</div>
-    <div className="mt-2 grid grid-cols-2 gap-1.5 text-[10px] text-slate-400">
-      {arch !== 'spider' && <div className="rounded bg-slate-800/70 px-1.5 py-1">{sp.metamorphosis === 'complete' ? '完全变态 卵→幼虫→蛹→成虫' : '不完全变态 卵→若虫→成虫'}</div>}
-      <div className="rounded bg-slate-800/70 px-1.5 py-1">起点{sp.baseTemp}℃ · 一代{sp.degreeDays}日度</div>
-    </div>
-    <div className="mt-1.5 text-[10px] text-sky-400/90">{sp.citeKeys.map((k) => `[${k}]`).join('')} 文献溯源见「📖 生物百科」</div>
+    <span className="text-emerald-200">目 · {sp.order}　科 · {sp.family}</span>
+    {group&&<p><a className="text-sky-200 underline" href={group.url} target="_blank" rel="noreferrer">{group.name} ↗</a>　{group.description}</p>}
+    {mite?<p><a className="text-sky-200 underline" href={miteSource} target="_blank" rel="noreferrer">数一数足 ↗</a>　叶螨成体有四对足，刚孵出的幼螨只有三对。</p>:
+      !isLarva&&group?.key!=='arachnid'?<p><a className="text-sky-200 underline" href={legsSource} target="_blank" rel="noreferrer">仔细看胸部 ↗</a>　多数昆虫成虫的三对足都长在胸部。</p>:null}
+    <p>模型只示意外形。仅凭画面无法确定物种、实际大小或发生时间。</p>
+    {(mite||sp.family==='Aphididae'||sp.family==='Aleyrodidae')&&<a target="_blank" rel="noreferrer"
+     href={'./index.html#legs-'+(mite?'mite':sp.family==='Aphididae'?'aphid':'fly')}>放大数足 ↗　</a>}
+    <a className="text-sky-200 underline" target="_blank" rel="noreferrer" href={lesson.href}>{lesson.label} ↗</a>　
+    <a className="text-sky-200 underline" target="_blank" rel="noreferrer"
+     href={sp.url}>GBIF 分类记录 ↗</a>
     </div>
   </section>
   );
@@ -309,8 +317,9 @@ function InsectGroup({ arch, insects, night, onInspect }: {
 }
 
 interface Props {
+  orchardPhase:number;
   timeOfDay: number;
-  dayOfYear: number;
+  season: number;
   weather: string;
   onInspect: (arch: string) => void;
 }
@@ -329,22 +338,17 @@ function ProceduralInsect({ spawn, onInspect }: { spawn: Spawn; onInspect: (spec
   return <Insect spawn={spawn} sourceScene={scene} onClick={onInspect} night={false} />;
 }
 
-export function CropInsects({ plot, parts, matrices, dayOfYear, weather, onInspect }: {
+export function CropInsects({ plot, parts, matrices, onInspect }: {
   plot: PlotState;
   parts: { geometry: THREE.BufferGeometry }[];
   matrices: THREE.Matrix4[];
-  dayOfYear: number;
-  weather: string;
   onInspect: (species: string) => void;
 }) {
-  const month = Math.min(12, Math.max(1, Math.ceil(dayOfYear / 30.4)));
+
   const surfaceData = useMemo(() => cropSurfaces(parts.map(part => part.geometry)), [parts]);
   const spawns = useMemo<Spawn[]>(() => {
-    if (!matrices.length || !surfaceData.surfaces.length || month < 3 || month > 11 || weather === 'rainy' || weather === 'snowy') return [];
-    const species = CROP_PESTS[plot.cropType];
-    const count = 2 + Math.round(Math.max(0, plot.pestRisk - 25) / 75 * 4);
-    const occupants = Array.from({ length: count }, (_, index) => species[index % species.length]);
-    if (plot.pestRisk > 45) occupants.push(LADYBUG);
+    if (!matrices.length || !surfaceData.surfaces.length) return [];
+    const occupants = [...(CROP_PESTS[plot.cropType]??[]), LADYBUG];
     const cropSeed = Array.from(plot.cropType).reduce((seed, character) => seed + character.charCodeAt(0), 0);
     return occupants.map((occupant, index) => {
       const seed = cropSeed + plot.plotId * 197 + index * 37;
@@ -359,8 +363,8 @@ export function CropInsects({ plot, parts, matrices, dayOfYear, weather, onInspe
         attachment: attachToCrop(surfaceData.surfaces, matrix, seed),
       };
     });
-  }, [plot.cropType, plot.plotId, plot.pestRisk, matrices, surfaceData, month, weather]);
-  return <group name={`crop-insects-${plot.plotId}`} userData={{ crop: plot.cropType, stage: plot.growthStage }}>
+  }, [plot.cropType, plot.plotId, matrices, surfaceData]);
+  return <group name={`crop-insects-${plot.plotId}`} userData={{ crop: plot.cropType, stage: plot.atlasPhase }}>
     {spawns.map((spawn, index) => <Suspense key={`${plot.cropType}-${spawn.speciesKey}-${index}`} fallback={null}>
       {PROCEDURAL_INSECTS.has(spawn.arch)
         ? <ProceduralInsect spawn={spawn} onInspect={onInspect} />
@@ -370,15 +374,15 @@ export function CropInsects({ plot, parts, matrices, dayOfYear, weather, onInspe
 }
 
 // 果园树干昆虫的离地支配高度（相对局部地表，而非固定标高）
-const TRUNK_LIFT: Record<string, number> = { cicada: 1.6, longhorn: 1.2, stagbeetle: 1.1, rhinobeetle: 1.15 };
+const TRUNK_LIFT: Record<string, number> = { cicada: .95, longhorn: .86, stagbeetle: .75, rhinobeetle: .75 };
 
-export const InsectWorld: React.FC<Props> = ({ timeOfDay, dayOfYear, weather, onInspect }) => {
-  const month = Math.min(12, Math.max(1, Math.ceil(dayOfYear / 30.4)));
+export const InsectWorld: React.FC<Props> = ({ timeOfDay, season, weather, orchardPhase, onInspect }) => {
+
   const night = timeOfDay >= 19 || timeOfDay <= 5;
   const sampler = useGroundSampler();
 
   const spawns = useMemo(() => {
-    const plan = planInsects(month, timeOfDay, weather);
+    const plan = planInsects(season, timeOfDay, weather, orchardPhase);
     if (!sampler) return plan;
     // 果园区域 (x<-22) 的树干栖息虫随地形抬升——果树已改为贴地种植，昆虫同步
     return plan.map((spawn) => {
@@ -387,7 +391,7 @@ export const InsectWorld: React.FC<Props> = ({ timeOfDay, dayOfYear, weather, on
       const gy = sampler(spawn.pos[0], spawn.pos[2]);
       return { ...spawn, pos: [spawn.pos[0], gy + lift, spawn.pos[2]] as [number, number, number] };
     });
-  }, [month, timeOfDay, weather, sampler]);
+  }, [season, timeOfDay, weather, sampler,orchardPhase]);
 
   const groups = useMemo(() => {
     const byModel = new Map<string, Spawn[]>();

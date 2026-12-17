@@ -1,0 +1,104 @@
+const {chromium}=require('playwright'),{pathToFileURL}=require('node:url'),path=require('node:path'),fs=require('node:fs'),assert=require('node:assert/strict');
+(async()=>{
+ const web=process.argv.includes('web');
+ const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||undefined,args:web?['--enable-unsafe-swiftshader']:['--disable-webgl']});
+ try{
+  for(const width of [1280,320,375]){
+   const p=await browser.newPage({viewport:{width,height:890},isMobile:width<500,hasTouch:width<500,acceptDownloads:true});
+   p.setDefaultTimeout(12000);
+   const errors=[];
+   p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
+   if(!web)p.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())});
+   const home=web?(process.env.SCHOOL_URL||'http://127.0.0.1:4174/'):pathToFileURL(path.resolve(process.env.SCHOOL_DIR||'classroom','School.html')).href;
+   const tap=s=>width<500?p.locator(s).tap():p.locator(s).click();
+   const snap=async(s,n)=>{if(process.env.SNAP_DIR)await p.locator(s).screenshot({path:path.join(process.env.SNAP_DIR,n+'-'+width+'.png')})};
+   const see=async(s,re)=>assert.match(await p.innerText(s),re,s);
+   const fit=async()=>assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'overflow '+p.url());
+   const download=async s=>{const a=p.waitForEvent('download');await tap(s);return fs.readFileSync(await (await a).path(),'utf8')};
+   await p.goto(home+'#climate');await tap('a[href="#thermal"]');
+   await see('#meana',/24.2/);await see('#meanb',/22.6/);
+   await p.fill('#guess','中午更暖，平均气温也更高吗？');await tap('#takeTemp');
+   await tap('[data-sampling="1"]');await see('#meanb',/18.9/);
+   await tap('#tempMath summary');await see('#tempFormula',/÷ 4/);
+   await tap('#tempPrev');await see('#tempValues',/06:00/);await tap('#tempNext');
+   await tap('[data-sampling="2"]');await see('#tempSummary',/两天相同/);
+   await see('#extenta',/13.6/);await see('#extentb',/10.3/);
+   assert.equal(await p.locator('#tempPlot circle').count(),48);
+   await p.locator('#tempStep').fill('16');await see('#tempValues',/28.6/);
+   await tap('#takeTemp');await tap('#takeTemp');await see('#tempSaved',/已经记下/);
+   const csv=await download('#exportTemp');
+   assert.equal(csv.trim().split('\n').length,49);assert.match(csv,/reference.*21960932/);
+   await tap('#tempQuiz [data-choice="1"]');await see('#tempQuiz .answer',/对。/);
+   await fit();await snap('.thermometer','days');
+   await p.selectOption('#tempSite','0');await p.selectOption('#tempa','38');await tap('#tempReset');
+   assert.equal(await p.inputValue('#tempa'),'4');assert.equal(await p.inputValue('#tempSite'),'1');
+   await tap('#thermalTrial');await p.waitForSelector('#tempTimes');
+   assert.equal(await p.inputValue('#designTarget'),'temperature');assert.equal(await p.inputValue('#designCrop'),'lettuce');
+   await see('#cropTemp',/土里/);
+   await p.selectOption('#designCrop','tomato');await see('#cropTemp',/坐果/);
+   assert((await p.getAttribute('#cropTemp a:last-child','href')).endsWith('?stage=flower#tomato'));
+   await p.selectOption('#designCrop','eggplant');
+   await tap('#eggplantRange summary');
+   await see('#eggplantRange',/25～35.*20～27/s);
+   await tap('#eggplantQuiz [data-choice="2"]');await see('#eggplantQuiz .answer',/先比白天/);
+   await tap('#eggplantQuiz [data-choice="0"]');await see('#eggplantQuiz .answer',/对。.*不能判断/);
+   await fit();await snap('#eggplantRange','eggplant');
+   await p.selectOption('#designTarget','light');
+   await tap('#dayHint summary');await see('#flowerExample',/通常对日长不敏感.*花芽/);
+   assert.equal(await p.locator('#flowerLinks a').count(),3);
+   await fit();
+   await p.selectOption('#designTarget','temperature');
+   await p.selectOption('#designCrop','lettuce');
+   assert(await p.isHidden('#eggplantRange'));
+   await p.selectOption('#tempTimes','class');await p.fill('#designGuess','气温不同，株高会有差别吗？');
+   for(let i=0;i<4;i++)await p.fill('#temperaturePlan'+i,i<2?'18':'20');
+   await p.check('#sameMethod');await fit();
+   await tap('#temperatureHint a[href="#thermal"]');
+   await p.waitForSelector('#tempReset');await tap('#thermalTrial');
+   assert.equal(await p.inputValue('#tempTimes'),'class');
+   assert.equal(await p.inputValue('#temperaturePlan2'),'20');
+   await tap('#startTrial');
+   await tap('#airCheck summary');await see('#airCheck',/8、12、16/);
+   await p.fill('#observed','2026-05-02');
+   await p.fill('#air-0-8','abc');await tap('#log');await see('#logStatus',/请填气温数字/);
+   for(const [i,nums] of [[0,[16,22,19]],[1,[15,19]],[2,[18,20,22]]]){
+     for(const [j,n] of nums.entries())await p.fill('#air-'+i+'-'+[8,12,16][j],String(n));
+   }
+   await see('#airResult',/平均 19 ℃.*缺测不算平均.*平均 20 ℃/s);
+   await see('#airContrast',/测齐的 2 块田.*C 田计划 20.*也更高/);
+   await p.fill('#air-2-8','15');await see('#airContrast',/显示的实测均温相同/);
+   await p.fill('#air-2-8','12');await see('#airContrast',/却更低/);
+   await fit();await snap('#airCheck','reversed');
+   await p.fill('#air-2-8','');assert(await p.isHidden('#airContrast'));
+   await p.fill('#air-2-8','18');
+   await tap('#log');await tap('#takeAir');await see('#note .evidence',/实测均温也更高/);await see('#note .evidence',/计划平均气温 18℃.*平均 19 ℃/);
+   assert.equal(await p.inputValue('#height0'),'');
+   assert(await p.isHidden('#historyData'));
+   await fit();await snap('#airCheck','air');
+   await p.fill('#air-0-8','18');await p.fill('#air-2-8','12');
+   await see('#airContrast',/却更低/);
+   p.once('dialog',dialog=>dialog.dismiss());
+   await p.fill('#observed','2026-05-04');assert.equal(await p.inputValue('#observed'),'2026-05-02');
+   p.once('dialog',dialog=>dialog.accept());await tap('#log');await p.waitForSelector('.stale');
+   assert(await p.isDisabled('#finish'));
+   await tap('[data-remove="0"]');await tap('#takeAir');
+   await see('#note .evidence',/实测均温却更低/);
+   assert.doesNotMatch(await p.innerText('#note'),/实测均温也更高/);
+   await tap('#newLog');assert.equal(await p.inputValue('#air-0-8'),'');
+   await p.fill('#observed','2026-05-05');await p.fill('#air-0-8','0');await p.fill('#height0','9');
+   await tap('#log');await tap('[data-date="0"]');
+   assert.equal(await p.inputValue('#air-0-8'),'18');
+   await p.reload();await p.waitForSelector('#airCheck');await tap('#airCheck summary');
+   assert.equal(await p.inputValue('#air-0-8'),'18');await see('#airResult',/19.67/);
+   const table=await download('#measureExport');assert.match(table,/08:00 实测气温/);assert.match(table,/所测均温减计划气温/);assert.match(table,/"-2"/);
+   await p.fill('#finding','计划值与观察到的均温不同。');await p.fill('#next','增加测温次数。');
+   await tap('#finish');await p.waitForSelector('.airArchive');await fit();
+   for(const text of [await p.innerText('.airArchive'),await download('[data-file]'),await download('[data-picture]')]){
+     assert.match(text,/19.67/);assert.match(text,/缺测/);assert.match(text,/实测均温却更低/);assert.doesNotMatch(text,/实测均温也更高/);
+   }
+   const output=await download('[data-report-csv]');assert.match(output,/每天测温/);assert.match(output,/所测均温减计划气温/);assert.match(output,/19.67/);
+   assert.deepEqual(errors,[]);await p.close();
+   console.log('PASS',width,web?'web':'offline','means, schedules, four fields, gaps, date replay, correction, report and CSV');
+  }
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

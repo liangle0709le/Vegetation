@@ -1,0 +1,56 @@
+.canopy #farm small{display:block;margin-top:7px}
+.canopy #farm .beds span{font-size:13px}
+#canopyGraph{margin:12px 0;font-variant-numeric:tabular-nums}
+.leafPlot,.leafScale{display:grid;grid-template-columns:5.2em minmax(0,1fr) 3.4em;gap:10px;align-items:center;font-size:15px}
+.leafScale{display:flex;justify-content:space-between;margin:8px calc(3.4em + 10px) 0 calc(5.2em + 10px);color:#406254}
+.leafPlot{margin:6px 0}
+.leafPlot strong{text-align:right}
+.leafTrack{position:relative;height:34px;background:#f0efe6;border-radius:4px}
+.leafTrack i{position:absolute;inset:0 auto 0 0;background:#adcfbb;border-radius:4px}
+.leafTrack em{position:absolute;border-radius:50%;transform:translateX(-50%);height:9px;width:9px;background:#135441;border:1px solid white}
+#canopySamples{margin:8px 0 16px}
+#canopyValues>div{display:grid;grid-template-columns:4em 1fr;gap:2px;text-align:right;padding:6px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+#canopyValues b{text-align:left;grid-row:1/3}
+#canopyPredict{padding:14px;background:#edf3e6;border-radius:10px}
+#canopyPredict .chips{margin-top:10px}
+#canopyModes[hidden]{display:none}
+#canopyReview{margin:14px 0;border-top:1px solid var(--line);padding:14px 0}
+#canopyAll table{width:100%;border-collapse:collapse;text-align:center}
+#canopyAll td,#canopyAll th,#canopyAll caption{padding:8px 2px;border-bottom:1px solid var(--line)}
+#canopyAll thead{background:#d6e7d9}
+#canopyAll .omitted{background:#f6e9cf}
+#canopySources,#canopyAll{margin-top:17px}
+@media(max-width:540px){
+ .canopy #farm .beds span{font-size:11px;white-space:nowrap;left:3px;top:3px;padding:1px 3px}
+ #canopyStage{font-size:14px}
+ .canopy #farm button,.canopy .chips button{padding:6px 8px;font-size:14px}
+ .canopy #farm .beds button{padding:0}
+ .leafPlot,.leafScale,#canopyValues,#canopyAll table{font-size:13px}
+ #canopyPredict{padding:8px}
+ #canopyPredict .chips{gap:5px}
+}
+.canopy .leafTiles{display:flex;position:absolute;bottom:4px;left:5px;padding:4px;gap:2px;background:#103a2bd9;border-radius:6px}
+.canopy .leafTiles[hidden]{display:none}
+.leafTiles i{width:17px;height:17px;background:#f7f3e9;border-radius:2px;overflow:hidden}
+.leafTiles em{display:block;height:100%;background:#aedd63}
+.grainZoom{padding:12px 16px;background:#f1f1e7;border-radius:10px;max-width:750px;font-variant-numeric:tabular-nums}
+.grainRow{display:grid;grid-template-columns:3em 1fr 3em;gap:14px;align-items:center;margin:6px 0}
+.grainRow strong{text-align:right}
+.grainTicks{display:flex;justify-content:space-between;margin:12px 3em 4px;font-size:14px}
+.grainAxis{position:relative;background:linear-gradient(to right,#d8e6dd 0 49.7%,#c4d1c9 49.7% 50.3%,#d8e6dd 50.3%);height:34px;border-inline:1px solid #507967}
+.grainAxis i,.grainAxis em{position:absolute;transform:translateX(-50%)}
+.grainAxis i{background:#124b42;width:10px;height:10px;border-radius:50%;border:1px solid white;z-index:1}
+.grainAxis em{height:100%;width:3px;background:#a9420d}
+.grainZoom p{margin:6px 0}
+@media(max-width:540px){
+ .leafTiles i{width:12px;height:12px}
+ .canopy .leafTiles{padding:3px;left:3px;bottom:3px}
+ .grainZoom{padding:10px;font-size:13px}
+ .grainTicks{font-size:12px}
+}
+
+#otherSites table{width:100%;border-collapse:collapse;margin:10px 0;font-variant-numeric:tabular-nums}
+#otherSites th,#otherSites td{text-align:center;padding:6px 2px;border-bottom:1px solid var(--line)}
+#otherSites thead{background:#ebf1df}
+#otherSites .chips{margin-top:8px}
+@media(max-width:480px){#otherSites table{font-size:13px}}

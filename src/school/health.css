@@ -1,0 +1,114 @@
+.scout{display:grid;grid-template-columns: minmax(0,1.2fr) minmax(320px,1fr);gap:clamp(16px,3vw,44px);align-items:start}
+.scope{position:relative;background:radial-gradient(ellipse at 52% 45%,#f7f4db,#d7e3ce);border-radius:13px}
+.scope canvas{display:block;width:100%;height:clamp(320px,32vw,480px);touch-action:none;cursor:grab}
+.scope canvas:active{cursor:grabbing}
+.scope span{position:absolute;top:12px;left:12px;background:#174934;color:white;border-radius:6px;padding:3px 10px;font-size:13px;pointer-events:none}
+.lens{position:sticky;top:16px}
+.lensZoom{display:flex;align-items:center;gap:14px;margin:14px 0;font-size:14px}.lensZoom input{flex:1;min-width:0}
+.lensZoom output{min-width:4ch}
+#faces,.challenge .actions,#samples,#names{gap:7px}
+#faces button,.challenge button,#samples button{padding:6px 12px;font-size:14px}
+#control{margin-left:auto}
+#evidenceChoices button{display:block;text-align:left;width:100%;margin:7px 0;padding:8px 12px;font-weight:450}
+#evidenceChoices button:disabled{opacity:.65}
+#names{margin-top:8px}
+#explain{padding:15px;background:#f3eedf;margin:12px 0;border-radius:10px}
+#recorded:not(:empty){display:block;margin-top:6px}
+#feedback,#hint{color:#82471e}.challenge p,#refs{font-size:15px}
+#reference{margin-top:16px}
+#reference summary{font-size:14px}
+#journal #note{margin:8px 0;padding:0;border:0}
+#evidenceCheck{margin-top:14px;padding-top:12px;border-top:1px solid #d5cfbb}
+#evidenceCheck .question{margin-bottom:8px}
+#evidenceCheck .answer:empty{display:none}
+#evidenceCheck a{display:inline-block;margin-top:6px}
+.pairs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:14px}
+.pairs article{padding:16px;background:#eef1e6;border-radius:12px}
+.pairs a,.pairs small{display:block;text-decoration:none}
+.pairs a{padding:10px 0 4px}.pairs a:hover{text-decoration:underline}
+@media(max-width:780px){
+ .scout,.pairs{grid-template-columns:100%}.lens{position:static}.scope canvas{height:clamp(235px,72vw,345px)}
+ #samples{display:grid;grid-template-columns:repeat(3,1fr);width:100%}#faces button,#samples button{padding:5px 8px;font-size:13px}#faces{gap:4px}
+ .lensZoom{margin:6px 0}#control{margin-left:0}.scout{padding:12px}
+}
+
+.patrol #farm{position:static}.patrol .chips{gap:6px}.patrol button{padding:6px 11px}
+.patrol #patrolCount{margin:8px 0;font-weight:600}
+.patrol .beds button{background:radial-gradient(#86a581,#24453c)}
+
+.legStudy .chips{gap:6px;flex-wrap:wrap}
+.legStudy .actions{gap:9px}
+.legStudy .lensZoom{flex:1;min-width:100px}
+.legStudy button{font-size:14px;padding:6px 12px}
+.legStudy .chips button:disabled[aria-pressed=true]{opacity:1}
+.legStudy .scope canvas{height:clamp(330px,33vw,480px)}
+#miteCompare{background:#f1f6eb;border-radius:12px;padding:12px;margin:12px 0}
+#miteCompare p{margin:8px 0 0}
+#pairQuiz .chips{margin-top:8px}
+#animalTabs{display:grid;grid-template-columns:repeat(4,1fr)}
+#animalTabs button{padding:7px 2px}
+.legSources{margin:14px 0}
+#legPairs button{padding:4px 9px}
+#whatPart{margin:5px 0}
+@media(max-width:600px){
+ .legStudy .scope canvas{height:clamp(235px,76vw,330px)}
+ .legStudy .actions{gap:6px}
+ .legStudy button{padding:6px 9px}
+}
+
+
+.lady #ladySlide{display:block;margin:12px auto;width:80%;cursor:pointer}
+.lady #ladyStops{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.lady #ladyStops button{padding:7px 0;white-space:nowrap}
+.lady #ladyHint{margin:6px 0;min-height:3.9em}
+.lady #ladyProgress{font-size:14px;color:var(--muted)}
+.lady #ladyRefs{overflow-wrap:anywhere}
+.lady h2{margin:0}
+.lady h3{margin:15px 0 4px}
+.lady .muted{margin-top:4px}
+@media(max-width:420px){.lady #ladyStops button{font-size:13px}.lady #ladyStops{gap:3px}.lady .actions{flex-wrap:wrap}}
+#patrolProof{border-top:1px solid var(--line);padding:12px 0}
+#claims button{display:block;width:100%;text-align:left;margin-top:6px;font-size:15px}
+#patrolProof .actions{flex-wrap:wrap}
+#patrolSaved{display:block;margin-top:6px}
+#patrolFaces button{min-height:40px}
+@media(max-width:420px){#patrolFaces button{padding:5px 6px;font-size:14px}.patrol .chips{gap:4px}}
+#samplePair.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#samplePair.plainFirst #plainScope{order:-1}
+#samplePair.split canvas{height:clamp(240px,24vw,360px)}
+#samplePair.split .scope span{top:5px;left:5px;font-size:13px;padding:2px 7px}
+#spot{font-weight:bold;color:#155038;background:#e1efdc}
+#spot[aria-pressed=true]{background:#185840;color:white}
+#peek{display:block;margin:8px auto 0;padding:6px 14px;font-size:14px}
+#peek[hidden]{display:none}
+#samplePair.preview .scope:first-child{visibility:hidden;grid-column:2;grid-row:1}
+#samplePair.preview #plainScope{grid-column:1;grid-row:1;transform:translateX(calc(50% + 3.5px))}
+#samplePair canvas:focus-visible{outline:3px solid #a95411;outline-offset:-3px;border-radius:13px}
+#spotCheck{background:#eef4e9;border-radius:12px;margin-top:8px;padding:12px}
+#spotCheck .actions{margin-top:6px}
+#spotCheck [data-whichside]{min-width:4em}
+#spotCheck p{margin:6px 0 0;font-size:14px}
+@media(max-width:780px){
+ #samplePair.split canvas{height:clamp(146px,45vw,285px)}
+ #samplePair.split .scope span{font-size:11px;padding:1px 4px}
+ #faces #control{margin-left:0}
+ #spotCheck{padding:9px}
+ #spotCheck button{padding:6px 9px}
+ #spotCheck [data-whichside]{min-width:3em}
+}
+
+.cutPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 6px;max-width:810px;margin-inline:auto}
+.cutPair .scope canvas{height:auto;aspect-ratio:1;width:100%}
+#leafExercise{max-width:810px;margin-inline:auto}
+.cutPair .scope span{top:3%;left:3%;padding:1px 6px}
+.cutPair .scope{background:repeating-linear-gradient(125deg,#f1ecda 0 11px,#dad3bd 11px 15px)}
+#leafExercise .chips,#cutQuestion{margin-top:12px}
+#leafExercise p{margin-top:8px}
+@media(max-width:500px){.cutPair{gap:5px}.cutPair .scope span{font-size:12px}}
+
+.miteStages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+.miteStages figure{margin:0;min-width:0;padding:4px 2px;background:#fffdf6;border:1px solid #ccdaba;border-radius:12px;text-align:center}
+.miteStages canvas{width:100%;height:auto;aspect-ratio:1;display:block;pointer-events:none}
+.miteStages figcaption,#compareTip{font-size:13px;color:#365444}
+#compareTip{display:block;margin-top:6px}
+#countAlong button{padding:6px 8px;font-size:13px}

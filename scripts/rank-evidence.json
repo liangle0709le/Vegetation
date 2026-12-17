@@ -1,0 +1,506 @@
+{
+  "groups": {
+    "Hemerobius sp.": {
+      "match": {
+        "usageKey": 1730162,
+        "canonicalName": "Hemerobius",
+        "rank": "GENUS",
+        "status": "ACCEPTED",
+        "matchType": "EXACT",
+        "kingdom": "Animalia",
+        "order": "Neuroptera",
+        "family": "Hemerobiidae"
+      },
+      "record": {
+        "key": 1730162,
+        "canonicalName": "Hemerobius",
+        "rank": "GENUS",
+        "taxonomicStatus": "ACCEPTED",
+        "kingdom": "Animalia",
+        "class": "Insecta",
+        "order": "Neuroptera",
+        "family": "Hemerobiidae"
+      }
+    },
+    "Myrmeleon sp.": {
+      "match": {
+        "usageKey": 2100347,
+        "canonicalName": "Myrmeleon",
+        "rank": "GENUS",
+        "status": "ACCEPTED",
+        "matchType": "EXACT",
+        "kingdom": "Animalia",
+        "order": "Neuroptera",
+        "family": "Myrmeleontidae"
+      },
+      "record": {
+        "key": 2100347,
+        "canonicalName": "Myrmeleon",
+        "rank": "GENUS",
+        "taxonomicStatus": "ACCEPTED",
+        "kingdom": "Animalia",
+        "class": "Insecta",
+        "order": "Neuroptera",
+        "family": "Myrmeleontidae"
+      }
+    },
+    "Ascalaphus sp.": {
+      "match": {
+        "usageKey": 2100083,
+        "canonicalName": "Ascalaphus",
+        "rank": "GENUS",
+        "status": "ACCEPTED",
+        "matchType": "EXACT",
+        "kingdom": "Animalia",
+        "order": "Neuroptera",
+        "family": "Ascalaphidae"
+      },
+      "record": {
+        "key": 2100083,
+        "canonicalName": "Ascalaphus",
+        "rank": "GENUS",
+        "taxonomicStatus": "ACCEPTED",
+        "kingdom": "Animalia",
+        "class": "Insecta",
+        "order": "Neuroptera",
+        "family": "Ascalaphidae"
+      }
+    },
+    "Trichogramma spp.": {
+      "match": {
+        "usageKey": 1384396,
+        "canonicalName": "Trichogramma",
+        "rank": "GENUS",
+        "status": "ACCEPTED",
+        "matchType": "EXACT",
+        "kingdom": "Animalia",
+        "order": "Hymenoptera",
+        "family": "Trichogrammatidae"
+      },
+      "record": {
+        "key": 1384396,
+        "canonicalName": "Trichogramma",
+        "rank": "GENUS",
+        "taxonomicStatus": "ACCEPTED",
+        "kingdom": "Animalia",
+        "class": "Insecta",
+        "order": "Hymenoptera",
+        "family": "Trichogrammatidae"
+      }
+    },
+    "Ichneumonidae spp.": {
+      "match": {
+        "usageKey": 3512,
+        "canonicalName": "Ichneumonidae",
+        "rank": "FAMILY",
+        "status": "ACCEPTED",
+        "matchType": "EXACT",
+        "kingdom": "Animalia",
+        "order": "Hymenoptera",
+        "family": "Ichneumonidae"
+      },
+      "record": {
+        "key": 3512,
+        "canonicalName": "Ichneumonidae",
+        "rank": "FAMILY",
+        "taxonomicStatus": "ACCEPTED",
+        "kingdom": "Animalia",
+        "class": "Insecta",
+        "order": "Hymenoptera",
+        "family": "Ichneumonidae"
+      }
+    },
+    "Nabis sp.": {
+      "match": {
+        "usageKey": 2020976,
+        "canonicalName": "Nabis",
+        "rank": "GENUS",
+        "status": "ACCEPTED",
+        "matchType": "EXACT",
+        "kingdom": "Animalia",
+        "order": "Hemiptera",
+        "family": "Nabidae"
+      },
+      "record": {
+        "key": 2020976,
+        "canonicalName": "Nabis",
+        "rank": "GENUS",
+        "taxonomicStatus": "ACCEPTED",
+        "kingdom": "Animalia",
+        "class": "Insecta",
+        "order": "Hemiptera",
+        "family": "Nabidae"
+      }
+    },
+    "Harpalus sp.": {
+      "match": {
+        "usageKey": 1035821,
+        "canonicalName": "Harpalus",
+        "rank": "GENUS",
+        "status": "ACCEPTED",
+        "matchType": "EXACT",
+        "kingdom": "Animalia",
+        "order": "Coleoptera",
+        "family": "Carabidae"
+      },
+      "record": {
+        "key": 1035821,
+        "canonicalName": "Harpalus",
+        "rank": "GENUS",
+        "taxonomicStatus": "ACCEPTED",
+        "kingdom": "Animalia",
+        "class": "Insecta",
+        "order": "Coleoptera",
+        "family": "Carabidae"
+      }
+    },
+    "Salticidae spp.": {
+      "match": {
+        "usageKey": 5644,
+        "canonicalName": "Salticidae",
+        "rank": "FAMILY",
+        "status": "ACCEPTED",
+        "matchType": "EXACT",
+        "kingdom": "Animalia",
+        "order": "Araneae",
+        "family": "Salticidae"
+      },
+      "record": {
+        "key": 5644,
+        "canonicalName": "Salticidae",
+        "rank": "FAMILY",
+        "taxonomicStatus": "ACCEPTED",
+        "kingdom": "Animalia",
+        "class": "Arachnida",
+        "order": "Araneae",
+        "family": "Salticidae"
+      }
+    },
+    "Tetragnatha sp.": {
+      "match": {
+        "usageKey": 2151693,
+        "canonicalName": "Tetragnatha",
+        "rank": "GENUS",
+        "status": "ACCEPTED",
+        "matchType": "EXACT",
+        "kingdom": "Animalia",
+        "order": "Araneae",
+        "family": "Tetragnathidae"
+      },
+      "record": {
+        "key": 2151693,
+        "canonicalName": "Tetragnatha",
+        "rank": "GENUS",
+        "taxonomicStatus": "ACCEPTED",
+        "kingdom": "Animalia",
+        "class": "Arachnida",
+        "order": "Araneae",
+        "family": "Tetragnathidae"
+      }
+    },
+    "Megachile sp.": {
+      "match": {
+        "usageKey": 1335011,
+        "canonicalName": "Megachile",
+        "rank": "GENUS",
+        "status": "ACCEPTED",
+        "matchType": "EXACT",
+        "kingdom": "Animalia",
+        "order": "Hymenoptera",
+        "family": "Megachilidae"
+      },
+      "record": {
+        "key": 1335011,
+        "canonicalName": "Megachile",
+        "rank": "GENUS",
+        "taxonomicStatus": "ACCEPTED",
+        "kingdom": "Animalia",
+        "class": "Insecta",
+        "order": "Hymenoptera",
+        "family": "Megachilidae"
+      }
+    },
+    "Nomia sp.": {
+      "match": {
+        "usageKey": 11009767,
+        "canonicalName": "Nomia",
+        "rank": "GENUS",
+        "status": "ACCEPTED",
+        "matchType": "EXACT",
+        "kingdom": "Animalia",
+        "order": "Hymenoptera",
+        "family": "Halictidae"
+      },
+      "record": {
+        "key": 11009767,
+        "canonicalName": "Nomia",
+        "rank": "GENUS",
+        "taxonomicStatus": "ACCEPTED",
+        "kingdom": "Animalia",
+        "class": "Insecta",
+        "order": "Hymenoptera",
+        "family": "Halictidae"
+      }
+    },
+    "Ammophila sp.": {
+      "match": {
+        "usageKey": 1346141,
+        "canonicalName": "Ammophila",
+        "rank": "GENUS",
+        "status": "ACCEPTED",
+        "matchType": "EXACT",
+        "kingdom": "Animalia",
+        "order": "Hymenoptera",
+        "family": "Sphecidae"
+      },
+      "record": {
+        "key": 1346141,
+        "canonicalName": "Ammophila",
+        "rank": "GENUS",
+        "taxonomicStatus": "ACCEPTED",
+        "kingdom": "Animalia",
+        "class": "Insecta",
+        "order": "Hymenoptera",
+        "family": "Sphecidae"
+      }
+    },
+    "Campsomeris sp.": {
+      "match": {
+        "usageKey": 4681428,
+        "canonicalName": "Campsomeris",
+        "rank": "GENUS",
+        "status": "ACCEPTED",
+        "matchType": "EXACT",
+        "kingdom": "Animalia",
+        "order": "Hymenoptera",
+        "family": "Scoliidae"
+      },
+      "record": {
+        "key": 4681428,
+        "canonicalName": "Campsomeris",
+        "rank": "GENUS",
+        "taxonomicStatus": "ACCEPTED",
+        "kingdom": "Animalia",
+        "class": "Insecta",
+        "order": "Hymenoptera",
+        "family": "Scoliidae"
+      }
+    }
+  },
+  "col": {
+    "Erythroneura sudra": {
+      "match": {
+        "matchType": "EXACT",
+        "key": "8KLTT",
+        "canonicalName": "Erythroneura sudra",
+        "rank": "SPECIES",
+        "status": "SYNONYM",
+        "authorship": "(Distant, 1908)",
+        "kingdom": "Animalia",
+        "order": "Hemiptera",
+        "family": "Cicadellidae",
+        "species": "Watara sudra"
+      },
+      "accepted": {
+        "key": "5BV5C",
+        "canonicalName": "Watara sudra",
+        "rank": "SPECIES",
+        "authorship": "(Distant, 1908)"
+      },
+      "record": {
+        "matchType": "EXACT",
+        "key": "5BV5C",
+        "canonicalName": "Watara sudra",
+        "rank": "SPECIES",
+        "status": "ACCEPTED",
+        "authorship": "(Distant, 1908)",
+        "kingdom": "Animalia",
+        "order": "Hemiptera",
+        "family": "Cicadellidae",
+        "species": "Watara sudra"
+      }
+    },
+    "Dorcus titanus": {
+      "match": {
+        "matchType": "EXACT",
+        "key": "NFHQ4",
+        "canonicalName": "Dorcus titanus",
+        "rank": "SPECIES",
+        "status": "SYNONYM",
+        "authorship": "(Boisduval, 1835)",
+        "kingdom": "Animalia",
+        "order": "Coleoptera",
+        "family": "Lucanidae",
+        "species": "Serrognathus titanus"
+      },
+      "accepted": {
+        "key": "4WXXD",
+        "canonicalName": "Serrognathus titanus",
+        "rank": "SPECIES",
+        "authorship": "(Boisduval, 1835)"
+      },
+      "record": {
+        "matchType": "EXACT",
+        "key": "4WXXD",
+        "canonicalName": "Serrognathus titanus",
+        "rank": "SPECIES",
+        "status": "ACCEPTED",
+        "authorship": "(Boisduval, 1835)",
+        "kingdom": "Animalia",
+        "order": "Coleoptera",
+        "family": "Lucanidae",
+        "species": "Serrognathus titanus"
+      }
+    }
+  },
+  "arachnids": {
+    "Araneus ventricosus": {
+      "key": 2159950,
+      "canonicalName": "Araneus ventricosus",
+      "rank": "SPECIES",
+      "taxonomicStatus": "ACCEPTED",
+      "kingdom": "Animalia",
+      "class": "Arachnida",
+      "order": "Araneae",
+      "family": "Araneidae"
+    },
+    "Panonychus citri": {
+      "key": 2129330,
+      "canonicalName": "Panonychus citri",
+      "rank": "SPECIES",
+      "taxonomicStatus": "ACCEPTED",
+      "kingdom": "Animalia",
+      "class": "Arachnida",
+      "order": "Trombidiformes",
+      "family": "Tetranychidae"
+    },
+    "Panonychus ulmi": {
+      "key": 2129352,
+      "canonicalName": "Panonychus ulmi",
+      "rank": "SPECIES",
+      "taxonomicStatus": "ACCEPTED",
+      "kingdom": "Animalia",
+      "class": "Arachnida",
+      "order": "Trombidiformes",
+      "family": "Tetranychidae"
+    },
+    "Pardosa pseudoannulata": {
+      "key": 2146425,
+      "canonicalName": "Pardosa pseudoannulata",
+      "rank": "SPECIES",
+      "taxonomicStatus": "ACCEPTED",
+      "kingdom": "Animalia",
+      "class": "Arachnida",
+      "order": "Araneae",
+      "family": "Lycosidae"
+    },
+    "Penthaleus major": {
+      "key": 2131880,
+      "canonicalName": "Penthaleus major",
+      "rank": "SPECIES",
+      "taxonomicStatus": "ACCEPTED",
+      "kingdom": "Animalia",
+      "class": "Arachnida",
+      "order": "Trombidiformes",
+      "family": "Penthaleidae"
+    },
+    "Phyllocoptruta oleivora": {
+      "key": 2128603,
+      "canonicalName": "Phyllocoptruta oleivora",
+      "rank": "SPECIES",
+      "taxonomicStatus": "ACCEPTED",
+      "kingdom": "Animalia",
+      "class": "Arachnida",
+      "order": "Trombidiformes",
+      "family": "Eriophyidae"
+    },
+    "Phytoseiulus persimilis": {
+      "key": 2186348,
+      "canonicalName": "Phytoseiulus persimilis",
+      "rank": "SPECIES",
+      "taxonomicStatus": "ACCEPTED",
+      "kingdom": "Animalia",
+      "class": "Arachnida",
+      "order": "Mesostigmata",
+      "family": "Phytoseiidae"
+    },
+    "Polyphagotarsonemus latus": {
+      "key": 2131854,
+      "canonicalName": "Polyphagotarsonemus latus",
+      "rank": "SPECIES",
+      "taxonomicStatus": "ACCEPTED",
+      "kingdom": "Animalia",
+      "class": "Arachnida",
+      "order": "Trombidiformes",
+      "family": "Tarsonemidae"
+    },
+    "Tetranychus cinnabarinus": {
+      "key": 2130191,
+      "canonicalName": "Tetranychus cinnabarinus",
+      "rank": "SPECIES",
+      "taxonomicStatus": "HETEROTYPIC_SYNONYM",
+      "acceptedKey": 2130185,
+      "kingdom": "Animalia",
+      "class": "Arachnida",
+      "order": "Trombidiformes",
+      "family": "Tetranychidae"
+    },
+    "Tetranychus urticae": {
+      "key": 2130185,
+      "canonicalName": "Tetranychus urticae",
+      "rank": "SPECIES",
+      "taxonomicStatus": "ACCEPTED",
+      "kingdom": "Animalia",
+      "class": "Arachnida",
+      "order": "Trombidiformes",
+      "family": "Tetranychidae"
+    }
+  },
+  "authorityConflict": {
+    "Latoia consocia": {
+      "match": {
+        "matchType": "EXACT",
+        "key": "V6LY8",
+        "canonicalName": "Latoia consocia",
+        "rank": "SPECIES",
+        "status": "SYNONYM",
+        "authorship": "Cai, 1983",
+        "kingdom": "Animalia",
+        "order": "Lepidoptera",
+        "family": "Limacodidae",
+        "species": "Parasa consocia"
+      },
+      "accepted": {
+        "key": "6TQT3",
+        "canonicalName": "Parasa consocia",
+        "rank": "SPECIES",
+        "authorship": "Walker, 1865"
+      },
+      "record": {
+        "matchType": "EXACT",
+        "key": "6TQT3",
+        "canonicalName": "Parasa consocia",
+        "rank": "SPECIES",
+        "status": "ACCEPTED",
+        "authorship": "Walker, 1865",
+        "kingdom": "Animalia",
+        "order": "Lepidoptera",
+        "family": "Limacodidae",
+        "species": "Parasa consocia"
+      },
+      "ena": {
+        "taxId": "1481755",
+        "scientificName": "Parasa consocia",
+        "rank": "species",
+        "formalName": "true",
+        "lineage": "Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Allotriocarida; Hexapoda; Insecta; Pterygota; Neoptera; Eumetabola; Endopterygota; Aparaglossata; Panorpida; Lepidoptera; Glossata; Ditrysia; Zygaenoidea; Limacodidae; Parasa; ",
+        "authority": "Walker, 1863",
+        "otherNames": [
+          "Parasa consocia Walker, 1863:authority",
+          "Parasa tessellata:synonym",
+          "Latoia consocia:synonym"
+        ]
+      }
+    }
+  }
+}

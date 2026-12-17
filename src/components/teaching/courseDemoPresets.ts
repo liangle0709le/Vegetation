@@ -46,7 +46,7 @@ const AGRONOMY_CONDITIONS: [FourPlotCondition, FourPlotCondition, FourPlotCondit
     shortName: '适期秋播',
     color: '#34d399',
     badge: '完成春化',
-    description: '旱地高畦 + 寒露秋播，越冬完成 0–7℃ 低温春化，春季正常拔节抽穗、芒种金黄成熟。',
+    description: '旱地高畦 + 寒露秋播，越冬完成 0–5℃ 低温春化，春季正常拔节抽穗、芒种金黄成熟。',
     config: { crop: 'wheat', terrain: 'dryland', fertilizer: 72, irrigated: true, sowDoy: SOLAR_TERMS[16].dayOfYear, label: '寒露适期秋播' },
   },
   {
@@ -55,7 +55,7 @@ const AGRONOMY_CONDITIONS: [FourPlotCondition, FourPlotCondition, FourPlotCondit
     shortName: '未春化停滞',
     color: '#f87171',
     badge: '春化缺失',
-    description: '模拟极端暖冬/春播缺少 0–7℃ 低温（+9℃ 偏暖），春化天数不足，终生停留在营养苗期不抽穗！',
+    description: '模拟极端暖冬/春播缺少 0–5℃ 低温（+9.5℃ 偏暖），春化天数不足，终生停留在营养苗期不抽穗！',
     config: {
       crop: 'wheat',
       terrain: 'dryland',
@@ -91,15 +91,15 @@ const AGRONOMY_KEY_TERMS: KeySolarTermNote[] = [
     termIndex: 16,
     title: '寒露 · 适期播种建立冬前群体',
     proverb: '寒露种麦最当时',
-    mechanism: '冬小麦下限温度 Tb=3℃；寒露播种可利用冬前积温形成壮蘖，为安全越冬和单位面积有效穗数打基础。',
+    mechanism: '冬小麦下限温度 Tb=3.1℃；寒露播种可利用冬前积温形成壮蘖，为安全越冬和单位面积有效穗数打基础。',
     compareTip: '请引导学生观察 3D 农田：4 块田同步播种出苗，4 号地膜田地温更高、出苗势头最快。',
   },
   {
     termIndex: 23,
     title: '大寒 · 春化作用分水岭（课堂核心观察点）',
     proverb: '瑞雪兆丰年，春化定成穗',
-    mechanism: '半冬性冬小麦需 0–7℃ 低温 20–30 天完成春化（RVE→1.0）。2 号田因缺少低温春化，发育阶段将被生理锁定在营养生长期。',
-    compareTip: '此时 1/3/4 号田已完成春化蓄势待发，2 号未春化田虽然长叶茂密但缺乏拔节抽穗资格。',
+    mechanism: '冬性小麦春化需 0–5℃ 低温 40–50 天，模型按 45 天完成春化（RVE→1.0）。2 号田因缺少低温春化，发育阶段将被生理锁定在营养生长期。',
+    compareTip: '对照 1、3、4 号田累计的低温天数，检查春化完成事件在哪天出现。2 号田为什么迟迟没有完成？',
   },
   {
     termIndex: 5,
@@ -347,7 +347,7 @@ export const NJAU_COURSE_DEMOS: CourseDemoPreset[] = [
     chapterTitle: '第 4 章 · 麦类作物温光发育与群体质量调控',
     demoTitle: '冬小麦春化作用与四田管理对比演示',
     shortLessonLabel: '冬小麦·春化作用',
-    teachingGoal: '直观展示冬小麦 0–7℃ 低温春化对“营养生长→生殖生长”转化的决定作用，以及水旱错配与地膜增温对 LAI 和产量三要素的影响。',
+    teachingGoal: '直观展示冬小麦 0–5℃ 低温春化对“营养生长→生殖生长”转化的决定作用，以及水旱错配与地膜增温对 LAI 和产量三要素的影响。',
     visualFocusTip: '重点引导学生对比 1 号田（正常抽穗金黄成熟）与 2 号田（缺少低温春化，终生停留在绿色苗期无法抽穗）的 3D 株型差异。',
     focusPlotHint: { plotIndex: 1, label: '聚焦 2号未春化田' },
     teachingPreset: {

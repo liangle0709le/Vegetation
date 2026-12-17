@@ -1,6 +1,9 @@
 import * as THREE from 'three';
-import { ALL_INSECTS } from '../engine/bio/epidemiology';
-import { CropType } from '../types/simulation';
+import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import {ladyModel} from '../atlas/ladyModel.js';
+import {bodyParts} from '../atlas/animalModels.js';
+import { visitors } from './visitors';
+import type {FieldCrop} from '../school/fieldPlan.js';
 
 export interface CropPest {
   speciesKey: string;
@@ -11,17 +14,18 @@ export interface CropPest {
 }
 
 const pest = (speciesKey: string, arch?: string, larvalColor?: string): CropPest => {
-  const species = ALL_INSECTS.find(item => item.key === speciesKey)!;
+  const species = visitors[speciesKey]!;
   return {
     speciesKey,
     arch: arch ?? species.archetype,
     color: larvalColor ?? species.color,
-    length: THREE.MathUtils.clamp(species.sizeMm * 0.0025, 0.024, 0.12),
+    // Display-space sizes keep visitors visible. No physical length is inferred.
+    length: species.archetype==='locust'?0.09:(arch??species.archetype)==='caterpillar'?0.06:species.archetype==='stinkbug'?0.035:0.024,
     larva: (arch ?? species.archetype) === 'caterpillar',
   };
 };
 
-export const CROP_PESTS: Record<CropType, CropPest[]> = {
+export const CROP_PESTS: Partial<Record<FieldCrop, CropPest[]>> = {
   rice: [pest('brown-planthopper'), pest('rice-grasshopper'), pest('armyworm')],
   wheat: [pest('wheat-aphid'), pest('oriental-migratory-locust'), pest('armyworm')],
   rapeseed: [pest('cabbage-aphid'), pest('cabbage-butterfly', 'caterpillar', '#7AB648')],
@@ -33,6 +37,20 @@ export const CROP_PESTS: Record<CropType, CropPest[]> = {
   strawberry: [pest('spider-mite-two-spotted'), pest('western-flower-thrips'), pest('green-peach-aphid')],
   cucumber: [pest('cotton-aphid'), pest('melon-thrips'), pest('spider-mite-two-spotted')],
 };
+
+export function insectSelection(spawn:{arch:string;speciesKey?:string;larva?:boolean}){
+  if(!spawn.speciesKey)return spawn.arch;
+  return (spawn.larva?'larva:':'')+spawn.speciesKey;
+}
+
+export function insectLesson(key:string){
+  if(key==='honeybee-chinese')return {href:'./atlas.html?find=pollen#cucumber',label:'观察黄瓜传粉'};
+  if(key==='ladybug-seven')return {href:'./index.html#ladybird',label:'观察七星瓢虫生活史'};
+  if(key.endsWith('-aphid'))return {href:'./index.html#health-aphid',label:'观察蚜虫'};
+  if(key.startsWith('whitefly-'))return {href:'./index.html#health-fly',label:'观察粉虱'};
+  if(key.startsWith('spider-mite-'))return {href:'./index.html#health-mite',label:'观察叶螨'};
+  return {href:'./index.html#green',label:'去四田巡查'};
+}
 
 export const LADYBUG = pest('ladybug-seven');
 
@@ -122,14 +140,30 @@ export function updateCropAttachment(attachment: CropAttachment, time: number, s
   quaternion.setFromUnitVectors(up, normal).multiply(turn.setFromAxisAngle(up, heading));
 }
 
-export const PROCEDURAL_INSECTS = new Set(['planthopper', 'leafhopper', 'whitefly', 'thrips', 'mite', 'stinkbug']);
+export const PROCEDURAL_INSECTS = new Set(['aphid','ladybug','planthopper', 'leafhopper', 'whitefly', 'thrips', 'mite', 'stinkbug']);
 
 export function createCropInsectModel(arch: string, color: string): THREE.Group {
   const group = new THREE.Group();
+  if(['ladybug','aphid','whitefly','mite'].includes(arch)){
+    // Share the classroom anatomy. Rotate +Z (dorsal) to the leaf normal
+    // and scale by display length, not real-world body size.
+    const parts=arch==='ladybug'?ladyModel('adult',true):bodyParts(arch==='whitefly'?'fly':arch,true);
+    const geometry=mergeGeometries(parts);
+    group.userData.parts=[...new Set(parts.map(g=>g.name))];
+    for(const g of parts)g.dispose();
+    geometry.rotateX(-Math.PI/2);
+    geometry.computeBoundingBox();
+    const box=geometry.boundingBox!;
+    const length=box.max.z-box.min.z;
+    geometry.translate(0,-box.min.y,-(box.max.z+box.min.z)/2);
+    geometry.scale(1/length,1/length,1/length);
+    group.add(new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.61,side:THREE.DoubleSide})));
+    return group;
+  }
   const body = new THREE.MeshStandardMaterial({ color, roughness: 0.68 });
   const dark = new THREE.MeshStandardMaterial({ color: '#24271e', roughness: 0.8 });
-  const wing = ['whitefly', 'planthopper', 'leafhopper', 'thrips'].includes(arch)
-    ? new THREE.MeshStandardMaterial({ color: arch === 'whitefly' ? '#fffdf0' : color, roughness: 0.45, transparent: true, opacity: arch === 'whitefly' ? 0.95 : 0.72 })
+  const wing = ['planthopper', 'leafhopper', 'thrips'].includes(arch)
+    ? new THREE.MeshStandardMaterial({ color, roughness: 0.45, transparent: true, opacity: 0.72 })
     : body;
   const ellipsoid = (position: [number, number, number], scale: [number, number, number], material: THREE.Material) => {
     const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 6), material);
@@ -144,32 +178,28 @@ export function createCropInsectModel(arch: string, color: string): THREE.Group 
     mesh.quaternion.setFromUnitVectors(up, end.clone().sub(start).normalize());
     group.add(mesh);
   };
-  const mite = arch === 'mite';
   const slim = arch === 'thrips';
   const shield = arch === 'stinkbug';
-  const width = mite || shield ? 0.25 : slim ? 0.07 : 0.15;
-  ellipsoid([0, 0.15, 0.06], [width, mite ? 0.12 : 0.14, 0.34], body);
-  if (!mite) ellipsoid([0, 0.17, -0.3], [width * 0.8, 0.1, 0.12], body);
+  const width = shield ? 0.25 : slim ? 0.07 : 0.15;
+  ellipsoid([0, 0.15, 0.06], [width, 0.14, 0.34], body);
+  ellipsoid([0, 0.17, -0.3], [width * 0.8, 0.1, 0.12], body);
   for (const side of [-1, 1]) {
     ellipsoid([side * width * 0.66, 0.21, -0.35], [0.03, 0.035, 0.035], dark);
-    const count = mite ? 4 : 3;
+    const count = 3;
     for (let index = 0; index < count; index++) {
       const z = -0.2 + index * 0.15;
-      const reach = !mite && !slim && index === 2 ? 0.44 : width + 0.14;
+      const reach = !slim && index === 2 ? 0.44 : width + 0.14;
       const hip = new THREE.Vector3(side * width * 0.6, 0.13, z);
       const knee = new THREE.Vector3(side * reach, 0.15, z + 0.1);
       leg(hip, knee);
       leg(knee, new THREE.Vector3(side * (reach + 0.03), 0, z + 0.2));
     }
-    if (!mite) leg(new THREE.Vector3(side * 0.05, 0.2, -0.35), new THREE.Vector3(side * 0.16, 0.3, -0.55));
-    if (arch === 'whitefly') {
-      const w = ellipsoid([side * 0.2, 0.24, 0.07], [0.21, 0.028, 0.36], wing);
-      w.rotation.z = side * -0.3;
-    } else if (arch === 'planthopper' || arch === 'leafhopper' || slim) {
+    leg(new THREE.Vector3(side * 0.05, 0.2, -0.35), new THREE.Vector3(side * 0.16, 0.3, -0.55));
+    if (arch === 'planthopper' || arch === 'leafhopper' || slim) {
       const w = ellipsoid([side * width * 0.5, 0.25, 0.08], [width * 0.65, 0.025, 0.32], wing);
       w.rotation.z = side * -0.48;
     }
-    if (mite) ellipsoid([side * 0.16, 0.235, 0.03], [0.045, 0.026, 0.11], dark);
+
   }
   if (shield) {
     const scutellum = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.22, 3), dark);

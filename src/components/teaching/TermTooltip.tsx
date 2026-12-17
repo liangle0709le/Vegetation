@@ -47,8 +47,8 @@ export const AGRO_GLOSSARY: Record<AgroTermKey, AgroTermDef> = {
   },
   vernalization: {
     title: '春化作用',
-    plain: '冬小麦必须先经历一段 0–7℃ 低温“冻一冻”，春天才能拔节抽穗。',
-    academic: '半冬性冬小麦需 0–7℃ 累计 20–30 天完成春化（RVE→1.0）；若暖冬或春播未完成春化，将终生停留在营养苗期不结穗。',
+    plain: '冬小麦必须先经历一段 0–5℃ 低温“冻一冻”，春天才能拔节抽穗。',
+    academic: '冬性小麦春化条件为 0–5℃、40–50 天，本课以 45 天为准（RVE→1.0）；若暖冬或春播未完成春化，将终生停留在营养苗期不结穗。',
     ref: '[5][35]',
   },
   sundry: {

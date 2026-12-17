@@ -1,3 +1,4 @@
+import { WHEAT, riceTemperatures } from './cultivars';
 import {
   CropType,
   GrowthStage,
@@ -65,23 +66,21 @@ export const CROP_METADATA: Record<
 > = {
   rice: {
     label: '水稻 (Rice)',
-    baseTemp: 10,
-    optTemp: 28,
-    maxTemp: 38,
+    ...riceTemperatures,
     frostLimit: 8,
     preferPaddy: true,
     baseYield: 650,
-    summary: '喜温喜湿短日照水田主粮，分蘖期需浅水层蓄水，蜡熟期晒田，忌干旱与低温寒露风。',
+    summary: '有些稻种在旱地上，靠降雨获得水分。',
   },
   wheat: {
-    label: '冬小麦 (Winter Wheat)',
-    baseTemp: 0,
-    optTemp: 18,
-    maxTemp: 32,
+    label: '冬小麦 (冬性)',
+    baseTemp: WHEAT.baseTemp,
+    optTemp: 21,
+    maxTemp: 31,
     frostLimit: -12,
     preferPaddy: false,
     baseYield: 520,
-    summary: '耐寒越冬长日照旱粮，冬前形成半匍匐分蘖抗寒并完成低温春化，根系忌积水渍害。',
+    summary: '小麦能适应多种土壤，在排水良好、不易被水淹的地块表现更好。',
   },
   rapeseed: {
     label: '甘蓝型油菜 (Rapeseed)',
@@ -91,7 +90,7 @@ export const CROP_METADATA: Record<
     frostLimit: -6,
     preferPaddy: false,
     baseYield: 210,
-    summary: '江南标志性十字花科油料作物，冬前宽叶莲座开盘，春分灿烂盛花，忌水涝诱发菌核病。',
+    summary: '油菜有秋播和春播类型。观察叶片呈莲座状、出现花蕾和开花，能帮助判断生育期。',
   },
   maize: {
     label: '夏玉米 (Maize)',
@@ -101,7 +100,7 @@ export const CROP_METADATA: Record<
     frostLimit: 6,
     preferPaddy: false,
     baseYield: 620,
-    summary: '高秆 C4 高光效旱粮（株高 1.8m+），需光肥量大，若种在南排会遮挡北排矮秆作物采光。',
+    summary: '玉米植株较高，可能挡住其他作物的阳光。',
   },
   cotton: {
     label: '棉花 (Cotton)',
@@ -111,7 +110,7 @@ export const CROP_METADATA: Record<
     frostLimit: 4,
     preferPaddy: false,
     baseYield: 250,
-    summary: '喜温好光经济作物，花铃期怕连阴雨（落铃烂铃），后期吐絮需晴天干燥，忌早霜冻坏棉铃。',
+    summary: '陆地棉的棉铃里既有纤维，也有种子。',
   },
   soybean: {
     label: '大豆 (Soybean)',
@@ -121,7 +120,7 @@ export const CROP_METADATA: Record<
     frostLimit: 2,
     preferPaddy: false,
     baseYield: 200,
-    summary: '根瘤固氮养地作物，三出复叶，开花结荚期需水临界期最怕干旱，耐阴可与玉米间作套种。',
+    summary: '收毛豆要看豆粒是否饱满，收干豆则等豆荚在植株上成熟、干燥。',
   },
   eggplant: {
     label: '茄子 (Eggplant)',
@@ -131,7 +130,7 @@ export const CROP_METADATA: Record<
     frostLimit: 4,
     preferPaddy: false,
     baseYield: 4000,
-    summary: '喜温茄果类蔬菜，门茄坐果后层层分枝结果，大棚栽培可显著提前上市，怕涝与绵疫病。',
+    summary: '茄子能长出多个分枝，果实有光泽，不同品种的颜色有差异。',
   },
   tomato: {
     label: '设施番茄 (Tomato)',
@@ -141,7 +140,7 @@ export const CROP_METADATA: Record<
     frostLimit: 3,
     preferPaddy: false,
     baseYield: 4800,
-    summary: '典型设施吊蔓茄果蔬菜，喜温好光、需搭架整枝；设施保温可反季节上市，但闷棚高湿易诱发晚疫与灰霉病。',
+    summary: '有些番茄长成灌木状，有些像藤蔓。支架可以帮助茎承受果实的重量。',
   },
   strawberry: {
     label: '设施草莓 (Strawberry)',
@@ -151,7 +150,7 @@ export const CROP_METADATA: Record<
     frostLimit: -2,
     preferPaddy: false,
     baseYield: 1800,
-    summary: '经典高垄地膜设施浆果，5℃即可萌动，花期最怕低温冻花与棚内高湿灰霉/白粉病，需放风控湿并蜜蜂授粉。',
+    summary: '草莓会伸出细长的匍匐茎，匍匐茎能生根，长出新植株。',
   },
   cucumber: {
     label: '设施黄瓜 (Cucumber)',
@@ -161,7 +160,7 @@ export const CROP_METADATA: Record<
     frostLimit: 4,
     preferPaddy: false,
     baseYield: 5200,
-    summary: '设施人字架攀援瓜菜，浅根喜湿却怕积水烂根，结瓜期需水肥量大，棚内高湿闷热极易暴发霜霉病。',
+    summary: '黄瓜能用卷须攀爬，沿架子或铁丝网向上生长。',
   },
 };
 
@@ -187,7 +186,7 @@ export const TERRAIN_METADATA: Record<
     lightTransmittance: 1.0,
     ventilationScore: 0.9,
     envStability: 1.0,
-    desc: '青黑水稻土配独立浅水层，专为水稻等水生作物打造；若误种旱粮会导致烂根渍害。',
+    desc: '有的稻田会在施肥前排水，施肥后再恢复水层。',
   },
   dryland: {
     label: '旱地高畦板块 (排水垄沟)',
@@ -196,7 +195,7 @@ export const TERRAIN_METADATA: Record<
     lightTransmittance: 1.0,
     ventilationScore: 0.95,
     envStability: 1.0,
-    desc: '12 道南北向高畦厢沟，沥水透气防渍害，适配小麦、油菜、玉米等大田旱作。',
+    desc: '大雨时，略微隆起的畦顶有助于减少表面积水。',
   },
   mulch: {
     label: '地膜滴灌板块 (增温保墒)',
@@ -205,7 +204,7 @@ export const TERRAIN_METADATA: Record<
     lightTransmittance: 1.0,
     ventilationScore: 0.92,
     envStability: 1.04,
-    desc: '银黑双色塑料地膜宽畦 + PE 水肥一体化滴灌管，地温提升约 2°C、减少蒸发并抑草。',
+    desc: '地膜能减少土表水分蒸发。作物通过叶片散失的水分却可能增加。',
   },
   greenhouse: {
     label: '塑料大棚 (单跨卷膜拱棚)',
@@ -214,7 +213,7 @@ export const TERRAIN_METADATA: Record<
     lightTransmittance: 0.78,
     ventilationScore: 0.42,
     envStability: 0.98,
-    desc: '经典高拱镀锌钢管骨架 + 两侧卷膜通风口 + 透光 PO 膜，成本经济，广泛用于春提早与秋延后蔬菜栽培。',
+    desc: '侧窗可以卷起开启，侧窗和顶窗的开合都会影响通风。',
   },
   solar_greenhouse: {
     label: '日光温室 (蓄热北墙+操作间)',
@@ -223,7 +222,7 @@ export const TERRAIN_METADATA: Record<
     lightTransmittance: 0.85,
     ventilationScore: 0.52,
     envStability: 1.06,
-    desc: '中国特色蓄热北墙 + 半拱钢架 + 卷帘保温被 + 东侧缓冲耳房操作间，严冬不加温即可高效生产番茄/草莓。',
+    desc: '北墙能蓄热和放热。仅凭这面墙，不能判断严冬是否需要额外供暖。',
   },
   glass_greenhouse: {
     label: '玻璃连栋温室 (湿帘风机+顶开窗)',
@@ -232,7 +231,7 @@ export const TERRAIN_METADATA: Record<
     lightTransmittance: 0.94,
     ventilationScore: 0.88,
     envStability: 1.12,
-    desc: '现代 Venlo 三连跨玻璃幕墙 + 北侧蜂窝湿帘 + 南侧负压轴流风机 + 顶开窗通风，透光均匀、温湿可控。',
+    desc: '文洛型温室的屋顶可以设置一长排连在一起的通风窗，帮助空气流通。',
   },
   multispan_film_greenhouse: {
     label: '连栋薄膜温室 (三跨圆拱膜)',
@@ -241,7 +240,7 @@ export const TERRAIN_METADATA: Record<
     lightTransmittance: 0.82,
     ventilationScore: 0.60,
     envStability: 1.03,
-    desc: '三连跨镀锌圆拱骨架 + 天沟排水 + 透光农膜，室内空间开阔、土地利用率高，适合规模化设施蔬菜生产。',
+    desc: '连栋温室可以采用相连的拱形屋顶，常见覆盖材料有塑料薄膜。',
   },
   pc_sheet_greenhouse: {
     label: 'PC阳光板温室 (中空聚碳酸酯)',
@@ -250,7 +249,7 @@ export const TERRAIN_METADATA: Record<
     lightTransmittance: 0.84,
     ventilationScore: 0.76,
     envStability: 1.07,
-    desc: '双层中空 PC 阳光板覆盖，保温隔热性能优于单层玻璃、抗冰雹冲击且漫散射光柔和均匀。',
+    desc: '阳光板可以由两层聚碳酸酯制成。板材的透光数据只描述所测材料。',
   },
   sawtooth_greenhouse: {
     label: '锯齿形温室 (自然拔风排热)',
@@ -259,7 +258,7 @@ export const TERRAIN_METADATA: Record<
     lightTransmittance: 0.81,
     ventilationScore: 0.95,
     envStability: 1.04,
-    desc: '不对称锯齿屋面配合顶部垂直防虫网常开通气口，利用热压自然拔风降温除湿，适合华南高温高湿地区。',
+    desc: '研究锯齿形温室自然通风时，可以比较不同的顶窗和侧窗开度，还要考虑室外风速。',
   },
   photovoltaic_greenhouse: {
     label: '光伏温室 (农光互补发电)',
@@ -268,7 +267,7 @@ export const TERRAIN_METADATA: Record<
     lightTransmittance: 0.70,
     ventilationScore: 0.72,
     envStability: 0.93,
-    desc: '南坡间歇铺设晶硅太阳能光伏板阵列 + 东侧逆变配电箱，实现棚顶清洁发电与棚下适度遮荫种植双收益。',
+    desc: '有些农光互补项目在光伏板下方或板排之间种植作物，实际布局因地而异。',
   },
   geodesic_dome_greenhouse: {
     label: '穹顶温室 (测地线球壳生态)',
@@ -277,12 +276,12 @@ export const TERRAIN_METADATA: Record<
     lightTransmittance: 0.91,
     ventilationScore: 0.82,
     envStability: 1.10,
-    desc: '测地线三角网格球形穹顶结构，相同容积下散热表面积最小、抗强风大雪且 360° 全向均匀采光。',
+    desc: '测地线穹顶近似半球形。沿着骨架看，可以找到一个个三角形。',
   },
 };
 
 // Teaching-model heat sums at the start of each stage, followed by the end of maturity.
-const STAGE_HEAT: Record<CropType, readonly [number, number, number, number, number, number]> = {
+export const STAGE_HEAT: Record<CropType, readonly [number, number, number, number, number, number]> = {
   rice: [0, 450, 1000, 1900, 2650, 3000],
   wheat: [0, 300, 800, 1400, 1850, 2150],
   rapeseed: [0, 320, 850, 1400, 1850, 2150],
@@ -300,6 +299,7 @@ const TERMS_BY_DATE = [...SOLAR_TERMS].sort((a, b) => b.dayOfYear - a.dayOfYear)
 export function setGrowthStage(crop: CropType, stage: GrowthStage, progress = 0) {
   const heat = STAGE_HEAT[crop];
   return {
+    atlasPhase: undefined,
     growthStage: stage,
     stageProgress: progress,
     accumulatedTemp: Math.round((heat[stage] + (heat[stage + 1] - heat[stage]) * progress) * 10) / 10,
@@ -502,7 +502,7 @@ export function advanceSimulation(state: SimulationState, days: number): Simulat
     const stage = (thresholds.slice(1, 5).filter((threshold) => accumulatedTemp >= threshold).length) as GrowthStage;
     const stageProgress = (accumulatedTemp - thresholds[stage]) / (thresholds[stage + 1] - thresholds[stage]);
 
-    return { ...plot, accumulatedTemp, growthStage: stage, stageProgress };
+    return { ...plot, atlasPhase: undefined, accumulatedTemp, growthStage: stage, stageProgress };
   }) as SimulationState['plots'];
 
   return evaluateSimulation({

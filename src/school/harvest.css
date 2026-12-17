@@ -1,0 +1,22 @@
+.harvest #earKey,.harvest #farmError{display:block;margin-top:8px}
+.harvest #earPredict{padding:14px 16px;border-radius:12px;background:#edf3e6}
+.harvest #earPredict .chips{margin-top:10px}
+.harvest .yieldBar{grid-template-columns:3em minmax(0,1fr) 4.5em}
+.harvest .yieldBar:nth-of-type(2) i{background:#ad5313}
+.harvest .yieldBar:nth-of-type(3) i{background:#2d6499}
+.harvest .yieldBar:nth-of-type(4) i{background:#834692}
+#earResults{margin-top:16px;border-top:1px solid var(--line)}
+#earEquation{font-variant-numeric:tabular-nums;background:#f3f1e6;padding:12px 16px;margin-top:10px;border-radius:12px}
+#earEquation div+div{display:flex;gap:6px 22px;flex-wrap:wrap;margin-top:8px}
+#earVerdict{color:var(--green);font-weight:bold}
+@media(max-width:500px){
+ .harvest #earPredict{padding:9px}
+ .harvest #earPredict button,.harvest #earTraits button{padding:7px 10px}
+ .harvest .yieldBar{margin:8px 0}
+ .harvest #farm .row{font-size:14px}
+ .harvest #allFarm{padding:7px 10px}
+}
+
+#grainLesson .yieldBar{grid-template-columns:2.5em minmax(0,1fr) 5em}
+#grainLesson .chips{margin:12px 0}
+#grainLesson .actions a{overflow-wrap:anywhere}

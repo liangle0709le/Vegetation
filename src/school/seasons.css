@@ -1,0 +1,36 @@
+.seasons .seasonModes{margin-bottom:18px}
+.seasons .timeHeading{margin:12px 0 0}
+.seasons .seasonRow{border-bottom:1px solid var(--line);padding-top:8px;min-width:0}
+.seasonRow>div{display:grid;grid-template-columns:1.5em minmax(0,1fr) auto;gap:5px;align-items:center;font-size:14px}
+.seasonRow select,.seasonRow>div span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.seasonRow select,.seasonRow button,.seasons .timeHeading button{font-size:14px;padding:5px 8px}
+.seasonRow button.seasonTrack{display:block;position:relative;width:calc(100% - 16px);height:34px;padding:0;margin:0 8px;border:0;touch-action:manipulation}
+.seasonTrack:before,.seasonTrack:after,.seasonTrack i{position:absolute;content:''}
+.seasonTrack:before{top:calc(50% - 1px);left:0;right:0;height:2px;background:linear-gradient(to right,#287057 var(--cursor),#cbd5c6 var(--cursor))}
+.seasonTrack:after{left:var(--cursor);top:5px;bottom:5px;border-left:2px solid #af5818;transform:translateX(-1px)}
+.seasonTrack i{top:50%;width:9px;height:9px;border-radius:50%;background:var(--paper);border:2px solid #749281;transform:translate(-50%,-50%)}
+.seasonTrack i.passed{border-color:#17523d;background:#17523d}
+.seasons .beds button.unreported canvas{visibility:hidden}
+.seasons .beds button.unreported{background:repeating-linear-gradient(45deg,#324c43 0 9px,#3c5b50 9px 18px)}
+.seasons .beds button.currentSite{outline:3px solid #c6802d;outline-offset:-3px}
+.seasons .beds span{pointer-events:none}
+#siteCard{min-height:128px;line-height:1.5;margin:8px 0 0}
+#siteCard p{margin:4px 0}
+#siteCard div{margin-top:3px}
+.compareEvents{margin:18px 0 22px;border-block:1px solid var(--line);padding:18px 0}
+#eventDates{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:8px 0 14px}
+#eventDates button{display:grid;text-align:left;gap:2px}
+#seasonAnswer,#seasonGuess{margin:12px 0}
+#seasonGuess{display:flex;flex-wrap:wrap;gap:8px}
+#savedDates{margin-left:12px}
+@media(max-width:690px){
+ .seasons .seasonModes,.seasons .chips{gap:6px}
+ .seasons button,.seasons .chips button{font-size:14px;padding:6px 9px}
+ .seasons .seasonModes a{font-size:14px}
+ .seasons .timeHeading{gap:4px}
+ .seasons #farm .beds button{padding:0}
+ .seasons #farm .beds span{font-size:11px;padding:2px 4px;white-space:nowrap}
+ #eventDates{grid-template-columns:1fr 1fr}
+ .seasonRow select{font-size:13px;padding:5px 2px}
+ .compareEvents h2{font-size:16px}
+}

@@ -1,0 +1,1461 @@
+{
+ "dataset": "https://doi.org/10.15468/39omei",
+ "date": "2026-12-15",
+ "matches": {
+  "Agrobacterium tumefaciens": {
+   "usageKey": 9333004,
+   "canonicalName": "Agrobacterium tumefaciens",
+   "rank": "SPECIES",
+   "status": "DOUBTFUL",
+   "matchType": "EXACT",
+   "confidence": 97
+  },
+  "Albugo candida": {
+   "usageKey": 3203258,
+   "canonicalName": "Albugo candida",
+   "rank": "SPECIES",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 98
+  },
+  "Alternaria": {
+   "usageKey": 7388975,
+   "canonicalName": "Alternaria",
+   "rank": "GENUS",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 94
+  },
+  "Alternaria brassicae": {
+   "usageKey": 2616257,
+   "canonicalName": "Alternaria brassicae",
+   "rank": "SPECIES",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 97
+  },
+  "Alternaria kikuchiana": {
+   "usageKey": 2616287,
+   "acceptedUsageKey": 12206489,
+   "canonicalName": "Alternaria kikuchiana",
+   "rank": "SPECIES",
+   "status": "SYNONYM",
+   "matchType": "EXACT",
+   "confidence": 98
+  },
+  "Alternaria mali": {
+   "usageKey": 2616157,
+   "canonicalName": "Alternaria mali",
+   "rank": "SPECIES",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 99
+  },
+  "Alternaria solani": {
+   "usageKey": 2616205,
+   "canonicalName": "Alternaria solani",
+   "rank": "SPECIES",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 97
+  },
+  "Aphelenchoides besseyi": {
+   "usageKey": 4559429,
+   "canonicalName": "Aphelenchoides besseyi",
+   "rank": "SPECIES",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 99
+  },
+  "Ascochyta gossypii": {
+   "usageKey": 3281822,
+   "canonicalName": "Didymellaceae",
+   "rank": "FAMILY",
+   "status": "ACCEPTED",
+   "matchType": "HIGHERRANK",
+   "confidence": 97
+  },
+  "Aspergillus": {
+   "matchType": "NONE"
+  },
+  "Bipolaris maydis": {
+   "usageKey": 2615950,
+   "acceptedUsageKey": 2615946,
+   "canonicalName": "Bipolaris maydis",
+   "rank": "SPECIES",
+   "status": "SYNONYM",
+   "matchType": "EXACT",
+   "confidence": 98
+  },
+  "Bipolaris oryzae": {
+   "usageKey": 2615973,
+   "canonicalName": "Bipolaris oryzae",
+   "rank": "SPECIES",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 99
+  },
+  "Blumeria graminis": {
+   "usageKey": 2578272,
+   "canonicalName": "Blumeria graminis",
+   "rank": "SPECIES",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 99
+  },
+  "Botryosphaeria dothidea": {
+   "usageKey": 2611548,
+   "canonicalName": "Botryosphaeria dothidea",
+   "rank": "SPECIES",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 99
+  },
+  "Botrytis cinerea": {
+   "usageKey": 2583139,
+   "canonicalName": "Botrytis cinerea",
+   "rank": "SPECIES",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 98
+  },
+  "Ceratocystis fimbriata": {
+   "usageKey": 5252354,
+   "canonicalName": "Ceratocystis fimbriata",
+   "rank": "SPECIES",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 97
+  },
+  "Cercospora arachidicola": {
+   "usageKey": 5264558,
+   "canonicalName": "Cercospora arachidicola",
+   "rank": "SPECIES",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 99
+  },
+  "Cercospora zeae-maydis": {
+   "usageKey": 5264592,
+   "canonicalName": "Cercospora zeae-maydis",
+   "rank": "SPECIES",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 99
+  },
+  "Cladosporium carpophilum": {
+   "usageKey": 2617469,
+   "acceptedUsageKey": 5262839,
+   "canonicalName": "Cladosporium carpophilum",
+   "rank": "SPECIES",
+   "status": "SYNONYM",
+   "matchType": "EXACT",
+   "confidence": 98
+  },
+  "Clavibacter sepedonicus": {
+   "usageKey": 10808630,
+   "canonicalName": "Clavibacter sepedonicus",
+   "rank": "SPECIES",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 99
+  },
+  "Colletotrichum": {
+   "usageKey": 2563219,
+   "canonicalName": "Colletotrichum",
+   "rank": "GENUS",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 94
+  },
+  "Colletotrichum camelliae": {
+   "usageKey": 2568911,
+   "acceptedUsageKey": 2568873,
+   "canonicalName": "Colletotrichum camelliae",
+   "rank": "SPECIES",
+   "status": "SYNONYM",
+   "matchType": "EXACT",
+   "confidence": 98
+  },
+  "Colletotrichum fructicola": {
+   "usageKey": 7600711,
+   "canonicalName": "Colletotrichum fructicola",
+   "rank": "SPECIES",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 99
+  },
+  "Colletotrichum gloeosporioides": {
+   "usageKey": 2569005,
+   "canonicalName": "Colletotrichum gloeosporioides",
+   "rank": "SPECIES",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 99
+  },
+  "Colletotrichum gossypii": {
+   "usageKey": 2568773,
+   "canonicalName": "Colletotrichum gossypii",
+   "rank": "SPECIES",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 99
+  },
+  "Colletotrichum orbiculare": {
+   "usageKey": 8128632,
+   "canonicalName": "Colletotrichum orbiculare",
+   "rank": "SPECIES",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 98
+  },
+  "Coniella diplodiella": {
+   "usageKey": 5252608,
+   "canonicalName": "Coniella diplodiella",
+   "rank": "SPECIES",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 99
+  },
+  "Curvularia lunata": {
+   "usageKey": 2616016,
+   "canonicalName": "Curvularia lunata",
+   "rank": "SPECIES",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 99
+  },
+  "Diaporthe citri": {
+   "usageKey": 2567738,
+   "canonicalName": "Diaporthe citri",
+   "rank": "SPECIES",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 99
+  },
+  "Ditylenchus destructor": {
+   "usageKey": 4555875,
+   "canonicalName": "Ditylenchus destructor",
+   "rank": "SPECIES",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 99
+  },
+  "Elsinoe ampelina": {
+   "usageKey": 5894340,
+   "canonicalName": "Elsinoe ampelina",
+   "rank": "SPECIES",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 99
+  },
+  "Elsinoe fawcettii": {
+   "usageKey": 2613163,
+   "canonicalName": "Elsinoe fawcettii",
+   "rank": "SPECIES",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 99
+  },
+  "Erysiphe necator": {
+   "usageKey": 2578415,
+   "canonicalName": "Erysiphe necator",
+   "rank": "SPECIES",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 99
+  },
+  "Exobasidium vexans": {
+   "usageKey": 2513221,
+   "canonicalName": "Exobasidium vexans",
+   "rank": "SPECIES",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 99
+  },
+  "Exserohilum turcicum": {
+   "usageKey": 2616982,
+   "canonicalName": "Exserohilum turcicum",
+   "rank": "SPECIES",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 99
+  },
+  "Fusarium": {
+   "usageKey": 2554026,
+   "canonicalName": "Fusarium",
+   "rank": "GENUS",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 94
+  },
+  "Fusarium fujikuroi": {
+   "usageKey": 5252216,
+   "canonicalName": "Fusarium fujikuroi",
+   "rank": "SPECIES",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 99
+  },
+  "Fusarium graminearum": {
+   "usageKey": 5251676,
+   "canonicalName": "Fusarium graminearum",
+   "rank": "SPECIES",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 99
+  },
+  "Gaeumannomyces graminis": {
+   "usageKey": 3456755,
+   "canonicalName": "Gaeumannomyces graminis",
+   "rank": "SPECIES",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 99
+  },
+  "Glomerella": {
+   "usageKey": 2568964,
+   "canonicalName": "Glomerella",
+   "rank": "GENUS",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 94
+  },
+  "Gymnosporangium haraeanum": {
+   "usageKey": 2516158,
+   "acceptedUsageKey": 2516155,
+   "canonicalName": "Gymnosporangium haraeanum",
+   "rank": "SPECIES",
+   "status": "SYNONYM",
+   "matchType": "EXACT",
+   "confidence": 98
+  },
+  "Gymnosporangium yamadae": {
+   "usageKey": 2516147,
+   "canonicalName": "Gymnosporangium yamadae",
+   "rank": "SPECIES",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 97
+  },
+  "Heterodera glycines": {
+   "usageKey": 5188671,
+   "canonicalName": "Heterodera glycines",
+   "rank": "SPECIES",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 99
+  },
+  "Hyaloperonospora parasitica": {
+   "usageKey": 3203913,
+   "canonicalName": "Hyaloperonospora parasitica",
+   "rank": "SPECIES",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 99
+  },
+  "Magnaporthe oryzae": {
+   "usageKey": 2569259,
+   "acceptedUsageKey": 2569273,
+   "canonicalName": "Magnaporthe oryzae",
+   "rank": "SPECIES",
+   "status": "SYNONYM",
+   "matchType": "EXACT",
+   "confidence": 98
+  },
+  "Marssonina coronaria": {
+   "usageKey": 3490249,
+   "acceptedUsageKey": 12251738,
+   "canonicalName": "Marssonina coronariae",
+   "rank": "SPECIES",
+   "status": "SYNONYM",
+   "matchType": "FUZZY",
+   "confidence": 96
+  },
+  "Meloidogyne incognita": {
+   "usageKey": 4556282,
+   "canonicalName": "Meloidogyne incognita",
+   "rank": "SPECIES",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 99
+  },
+  "Microdochium nivale": {
+   "usageKey": 3464089,
+   "canonicalName": "Microdochium nivale",
+   "rank": "SPECIES",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 99
+  },
+  "Monilinia fructicola": {
+   "usageKey": 2583315,
+   "canonicalName": "Monilinia fructicola",
+   "rank": "SPECIES",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 99
+  },
+  "Mycosphaerella sentina": {
+   "usageKey": 2622101,
+   "acceptedUsageKey": 2622098,
+   "canonicalName": "Mycosphaerella sentina",
+   "rank": "SPECIES",
+   "status": "SYNONYM",
+   "matchType": "EXACT",
+   "confidence": 98
+  },
+  "Nothopassalora personata": {
+   "usageKey": 10715367,
+   "canonicalName": "Nothopassalora personata",
+   "rank": "SPECIES",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 99
+  },
+  "Parastagonospora nodorum": {
+   "usageKey": 7453827,
+   "canonicalName": "Parastagonospora nodorum",
+   "rank": "SPECIES",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 99
+  },
+  "Passalora fulva": {
+   "usageKey": 2624633,
+   "acceptedUsageKey": 5265337,
+   "canonicalName": "Passalora fulva",
+   "rank": "SPECIES",
+   "status": "SYNONYM",
+   "matchType": "EXACT",
+   "confidence": 98
+  },
+  "Pectobacterium carotovorum": {
+   "usageKey": 8838874,
+   "canonicalName": "Pectobacterium carotovorum",
+   "rank": "SPECIES",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 99
+  },
+  "Peronospora manshurica": {
+   "usageKey": 3203807,
+   "canonicalName": "Peronospora manshurica",
+   "rank": "SPECIES",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 99
+  },
+  "Phakopsora pachyrhizi": {
+   "usageKey": 2514154,
+   "canonicalName": "Phakopsora pachyrhizi",
+   "rank": "SPECIES",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 99
+  },
+  "Phomopsis vexans": {
+   "usageKey": 5253174,
+   "acceptedUsageKey": 2567937,
+   "canonicalName": "Phomopsis vexans",
+   "rank": "SPECIES",
+   "status": "SYNONYM",
+   "matchType": "EXACT",
+   "confidence": 98
+  },
+  "Phyllactinia moricola": {
+   "usageKey": 5495249,
+   "canonicalName": "Phyllactinia moricola",
+   "rank": "SPECIES",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 99
+  },
+  "Phyllosticta gossypina": {
+   "usageKey": 3516498,
+   "canonicalName": "Phyllosticta gossypii",
+   "rank": "SPECIES",
+   "status": "ACCEPTED",
+   "matchType": "FUZZY",
+   "confidence": 93
+  },
+  "Phytophthora capsici": {
+   "usageKey": 3203693,
+   "canonicalName": "Phytophthora capsici",
+   "rank": "SPECIES",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 99
+  },
+  "Phytophthora infestans": {
+   "usageKey": 3203716,
+   "canonicalName": "Phytophthora infestans",
+   "rank": "SPECIES",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 99
+  },
+  "Plasmodiophora brassicae": {
+   "usageKey": 7949999,
+   "canonicalName": "Plasmodiophora brassicae",
+   "rank": "SPECIES",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 99
+  },
+  "Plasmopara viticola": {
+   "usageKey": 3204123,
+   "canonicalName": "Plasmopara viticola",
+   "rank": "SPECIES",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 99
+  },
+  "Podosphaera leucotricha": {
+   "usageKey": 5255338,
+   "canonicalName": "Podosphaera leucotricha",
+   "rank": "SPECIES",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 99
+  },
+  "Podosphaera xanthii": {
+   "usageKey": 5255374,
+   "acceptedUsageKey": 5255391,
+   "canonicalName": "Podosphaera xanthii",
+   "rank": "SPECIES",
+   "status": "SYNONYM",
+   "matchType": "EXACT",
+   "confidence": 98
+  },
+  "Pseudocercosporella capsellae": {
+   "usageKey": 2620776,
+   "acceptedUsageKey": 9806712,
+   "canonicalName": "Pseudocercosporella capsellae",
+   "rank": "SPECIES",
+   "status": "SYNONYM",
+   "matchType": "EXACT",
+   "confidence": 98
+  },
+  "Pseudoperonospora cubensis": {
+   "usageKey": 3204007,
+   "canonicalName": "Pseudoperonospora cubensis",
+   "rank": "SPECIES",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 99
+  },
+  "Puccinia arachidis": {
+   "usageKey": 2514951,
+   "canonicalName": "Puccinia arachidis",
+   "rank": "SPECIES",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 99
+  },
+  "Puccinia graminis": {
+   "usageKey": 2514501,
+   "canonicalName": "Puccinia graminis",
+   "rank": "SPECIES",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 97
+  },
+  "Puccinia sorghi": {
+   "usageKey": 2514966,
+   "canonicalName": "Puccinia sorghi",
+   "rank": "SPECIES",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 99
+  },
+  "Puccinia striiformis": {
+   "usageKey": 3377675,
+   "canonicalName": "Puccinia striiformis",
+   "rank": "SPECIES",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 99
+  },
+  "Puccinia triticina": {
+   "usageKey": 2514732,
+   "acceptedUsageKey": 7778821,
+   "canonicalName": "Puccinia triticina",
+   "rank": "SPECIES",
+   "status": "SYNONYM",
+   "matchType": "EXACT",
+   "confidence": 98
+  },
+  "Pythium": {
+   "usageKey": 3202728,
+   "canonicalName": "Pythium",
+   "rank": "GENUS",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 94
+  },
+  "Ralstonia solanacearum": {
+   "usageKey": 3219898,
+   "canonicalName": "Ralstonia solanacearum",
+   "rank": "SPECIES",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 99
+  },
+  "Rhizoctonia cerealis": {
+   "usageKey": 2555123,
+   "acceptedUsageKey": 2555144,
+   "canonicalName": "Rhizoctonia cerealis",
+   "rank": "SPECIES",
+   "status": "SYNONYM",
+   "matchType": "EXACT",
+   "confidence": 98
+  },
+  "Rhizoctonia solani": {
+   "usageKey": 2555201,
+   "canonicalName": "Rhizoctonia solani",
+   "rank": "SPECIES",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 99
+  },
+  "Sclerotinia sclerotiorum": {
+   "usageKey": 2583154,
+   "canonicalName": "Sclerotinia sclerotiorum",
+   "rank": "SPECIES",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 99
+  },
+  "Sporisorium reilianum": {
+   "usageKey": 2556044,
+   "canonicalName": "Sporisorium reilianum",
+   "rank": "SPECIES",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 99
+  },
+  "Stagonosporopsis": {
+   "usageKey": 2615463,
+   "canonicalName": "Stagonosporopsis",
+   "rank": "GENUS",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 94
+  },
+  "Streptomyces scabies": {
+   "usageKey": 11261700,
+   "acceptedUsageKey": 7684839,
+   "canonicalName": "Streptomyces scabies",
+   "rank": "SPECIES",
+   "status": "SYNONYM",
+   "matchType": "EXACT",
+   "confidence": 98
+  },
+  "Taphrina deformans": {
+   "usageKey": 2593065,
+   "canonicalName": "Taphrina deformans",
+   "rank": "SPECIES",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 99
+  },
+  "Tilletia barclayana": {
+   "usageKey": 2513423,
+   "canonicalName": "Tilletia barclayana",
+   "rank": "SPECIES",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 99
+  },
+  "Trichothecium": {
+   "usageKey": 2561976,
+   "canonicalName": "Trichothecium",
+   "rank": "GENUS",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 94
+  },
+  "Ustilaginoidea virens": {
+   "usageKey": 2562479,
+   "canonicalName": "Ustilaginoidea virens",
+   "rank": "SPECIES",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 99
+  },
+  "Ustilago maydis": {
+   "usageKey": 8092646,
+   "canonicalName": "Ustilago maydis",
+   "rank": "SPECIES",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 97
+  },
+  "Ustilago tritici": {
+   "usageKey": 2557496,
+   "canonicalName": "Ustilago tritici",
+   "rank": "SPECIES",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 97
+  },
+  "Valsa mali": {
+   "usageKey": 5252669,
+   "acceptedUsageKey": 2566235,
+   "canonicalName": "Valsa mali",
+   "rank": "SPECIES",
+   "status": "SYNONYM",
+   "matchType": "EXACT",
+   "confidence": 98
+  },
+  "Venturia nashicola": {
+   "usageKey": 5262815,
+   "canonicalName": "Venturia nashicola",
+   "rank": "SPECIES",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 99
+  },
+  "Verticillium dahliae": {
+   "usageKey": 2569149,
+   "canonicalName": "Verticillium dahliae",
+   "rank": "SPECIES",
+   "status": "ACCEPTED",
+   "matchType": "EXACT",
+   "confidence": 99
+  },
+  "Wilsonomyces": {
+   "usageKey": 2624674,
+   "canonicalName": "Wilsonomyces",
+   "rank": "GENUS",
+   "status": "DOUBTFUL",
+   "matchType": "EXACT",
+   "confidence": 92
+  }
+ },
+ "taxa": {
+  "10715367": {
+   "key": 10715367,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Nothopassalora personata",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "10808630": {
+   "key": 10808630,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Clavibacter sepedonicus",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "11261700": {
+   "key": 11261700,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Streptomyces scabies",
+   "rank": "SPECIES",
+   "taxonomicStatus": "SYNONYM",
+   "acceptedKey": 7684839
+  },
+  "12206489": {
+   "key": 12206489,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Alternaria gaisen",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "2513221": {
+   "key": 2513221,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Exobasidium vexans",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "2513423": {
+   "key": 2513423,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Tilletia barclayana",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "2514154": {
+   "key": 2514154,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Phakopsora pachyrhizi",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "2514501": {
+   "key": 2514501,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Puccinia graminis",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "2514732": {
+   "key": 2514732,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Puccinia triticina",
+   "rank": "SPECIES",
+   "taxonomicStatus": "SYNONYM",
+   "acceptedKey": 7778821
+  },
+  "2514951": {
+   "key": 2514951,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Puccinia arachidis",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "2514966": {
+   "key": 2514966,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Puccinia sorghi",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "2516147": {
+   "key": 2516147,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Gymnosporangium yamadae",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "2516155": {
+   "key": 2516155,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Gymnosporangium asiaticum",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "2516158": {
+   "key": 2516158,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Gymnosporangium haraeanum",
+   "rank": "SPECIES",
+   "taxonomicStatus": "SYNONYM",
+   "acceptedKey": 2516155
+  },
+  "2554026": {
+   "key": 2554026,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Fusarium",
+   "rank": "GENUS",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "2555123": {
+   "key": 2555123,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Rhizoctonia cerealis",
+   "rank": "SPECIES",
+   "taxonomicStatus": "SYNONYM",
+   "acceptedKey": 2555144
+  },
+  "2555144": {
+   "key": 2555144,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Ceratobasidium cereale",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "2555201": {
+   "key": 2555201,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Rhizoctonia solani",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "2556044": {
+   "key": 2556044,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Sporisorium reilianum",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "2557496": {
+   "key": 2557496,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Ustilago tritici",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "2561976": {
+   "key": 2561976,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Trichothecium",
+   "rank": "GENUS",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "2562479": {
+   "key": 2562479,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Ustilaginoidea virens",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "2563219": {
+   "key": 2563219,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Colletotrichum",
+   "rank": "GENUS",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "2566235": {
+   "key": 2566235,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Cytospora mali",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "2567738": {
+   "key": 2567738,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Diaporthe citri",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "2567937": {
+   "key": 2567937,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Diaporthe vexans",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "2568773": {
+   "key": 2568773,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Colletotrichum gossypii",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "2568873": {
+   "key": 2568873,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Colletotrichum coccodes",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "2568911": {
+   "key": 2568911,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Colletotrichum camelliae",
+   "rank": "SPECIES",
+   "taxonomicStatus": "SYNONYM",
+   "acceptedKey": 2568873
+  },
+  "2568964": {
+   "key": 2568964,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Glomerella",
+   "rank": "GENUS",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "2569005": {
+   "key": 2569005,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Colletotrichum gloeosporioides",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "2569149": {
+   "key": 2569149,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Verticillium dahliae",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "2569259": {
+   "key": 2569259,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Magnaporthe oryzae",
+   "rank": "SPECIES",
+   "taxonomicStatus": "HETEROTYPIC_SYNONYM",
+   "acceptedKey": 2569273
+  },
+  "2569273": {
+   "key": 2569273,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Pyricularia oryzae",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "2578272": {
+   "key": 2578272,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Blumeria graminis",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "2578415": {
+   "key": 2578415,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Erysiphe necator",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "2583139": {
+   "key": 2583139,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Botrytis cinerea",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "2583154": {
+   "key": 2583154,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Sclerotinia sclerotiorum",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "2583315": {
+   "key": 2583315,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Monilinia fructicola",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "2593065": {
+   "key": 2593065,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Taphrina deformans",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "2611548": {
+   "key": 2611548,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Botryosphaeria dothidea",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "2613163": {
+   "key": 2613163,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Elsinoe fawcettii",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "2615463": {
+   "key": 2615463,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Stagonosporopsis",
+   "rank": "GENUS",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "2615946": {
+   "key": 2615946,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Cochliobolus heterostrophus",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "2615950": {
+   "key": 2615950,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Bipolaris maydis",
+   "rank": "SPECIES",
+   "taxonomicStatus": "SYNONYM",
+   "acceptedKey": 2615946
+  },
+  "2615973": {
+   "key": 2615973,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Bipolaris oryzae",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "2616016": {
+   "key": 2616016,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Curvularia lunata",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "2616157": {
+   "key": 2616157,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Alternaria mali",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "2616205": {
+   "key": 2616205,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Alternaria solani",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "2616257": {
+   "key": 2616257,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Alternaria brassicae",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "2616287": {
+   "key": 2616287,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Alternaria kikuchiana",
+   "rank": "SPECIES",
+   "taxonomicStatus": "SYNONYM",
+   "acceptedKey": 12206489
+  },
+  "2616982": {
+   "key": 2616982,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Exserohilum turcicum",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "2617469": {
+   "key": 2617469,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Cladosporium carpophilum",
+   "rank": "SPECIES",
+   "taxonomicStatus": "SYNONYM",
+   "acceptedKey": 5262839
+  },
+  "2620776": {
+   "key": 2620776,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Pseudocercosporella capsellae",
+   "rank": "SPECIES",
+   "taxonomicStatus": "HOMOTYPIC_SYNONYM",
+   "acceptedKey": 9806712
+  },
+  "2622098": {
+   "key": 2622098,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Mycosphaerella pyri",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "2622101": {
+   "key": 2622101,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Mycosphaerella sentina",
+   "rank": "SPECIES",
+   "taxonomicStatus": "SYNONYM",
+   "acceptedKey": 2622098
+  },
+  "2624633": {
+   "key": 2624633,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Passalora fulva",
+   "rank": "SPECIES",
+   "taxonomicStatus": "HOMOTYPIC_SYNONYM",
+   "acceptedKey": 5265337
+  },
+  "2624674": {
+   "key": 2624674,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Wilsonomyces",
+   "rank": "GENUS",
+   "taxonomicStatus": "DOUBTFUL"
+  },
+  "3202728": {
+   "key": 3202728,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Pythium",
+   "rank": "GENUS",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "3203258": {
+   "key": 3203258,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Albugo candida",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "3203693": {
+   "key": 3203693,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Phytophthora capsici",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "3203716": {
+   "key": 3203716,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Phytophthora infestans",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "3203807": {
+   "key": 3203807,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Peronospora manshurica",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "3203913": {
+   "key": 3203913,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Hyaloperonospora parasitica",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "3204007": {
+   "key": 3204007,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Pseudoperonospora cubensis",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "3204123": {
+   "key": 3204123,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Plasmopara viticola",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "3219898": {
+   "key": 3219898,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Ralstonia solanacearum",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "3377675": {
+   "key": 3377675,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Puccinia striiformis",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "3456755": {
+   "key": 3456755,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Gaeumannomyces graminis",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "3464089": {
+   "key": 3464089,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Microdochium nivale",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "4555875": {
+   "key": 4555875,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Ditylenchus destructor",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "4556282": {
+   "key": 4556282,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Meloidogyne incognita",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "4559429": {
+   "key": 4559429,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Aphelenchoides besseyi",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "5188671": {
+   "key": 5188671,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Heterodera glycines",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "5251676": {
+   "key": 5251676,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Fusarium graminearum",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "5252216": {
+   "key": 5252216,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Fusarium fujikuroi",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "5252354": {
+   "key": 5252354,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Ceratocystis fimbriata",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "5252608": {
+   "key": 5252608,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Coniella diplodiella",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "5252669": {
+   "key": 5252669,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Valsa mali",
+   "rank": "SPECIES",
+   "taxonomicStatus": "SYNONYM",
+   "acceptedKey": 2566235
+  },
+  "5253174": {
+   "key": 5253174,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Phomopsis vexans",
+   "rank": "SPECIES",
+   "taxonomicStatus": "SYNONYM",
+   "acceptedKey": 2567937
+  },
+  "5255338": {
+   "key": 5255338,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Podosphaera leucotricha",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "5255374": {
+   "key": 5255374,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Podosphaera xanthii",
+   "rank": "SPECIES",
+   "taxonomicStatus": "SYNONYM",
+   "acceptedKey": 5255391
+  },
+  "5255391": {
+   "key": 5255391,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Podosphaera fusca",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "5262815": {
+   "key": 5262815,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Venturia nashicola",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "5262839": {
+   "key": 5262839,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Venturia carpophila",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "5264558": {
+   "key": 5264558,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Cercospora arachidicola",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "5264592": {
+   "key": 5264592,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Cercospora zeae-maydis",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "5265337": {
+   "key": 5265337,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Fulvia fulva",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "5495249": {
+   "key": 5495249,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Phyllactinia moricola",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "5894340": {
+   "key": 5894340,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Elsinoe ampelina",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "7388975": {
+   "key": 7388975,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Alternaria",
+   "rank": "GENUS",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "7453827": {
+   "key": 7453827,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Parastagonospora nodorum",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "7600711": {
+   "key": 7600711,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Colletotrichum fructicola",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "7684839": {
+   "key": 7684839,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Streptomyces scabiei",
+   "rank": "SPECIES",
+   "taxonomicStatus": "DOUBTFUL"
+  },
+  "7778821": {
+   "key": 7778821,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Puccinia recondita",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "7949999": {
+   "key": 7949999,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Plasmodiophora brassicae",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "8092646": {
+   "key": 8092646,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Ustilago maydis",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "8128632": {
+   "key": 8128632,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Colletotrichum orbiculare",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "8838874": {
+   "key": 8838874,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Pectobacterium carotovorum",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  },
+  "9333004": {
+   "key": 9333004,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Agrobacterium tumefaciens",
+   "rank": "SPECIES",
+   "taxonomicStatus": "DOUBTFUL"
+  },
+  "9806712": {
+   "key": 9806712,
+   "datasetKey": "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+   "canonicalName": "Neopseudocercosporella capsellae",
+   "rank": "SPECIES",
+   "taxonomicStatus": "ACCEPTED"
+  }
+ }
+}

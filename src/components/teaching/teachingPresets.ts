@@ -80,8 +80,8 @@ export const TEACHING_CROP_PRESETS: Record<CropType, TeachingCropPreset> = {
     harvestTermIndex: 8, // 芒种
     termIndices: buildTermSequence(16, 8),
     durationDays: spanDays(16, 8),
-    weatherControl: { mode: 'seasonal', tempOffset: 0.4, rainfallScale: 1.15, sunlightPct: 72 },
-    seed: 20261,
+    weatherControl: { mode: 'seasonal', tempOffset: 0, rainfallScale: 1.0, sunlightPct: 74 },
+    seed: 31001, // 与农学院冬小麦课例共用天气序列
     panicleUnit: '万穗/亩',
     grainUnit: '粒/穗',
     conditions: [
@@ -134,8 +134,8 @@ export const TEACHING_CROP_PRESETS: Record<CropType, TeachingCropPreset> = {
         termIndex: 23,
         title: '大寒 · 低温春化完成的关键节点',
         proverb: '冬天麦盖三层被，来年枕着馒头睡',
-        mechanism: '半冬性冬小麦需在 0–7℃ 低温下累计 20–30 天完成春化作用（RVE→1.0），获得由营养生长转向拔节抽穗的生理资格。',
-        compareTip: '4 块田均已度过越冬低温期；对比 4 号地膜田因增温 +2.2℃，PVT 进度略快于露地。',
+        mechanism: '冬性小麦在 0–5℃ 下需要 40–50 天，模型取 45 天完成春化（RVE→1.0），获得由营养生长转向拔节抽穗的生理资格。',
+        compareTip: '检查四块田的春化完成事件，比较地膜增温后，符合条件的天数有何变化。',
       },
       {
         termIndex: 2,

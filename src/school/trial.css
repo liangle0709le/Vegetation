@@ -1,0 +1,102 @@
+.pourBox{margin:14px 0;padding:12px;border-radius:12px;background:#eff6f4;border:1px solid #b5cec7}
+.pourBox h3{margin:0}
+.pourBox p,.pourBox .actions{margin:6px 0}
+.pourBox .planCells input{padding:7px 4px}
+.pourBox .actions{gap:7px}
+#waterSpan{margin:12px 0;background:#e2f0ef}
+.airBox{margin:14px 0}
+.airBox summary{font-weight:700}
+.airScroll{overflow:auto;max-height:320px;margin:10px 0}
+.airScroll table{width:100%;table-layout:fixed;border-spacing:4px;font-size:14px;font-variant-numeric:tabular-nums}
+.airScroll thead{position:sticky;top:0;background:var(--paper)}
+.airScroll input{padding:6px 1px;min-width:0;width:100%;text-align:center;color:var(--ink);font:inherit;border:1px solid #91ab9a;border-radius:6px}
+#airResult{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:4px 12px;margin-bottom:10px}
+.airArchive{overflow-wrap:anywhere}
+.airArchive p{margin:4px 0}
+.airArchive h4{margin:10px 0 4px}
+.design .actions,.design .write{margin:12px 0}
+.design .actions label{display:flex;align-items:center;gap:8px}
+.planGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.planRow{min-width:0;border:1px solid var(--line);border-radius:12px;padding:12px}
+.planRow button{padding:3px 10px;font-size:13px}
+.planRow.research{border-color:var(--green);background:#ebf4e6}
+.planRow.research b:before{content:'研究　';font-size:13px;color:#216547}
+.planRow.extraChange{background:#fff2df;border-color:#a14f23}
+.planCells{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.planCells label{font-size:14px;font-weight:700;margin-top:4px}
+.planCells input,.planCells select{display:block;width:100%;min-width:0;max-width:100%;padding:7px;border:1px solid #91ab9a;border-radius:6px;font:inherit;background:white;color:var(--ink)}
+.drawPlots{margin:12px 0;padding:12px 16px;background:#f2f6ec;border-radius:12px}
+.drawPlots button{font-size:14px;padding:5px 10px}
+.drawPlots p{font-size:15px;margin:6px 0}
+.drawPlots details{margin:6px 0}
+.trialTags .beds em{position:absolute;bottom:5px;left:6px;right:6px;justify-self:start;font-family:inherit;font-style:normal;font-size:13px;font-weight:600;text-align:left;color:#173b27;background:#fcf8e9ed;padding:2px 6px;border-radius:5px;max-width:calc(100% - 12px);overflow-wrap:anywhere;width:fit-content}
+@media(max-width:540px){.trialTags .beds em{font-size:11px;left:2px;bottom:2px;padding:1px 4px}}
+.confirmSame{display:flex;align-items:flex-start;gap:6px}
+.confirmSame input{min-height:20px;min-width:20px}
+.trialSummary table,.fieldReport table{width:100%;border-collapse:collapse;font-size:14px}
+.trialSummary :is(td,th),.fieldReport :is(td,th){padding:6px;border:1px solid #b8c7bf;text-align:left;overflow-wrap:anywhere}
+.trialSummary tr:first-child,.fieldReport thead{background:#eff4e9}
+.trialSummary table{table-layout:fixed}
+.trialSummary :is(td,th):first-child{width:28%}
+@media(max-width:890px){.planGrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:550px){
+ .planRow{padding:8px}.planCells{gap:4px}
+ .planCells select,.planCells input{font-size:14px;padding:7px 3px}
+ .planRow:has(select) .planCells{grid-template-columns:1fr 1fr}
+ .trialSummary :is(td,th),.fieldReport :is(td,th){font-size:12px;padding:3px}
+}
+
+.stale,#reportIssue{color:#934915}
+.fieldReport,.records article{min-width:0}
+.fieldReport .reportTable{overflow-x:auto}
+.fieldReport table{min-width:570px;table-layout:fixed}
+.fieldReport th:first-child,.fieldReport td:first-child{width:18%}
+.fieldReport .pots table{min-width:0}.fieldReport .potGraph svg{font-size:clamp(14px,3.5vw,18px)}.fieldReport .savedGraph b{overflow-wrap:anywhere}
+.fieldReport .logTable :is(td,th):nth-child(2){width:9%}
+.fieldReport .logTable :is(td,th):nth-child(4){width:21%}
+.fieldReport tr:nth-child(even){background:#f2f5ee}
+.fieldReport .savedGraph svg{display:block;width:100%;max-width:780px;font-size:14px;fill:#173829}
+.fieldReport .actions{margin-top:12px}
+@media print{
+ .records:has(article.printing) article:not(.printing){display:none}
+ main:has(.fieldReport)>.lead{display:none}
+ .records .paper:has(.fieldReport){break-inside:auto;border:0;padding:0;margin:0;font-size:10pt;line-height:1.45}
+ .records .paper+.paper:has(.fieldReport):not(.printing){break-before:page}
+ .records .paper:has(.fieldReport) h3{font-size:11pt;margin:4mm 0 2mm}
+ .records .paper:has(.fieldReport) h2{font-size:17pt}
+ .fieldReport td,.fieldReport th{padding:3px;font-size:9pt}
+ .fieldReport .savedGraph svg{height:49mm}
+ .fieldReport .savedGraph{break-inside:avoid-page}
+ .fieldReport .logTable{break-before:auto}
+ .records h3{break-after:avoid}
+ .fieldReport .reportTable{overflow:visible}
+ .fieldReport table{min-width:0;width:100%;font-size:10pt}
+ .fieldReport tr,.fieldReport .savedGraph{break-inside:avoid}
+ .fieldReport .savedGraph svg{width:100%;max-width:170mm}
+}
+#watchKey{width:min(19em,70vw)}
+#dayHint h3,#heightQuiz{margin-top:14px}
+#watchGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+#watchGrid button{background:var(--paper);text-align:left;font-size:14px;padding:8px;overflow-wrap:anywhere}
+#watchGrid button:hover{border-color:var(--green)}
+#watchGuide{display:block;margin-block:10px 4px;color:var(--ink)}
+#watchGrid small{display:block;font-size:13px}
+.watchInput{display:flex;align-items:center;gap:8px;font-size:14px;margin-top:6px}
+#watchPanel .actions{flex-wrap:wrap}
+@media(max-width:440px){#watchGrid{grid-template-columns:1fr}}
+.watchReport{padding:14px;background:#f4f6ec;margin-block:14px;border-radius:10px}
+.watchReport p{margin:4px 0}
+#watchGrid button:disabled{opacity:1;cursor:default}
+@media screen and (max-width:680px){
+ .fieldReport .diaryReport table,.fieldReport .diaryReport tbody{display:block;min-width:0}
+ .fieldReport .diaryReport thead{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+ .fieldReport .diaryReport tr{display:grid;grid-template-columns:1fr auto;gap:4px;padding:8px;border-top:1px solid #c7d8c8}
+ .fieldReport .diaryReport td{width:auto;border:0;padding:0;font-size:14px}
+ .fieldReport .diaryReport td:nth-child(2):before{content:"播后第 "}
+ .fieldReport .diaryReport td:nth-child(2):after{content:" 天"}
+ .fieldReport .diaryReport td:nth-child(n+3){grid-column:1/-1}
+ .fieldReport .diaryReport td:nth-child(3):before{content:"A 田 · "}
+ .fieldReport .diaryReport td:nth-child(4):before{content:"B 田 · "}
+ .fieldReport .diaryReport td:nth-child(5):before{content:"C 田 · "}
+ .fieldReport .diaryReport td:nth-child(6):before{content:"D 田 · "}
+}

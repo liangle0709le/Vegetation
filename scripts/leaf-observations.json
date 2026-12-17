@@ -1,0 +1,9 @@
+[
+ ["diamondback-moth","Plutella xylostella","vegetables,radish,rapeseed","cole-crops/diamondback-moth","Diamondback Moth","甘蓝类蔬菜","the upper surface of the leaf remains intact and becomes transparent","小菜蛾幼虫留下的取食痕迹有时像小窗，叶片上表面仍保留，呈透明状。较大幼虫也能留下孔洞。"],
+ ["cabbage-butterfly","Pieris rapae","vegetables,radish,rapeseed","cole-crops/imported-cabbageworm","Imported Cabbageworm","甘蓝类蔬菜","large, irregular holes in leaves","菜粉蝶的幼虫取食后，叶片可留下不规则的大孔。"],
+ ["beet-armyworm","Spodoptera exigua","vegetables,cotton,soybean","cole-crops/beet-armyworm","Beet Armyworm","甘蓝类蔬菜","consume large portions of leaves","甜菜夜蛾可造成叶片大片缺损。原文指出，严重经济损失并不常见。"],
+ ["smaller-tea-tortrix","Grapholita molesta","peach,pear,apple","peach/oriental-fruit-moth","Oriental Fruit Moth","桃","causing the shoots to wilt","梨小食心虫的幼虫可导致桃树嫩梢萎蔫。"],
+ ["pink-bollworm","Pectinophora gossypiella","cotton","cotton/pink-bollworm","Pink Bollworm","棉花","lint is cut and stained","棉红铃虫危害棉铃时，棉纤维可能破损和变色。"],
+ ["grain-aphid","Rhopalosiphum padi","wheat,maize","small-grains/bird-cherry-oat-aphid","Bird Cherry-Oat Aphid","小麦、玉米","including wheat, barley, oats, rye, and triticale. It may also be found on sorghum and corn","禾谷缢管蚜的取食与叶片上的金黄色条纹有关。条纹不能单独用于认种。"],
+ ["wheat-aphid","Sitobion avenae","wheat,rice,maize","small-grains/english-grain-aphid","English Grain Aphid","小麦","in wheat it frequently colonizes the heads","麦长管蚜在小麦穗上有观察记录。出现不代表已经造成明显损失。"]
+]

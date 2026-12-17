@@ -1,0 +1,33 @@
+.roomCompare{display:grid;grid-template-columns:1.15fr 1fr;gap:24px;align-items:center;margin:16px 0}
+.roomDays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center;font-variant-numeric:tabular-nums}
+.roomDays>span{color:var(--muted);font-size:13px;margin:5px 0}
+#roomGrid button{padding:5px 0;line-height:1.3;font-size:14px;min-height:43px;display:flex;align-items:center;justify-content:center;gap:3px}
+#roomGrid [data-sign="1"]{background:#fae8cb;color:#79420e;border-color:#e5c599}
+#roomGrid [data-sign="-1"]{background:#daedf6;color:#0e5175;border-color:#b6d4e0}
+#roomGrid [aria-pressed="true"]{color:white;background:var(--green);border-color:var(--green)}
+#roomGrid button:is(:hover,:focus-visible){outline:2px solid var(--green);outline-offset:1px}
+#roomGrid button span{font-size:16px;font-weight:700}
+#clockCount{margin:6px 0;font-weight:600}
+#roomCalendar .actions{margin:10px 0;gap:8px}
+#roomCalendar .guide{font-variant-numeric:tabular-nums;margin:12px 0}
+@media(max-width:780px){.roomCompare{grid-template-columns:1fr;gap:12px}}
+@media(max-width:500px){
+ .roomDays{gap:4px}
+ #clockCount{font-size:14px}
+ #roomGrid button{flex-direction:column;font-size:13px;gap:0;padding:3px 0}
+}
+.roomLesson{max-width:920px;margin-inline:auto}
+.roomValues{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}
+.roomValues>div{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:2px 8px;border-bottom:3px solid var(--trace);color:var(--trace);padding:7px 4px}
+.roomValues strong{font-size:clamp(19px,2.3vw,26px);white-space:nowrap;font-variant-numeric:tabular-nums}
+#windowReadings>div{display:grid;grid-template-columns:1fr 2fr 2fr;align-items:center;gap:16px;margin:12px 0}
+#windowReadings span{margin-right:8px}
+#windowReadings .gauge{background:repeating-linear-gradient(-45deg,#edf0e7 0px 3px,#dadfd7 3px 6px);height:9px;border-radius:8px;overflow:hidden}
+#windowReadings .gauge div{height:100%;background:#26735a}
+@media(max-width:520px){
+ .roomLesson{padding:12px}
+ .roomLesson button{padding:6px 9px;font-size:13px}
+ .roomLesson .scrub,.roomLesson .actions,.roomLesson .row{gap:7px}
+ .roomValues{gap:6px;font-size:14px}.roomValues>div{display:grid;align-content:start;justify-content:start}.roomValues strong{font-size:16px}
+ #windowReadings>div{gap:8px;font-size:14px}
+}

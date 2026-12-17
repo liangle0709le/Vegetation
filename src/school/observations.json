@@ -1,0 +1,846 @@
+{
+ "credit": "DWD Climate Data Center (CDC), annual reporters, recent, v007, 2026-12-14. Selected fields and rows, normalized whitespace.",
+ "terms": "https://opendata.dwd.de/climate_environment/CDC/Terms_of_use.pdf",
+ "license": "https://creativecommons.org/licenses/by/4.0/",
+ "metadata": "https://opendata.dwd.de/climate_environment/CDC/help/PH_Beschreibung_Phaenologie_Stationen_Jahresmelder.txt",
+ "stations": {
+  "09401": "Unter-Hambach",
+  "10261": "Freimersheim",
+  "10449": "Mergentheim, Bad (Ph)",
+  "12306": "Schönewalde",
+  "13005": "Dommitzsch",
+  "13475": "Kirchheilingen (Ph)",
+  "13626": "Kranichfeld",
+  "13951": "Mühlen-Eichsen",
+  "14252": "Großheirath (Ph)",
+  "19038": "Wiesengiech (Ph)"
+ },
+ "crops": {
+  "wheat": {
+   "group": "crops",
+   "object": 202,
+   "file": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/phenology/annual_reporters/crops/recent/PH_Jahresmelder_Landwirtschaft_Kulturpflanze_Winterweizen_akt.txt",
+   "definitions": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/phenology/annual_reporters/crops/recent/PH_Beschreibung_Phasendefinition_Jahresmelder_Landwirtschaft_Kulturpflanze.txt",
+   "phases": [
+    [
+     10,
+     "Bestellung Beginn",
+     "0"
+    ],
+    [
+     12,
+     "Auflaufen Beginn",
+     "10"
+    ],
+    [
+     15,
+     "Schossen Beginn",
+     "31"
+    ],
+    [
+     18,
+     "Ährenschieben Beginn",
+     "51"
+    ],
+    [
+     19,
+     "Milchreife Beginn",
+     "75"
+    ],
+    [
+     21,
+     "Gelbreife Beginn",
+     "87"
+    ],
+    [
+     24,
+     "Ernte",
+     ""
+    ]
+   ],
+   "periods": [
+    [
+     13005,
+     [
+      "2024-09-30",
+      "2024-10-12",
+      "2025-04-16",
+      "2025-05-26",
+      "2025-07-08",
+      "2025-07-14",
+      "2025-07-30"
+     ]
+    ],
+    [
+     19038,
+     [
+      "2024-09-30",
+      "2024-10-06",
+      "2025-03-29",
+      "2025-05-17",
+      "2025-06-17",
+      "2025-06-25",
+      "2025-07-19"
+     ]
+    ],
+    [
+     14252,
+     [
+      "2024-10-15",
+      "2024-10-24",
+      "2025-04-24",
+      "2025-05-29",
+      "2025-06-15",
+      "2025-07-06",
+      "2025-07-24"
+     ]
+    ],
+    [
+     10261,
+     [
+      "2024-10-28",
+      "2024-11-08",
+      "2025-04-17",
+      "2025-05-05",
+      "2025-07-06",
+      "2025-07-13",
+      "2025-07-22"
+     ]
+    ],
+    [
+     12306,
+     [
+      "2024-10-20",
+      "2024-11-03",
+      "2025-03-24",
+      "2025-05-30",
+      "2025-07-02",
+      "2025-07-28",
+      "2025-07-31"
+     ]
+    ],
+    [
+     13475,
+     [
+      "2024-09-24",
+      "2024-10-09",
+      "2025-04-21",
+      "2025-06-08",
+      "2025-06-27",
+      "2025-07-11",
+      "2025-08-02"
+     ]
+    ]
+   ]
+  },
+  "maize": {
+   "group": "crops",
+   "object": 215,
+   "file": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/phenology/annual_reporters/crops/recent/PH_Jahresmelder_Landwirtschaft_Kulturpflanze_Mais_akt.txt",
+   "definitions": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/phenology/annual_reporters/crops/recent/PH_Beschreibung_Phasendefinition_Jahresmelder_Landwirtschaft_Kulturpflanze.txt",
+   "phases": [
+    [
+     10,
+     "Bestellung Beginn",
+     "0"
+    ],
+    [
+     12,
+     "Auflaufen Beginn",
+     "10"
+    ],
+    [
+     67,
+     "Längenwachstum Beginn",
+     "31"
+    ],
+    [
+     65,
+     "Fahnenschieben Beginn",
+     "53"
+    ],
+    [
+     19,
+     "Milchreife Beginn",
+     "75"
+    ],
+    [
+     21,
+     "Gelbreife Beginn",
+     "87"
+    ],
+    [
+     24,
+     "Ernte",
+     ""
+    ]
+   ],
+   "periods": [
+    [
+     13005,
+     [
+      "2025-04-16",
+      "2025-04-26",
+      "2025-06-08",
+      "2025-07-08",
+      "2025-08-19",
+      "2025-08-30",
+      "2025-09-04"
+     ]
+    ],
+    [
+     19038,
+     [
+      "2025-04-09",
+      "2025-04-18",
+      "2025-05-24",
+      "2025-07-06",
+      "2025-08-12",
+      "2025-08-26",
+      "2025-08-31"
+     ]
+    ],
+    [
+     14252,
+     [
+      "2025-04-12",
+      "2025-05-02",
+      "2025-06-06",
+      "2025-07-08",
+      "2025-08-14",
+      "2025-08-25",
+      "2025-09-09"
+     ]
+    ],
+    [
+     10261,
+     [
+      "2025-03-03",
+      "2025-03-26",
+      "2025-07-11",
+      "2025-07-13",
+      "2025-09-16",
+      "2025-09-23",
+      "2025-09-27"
+     ]
+    ],
+    [
+     12306,
+     [
+      "2025-04-18",
+      "2025-04-28",
+      "2025-05-07",
+      "2025-06-20",
+      "2025-07-31",
+      "2025-09-10",
+      "2025-09-30"
+     ]
+    ],
+    [
+     13475,
+     [
+      "2025-04-10",
+      "2025-05-02",
+      "2025-06-12",
+      "2025-06-27",
+      "2025-08-04",
+      "2025-08-25",
+      "2025-08-30"
+     ]
+    ]
+   ]
+  },
+  "rapeseed": {
+   "group": "crops",
+   "object": 205,
+   "file": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/phenology/annual_reporters/crops/recent/PH_Jahresmelder_Landwirtschaft_Kulturpflanze_Winterraps_akt.txt",
+   "definitions": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/phenology/annual_reporters/crops/recent/PH_Beschreibung_Phasendefinition_Jahresmelder_Landwirtschaft_Kulturpflanze.txt",
+   "phases": [
+    [
+     10,
+     "Bestellung Beginn",
+     "0"
+    ],
+    [
+     12,
+     "Auflaufen Beginn",
+     "10"
+    ],
+    [
+     14,
+     "Rosettenbildung Beginn",
+     "14"
+    ],
+    [
+     17,
+     "Knospenbildung Beginn",
+     "50"
+    ],
+    [
+     5,
+     "Blüte Beginn",
+     "61"
+    ],
+    [
+     22,
+     "Vollreife Beginn",
+     "87"
+    ],
+    [
+     24,
+     "Ernte",
+     ""
+    ]
+   ],
+   "periods": [
+    [
+     13005,
+     [
+      "2024-08-21",
+      "2024-09-02",
+      "2024-09-13",
+      "2025-03-28",
+      "2025-04-12",
+      "2025-07-01",
+      "2025-07-09"
+     ]
+    ],
+    [
+     19038,
+     [
+      "2024-08-15",
+      "2024-08-23",
+      "2024-10-05",
+      "2025-04-04",
+      "2025-04-15",
+      "2025-07-05",
+      "2025-07-14"
+     ]
+    ],
+    [
+     14252,
+     [
+      "2024-08-21",
+      "2024-09-02",
+      "2024-10-15",
+      "2025-03-25",
+      "2025-04-16",
+      "2025-07-08",
+      "2025-07-22"
+     ]
+    ],
+    [
+     10261,
+     [
+      "2024-09-28",
+      "2024-11-06",
+      "2024-11-11",
+      "2025-04-02",
+      "2025-04-14",
+      "2025-07-21",
+      "2025-07-24"
+     ]
+    ],
+    [
+     12306,
+     [
+      "2024-08-31",
+      "2024-09-08",
+      "2024-09-29",
+      "2025-04-07",
+      "2025-05-06",
+      "2025-07-06",
+      "2025-08-29"
+     ]
+    ],
+    [
+     13475,
+     [
+      "2024-08-13",
+      "2024-08-28",
+      "2024-09-26",
+      "2025-03-31",
+      "2025-04-13",
+      "2025-07-07",
+      "2025-08-02"
+     ]
+    ]
+   ]
+  },
+  "sunflower": {
+   "group": "crops",
+   "object": 209,
+   "file": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/phenology/annual_reporters/crops/recent/PH_Jahresmelder_Landwirtschaft_Kulturpflanze_Sonnenblume_akt.txt",
+   "definitions": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/phenology/annual_reporters/crops/recent/PH_Beschreibung_Phasendefinition_Jahresmelder_Landwirtschaft_Kulturpflanze.txt",
+   "phases": [
+    [
+     10,
+     "Bestellung Beginn",
+     "0"
+    ],
+    [
+     12,
+     "Auflaufen Beginn",
+     "10"
+    ],
+    [
+     16,
+     "Blattbildung Beginn",
+     "12"
+    ],
+    [
+     17,
+     "Knospenbildung Beginn",
+     "51"
+    ],
+    [
+     5,
+     "Blüte Beginn",
+     "61"
+    ],
+    [
+     24,
+     "Ernte",
+     ""
+    ]
+   ],
+   "periods": [
+    [
+     13005,
+     [
+      "2025-04-11",
+      "2025-04-22",
+      "2025-05-01",
+      "2025-06-02",
+      "2025-07-03",
+      "2025-10-10"
+     ]
+    ],
+    [
+     19038,
+     [
+      "2025-03-29",
+      "2025-04-10",
+      "2025-04-26",
+      "2025-05-30",
+      "2025-06-25",
+      "2025-09-19"
+     ]
+    ],
+    [
+     14252,
+     [
+      "2025-04-25",
+      "2025-05-06",
+      "2025-05-23",
+      "2025-06-25",
+      "2025-07-04",
+      "2025-10-03"
+     ]
+    ],
+    [
+     10261,
+     [
+      "2025-05-02",
+      "2025-05-23",
+      "2025-06-02",
+      "2025-06-14",
+      "2025-07-01",
+      "2025-09-13"
+     ]
+    ],
+    [
+     12306,
+     [
+      "2025-04-16",
+      "2025-04-28",
+      "2025-05-08",
+      "2025-06-26",
+      "2025-07-09",
+      "2025-10-23"
+     ]
+    ],
+    [
+     13475,
+     [
+      "2025-04-11",
+      "2025-04-23",
+      "2025-05-22",
+      "2025-07-08",
+      "2025-07-24",
+      "2025-10-22"
+     ]
+    ]
+   ]
+  },
+  "apple": {
+   "group": "fruit",
+   "object": 311,
+   "file": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/phenology/annual_reporters/fruit/recent/PH_Jahresmelder_Obst_Apfel_fruehe_Reife_akt.txt",
+   "definitions": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/phenology/annual_reporters/fruit/recent/PH_Beschreibung_Phasendefinition_Jahresmelder_Obst.txt",
+   "phases": [
+    [
+     3,
+     "Austrieb Beginn",
+     "53"
+    ],
+    [
+     5,
+     "Blüte Beginn",
+     "60"
+    ],
+    [
+     6,
+     "Vollblüte",
+     "65"
+    ],
+    [
+     7,
+     "Blüte Ende",
+     "69"
+    ],
+    [
+     29,
+     "Pflückreife Beginn",
+     "87"
+    ]
+   ],
+   "periods": [
+    [
+     13005,
+     [
+      "2025-03-14",
+      "2025-04-14",
+      "2025-04-20",
+      "2025-05-02",
+      "2025-07-24"
+     ]
+    ],
+    [
+     19038,
+     [
+      "2025-03-16",
+      "2025-04-11",
+      "2025-04-17",
+      "2025-04-19",
+      "2025-07-26"
+     ]
+    ],
+    [
+     14252,
+     [
+      "2025-04-04",
+      "2025-04-09",
+      "2025-04-12",
+      "2025-04-27",
+      "2025-06-21"
+     ]
+    ],
+    [
+     10261,
+     [
+      "2025-03-29",
+      "2025-04-10",
+      "2025-04-14",
+      "2025-04-27",
+      "2025-06-26"
+     ]
+    ],
+    [
+     12306,
+     [
+      "2025-04-12",
+      "2025-05-01",
+      "2025-05-04",
+      "2025-05-14",
+      "2025-10-17"
+     ]
+    ],
+    [
+     13475,
+     [
+      "2025-04-15",
+      "2025-04-20",
+      "2025-05-02",
+      "2025-05-19",
+      "2025-08-19"
+     ]
+    ]
+   ]
+  },
+  "pear": {
+   "group": "fruit",
+   "object": 321,
+   "file": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/phenology/annual_reporters/fruit/recent/PH_Jahresmelder_Obst_Birne_fruehe_Reife_akt.txt",
+   "definitions": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/phenology/annual_reporters/fruit/recent/PH_Beschreibung_Phasendefinition_Jahresmelder_Obst.txt",
+   "phases": [
+    [
+     5,
+     "Blüte Beginn",
+     "60"
+    ],
+    [
+     6,
+     "Vollblüte",
+     "65"
+    ],
+    [
+     7,
+     "Blüte Ende",
+     "69"
+    ],
+    [
+     29,
+     "Pflückreife Beginn",
+     "87"
+    ]
+   ],
+   "periods": [
+    [
+     13005,
+     [
+      "2025-04-08",
+      "2025-04-15",
+      "2025-04-29",
+      "2025-08-04"
+     ]
+    ],
+    [
+     19038,
+     [
+      "2025-04-04",
+      "2025-04-09",
+      "2025-04-14",
+      "2025-08-09"
+     ]
+    ],
+    [
+     14252,
+     [
+      "2025-04-12",
+      "2025-04-17",
+      "2025-04-25",
+      "2025-09-24"
+     ]
+    ],
+    [
+     10261,
+     [
+      "2025-04-11",
+      "2025-04-15",
+      "2025-04-27",
+      "2025-09-03"
+     ]
+    ],
+    [
+     12306,
+     [
+      "2025-05-02",
+      "2025-05-05",
+      "2025-05-13",
+      "2025-08-10"
+     ]
+    ],
+    [
+     13475,
+     [
+      "2025-04-26",
+      "2025-04-29",
+      "2025-06-19",
+      "2025-08-30"
+     ]
+    ]
+   ]
+  },
+  "cherry": {
+   "group": "fruit",
+   "object": 331,
+   "file": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/phenology/annual_reporters/fruit/recent/PH_Jahresmelder_Obst_Suesskirsche_fruehe_Reife_akt.txt",
+   "definitions": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/phenology/annual_reporters/fruit/recent/PH_Beschreibung_Phasendefinition_Jahresmelder_Obst.txt",
+   "phases": [
+    [
+     5,
+     "Blüte Beginn",
+     "60"
+    ],
+    [
+     6,
+     "Vollblüte",
+     "65"
+    ],
+    [
+     7,
+     "Blüte Ende",
+     "69"
+    ],
+    [
+     29,
+     "Pflückreife Beginn",
+     "87"
+    ]
+   ],
+   "periods": [
+    [
+     13005,
+     [
+      "2025-04-07",
+      "2025-04-14",
+      "2025-04-25",
+      "2025-06-05"
+     ]
+    ],
+    [
+     19038,
+     [
+      "2025-04-02",
+      "2025-04-07",
+      "2025-04-15",
+      "2025-05-31"
+     ]
+    ],
+    [
+     14252,
+     [
+      "2025-04-09",
+      "2025-04-13",
+      "2025-04-30",
+      "2025-06-25"
+     ]
+    ],
+    [
+     10261,
+     [
+      "2025-04-05",
+      "2025-04-10",
+      "2025-04-15",
+      "2025-06-16"
+     ]
+    ],
+    [
+     12306,
+     [
+      "2025-04-28",
+      "2025-05-02",
+      "2025-05-09",
+      "2025-07-02"
+     ]
+    ],
+    [
+     13475,
+     [
+      "2025-04-04",
+      "2025-04-23",
+      "2025-05-13",
+      "2025-06-24"
+     ]
+    ]
+   ]
+  },
+  "grape": {
+   "group": "vine",
+   "object": 411,
+   "file": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/phenology/annual_reporters/vine/recent/PH_Jahresmelder_Weinrebe_Weinrebe_fruehe_Reife_akt.txt",
+   "definitions": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/phenology/annual_reporters/vine/recent/PH_Beschreibung_Phasendefinition_Jahresmelder_Weinrebe.txt",
+   "phases": [
+    [
+     3,
+     "Austrieb Beginn",
+     "7"
+    ],
+    [
+     5,
+     "Blüte Beginn",
+     "61"
+    ],
+    [
+     6,
+     "Vollblüte",
+     "65"
+    ],
+    [
+     7,
+     "Blüte Ende",
+     "69"
+    ],
+    [
+     42,
+     "Reife Beginn Weinrebe",
+     "81"
+    ],
+    [
+     30,
+     "Lese",
+     ""
+    ]
+   ],
+   "periods": [
+    [
+     13951,
+     [
+      "2025-04-19",
+      "2025-05-30",
+      "2025-06-29",
+      "2025-07-15",
+      "2025-08-01",
+      "2025-09-04"
+     ]
+    ],
+    [
+     19038,
+     [
+      "2025-04-16",
+      "2025-05-19",
+      "2025-05-23",
+      "2025-05-27",
+      "2025-09-08",
+      "2025-09-12"
+     ]
+    ],
+    [
+     13626,
+     [
+      "2025-04-23",
+      "2025-05-26",
+      "2025-06-02",
+      "2025-06-12",
+      "2025-09-01",
+      "2025-10-01"
+     ]
+    ],
+    [
+     10261,
+     [
+      "2025-04-20",
+      "2025-06-04",
+      "2025-06-08",
+      "2025-06-14",
+      "2025-08-27",
+      "2025-09-01"
+     ]
+    ],
+    [
+     10449,
+     [
+      "2025-04-16",
+      "2025-06-10",
+      "2025-06-15",
+      "2025-06-20",
+      "2025-08-22",
+      "2025-09-15"
+     ]
+    ],
+    [
+     9401,
+     [
+      "2025-04-12",
+      "2025-04-29",
+      "2025-05-01",
+      "2025-05-10",
+      "2025-07-28",
+      "2025-09-10"
+     ]
+    ]
+   ]
+  }
+ }
+}

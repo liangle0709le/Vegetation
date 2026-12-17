@@ -1,0 +1,32 @@
+.frostPair,.frostLayout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.frostLayout{grid-template-columns:minmax(0,1.15fr) minmax(320px,1fr);margin-top:16px;gap:26px}
+.frostPair section{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#eef4e9;border-radius:12px;padding:10px 16px}
+.frostPair label{font-weight:700}
+.frostPair select{margin-left:10px}
+.frost #farm .beds,.frost h2{margin:0}
+.frost #farm{align-self:start;position:sticky;top:12px}
+.frost .beds button span{display:block;position:static;padding:4px 1px;line-height:1.6;border-radius:0}
+.frost #farm .actions{margin:9px 0}
+.frost .beds{grid-template-columns:repeat(2,minmax(0,1fr))}
+.frost .beds:has(button[hidden]){grid-template-columns:minmax(0,1fr)}
+.frost #farm .beds button{padding:0}
+.frost #farm>small{display:block}
+.frost #farmError{color:#81461c}
+.frostPanel p,.frostPanel h3{margin:10px 0;line-height:1.65}
+.frost #frostSources{margin:16px 0;overflow-wrap:anywhere}
+.frostLine{display:grid;align-items:center;grid-template-columns:54px minmax(0,1fr) 73px;gap:10px;margin-top:10px;font-size:15px}
+.frostLine>div:not(.frostTicks){height:7px;background:linear-gradient(90deg,#6eabbc,#e6c184);border-radius:6px;position:relative}
+.frostLine i{position:absolute;top:50%;width:15px;height:15px;border-radius:50%;background:#13543d;border:2px solid #fff;transform:translate(-50%,-50%);box-shadow:0 0 0 1px #224837}
+.frostLine strong{text-align:right;font-variant-numeric:tabular-nums}
+.frostTicks{display:flex;justify-content:space-between;font-size:13px}
+@media(max-width:800px){
+ .frostLayout{grid-template-columns:minmax(0,1fr);gap:10px}
+ .frost #farm{position:static}
+ .frostPair{gap:6px}.frostPair section{padding:8px;display:block}
+ .frostPair select{display:block;margin:4px 0;width:100%;padding:4px}
+ .frostPair small{display:block;line-height:1.45}
+ .frost .beds{gap:4px}.frost .beds span{padding:0 4px;font-size:11px}
+ .frostPanel .chips{gap:5px}.frostPanel button{padding:6px 10px;font-size:14px}
+ .frostLine{font-size:13px;grid-template-columns:44px minmax(0,1fr) 59px;gap:6px}
+ .frostPanel p{font-size:15px}
+}

@@ -1,0 +1,42 @@
+const {chromium}=require('playwright'),path=require('node:path'),fs=require('node:fs'),assert=require('node:assert/strict');
+const {pathToFileURL}=require('node:url');
+(async()=>{
+ const web=process.argv.includes('web');
+ const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||undefined,args:[web?'--enable-unsafe-swiftshader':'--disable-webgl']});
+ try{
+  const width=web?1280:320;
+  const p=await browser.newPage({acceptDownloads:true,offline:!web,isMobile:!web,hasTouch:!web,viewport:{width,height:800}});
+  p.setDefaultTimeout(15000);
+  const errors=[];p.on('pageerror',e=>errors.push(e.message));
+  const home=web?(process.env.SCHOOL_URL||'http://127.0.0.1:4174/'):pathToFileURL(path.resolve(process.env.SCHOOL_DIR||'classroom','School.html')).href;
+  const click=sel=>web?p.click(sel):p.tap(sel);
+  const see=async(sel,s)=>assert((await p.innerText(sel)).includes(s),sel+' missing '+s);
+  await p.goto(home+'#plots-maize');await click('#spread');await click('#copyPlots');
+  await p.fill('#observed','2026-05-01');await click('#log');await see('#logStatus','图鉴示意');await click('#take');
+  await see('.evidence','图鉴形态对照');
+  assert.equal((await p.innerText('.evidence')).split('图鉴示意').length,5);
+  assert(!/实测|自填观察/.test(await p.innerText('.evidence')));
+  await click('#newLog');await p.fill('#observed','2026-05-02');
+  await click('#stageSeen0');await p.selectOption('#phase0','1');assert(!await p.isChecked('#stageSeen0'));
+  await click('#stageSeen0');await p.fill('#plantTag0','8');assert(!await p.isChecked('#stageSeen0'));
+  await click('#stageSeen0');await p.fill('#factor0','窗边');assert(!await p.isChecked('#stageSeen0'));
+  await click('#stageSeen0');await p.fill('#height1','0');await click('#log');await click('#take');
+  const e=await p.locator('.evidence').last().innerText();
+  assert.match(e,/A 田.*对照实物.*B 田.*图鉴示意.*自填读数：株高 0 厘米/);
+  await p.reload();await p.waitForSelector('#stageSeen0');assert(await p.isChecked('#stageSeen0'));
+  await click('#spread');assert(await p.isHidden('#stageSeen0'));await click('#endDemo');assert(await p.isChecked('#stageSeen0'));
+  await click('#replay [data-date="0"]');await see('#recordDate','图鉴示意');assert(!await p.isChecked('#stageSeen0'));
+  await click('#replay [data-date="1"]');assert(await p.isChecked('#stageSeen0'));
+  const download=p.waitForEvent('download');await click('#measureExport');
+  const text=fs.readFileSync(await (await download).path(),'utf8');
+  assert.equal(text.split('图鉴示意').length,8);assert.equal(text.split('对照实物').length,2);
+  await p.fill('#observed','2026-05-03');assert(!await p.isChecked('#stageSeen0'));
+  await click('#replay [data-date="1"]');
+  await p.fill('#guess','猜想');await p.fill('#finding','观察结果');await p.fill('#next','再观察');
+  await click('#finish');await p.waitForSelector('.fieldReport');
+  await see('.logTable','对照实物');await see('.logTable','图鉴示意');
+  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  assert.deepEqual(errors,[]);
+  console.log('PASS',width,'copy, date-only, manual observation, reset, demo, replay, CSV, report');
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

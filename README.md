@@ -1,3 +1,11 @@
+# 数字农田 · 探索版
+
+[进入农业课堂](https://liangle0709le.github.io/Vegetation/) · [四田模拟实验室](https://liangle0709le.github.io/Vegetation/#lab) · [自由沙盘](https://liangle0709le.github.io/Vegetation/classic.html)
+
+四田可对照玉米气温、播种时间、出苗土温、每穴株数和油菜补光。40 种作物均可在四田观察图鉴生育阶段。模型推演与资料回放的适用范围见[农场探索课](农场探索课.md)。用 npm ci 安装，npm run build 构建，npm run classroom 制作离线课堂。发布使用仓库原有的 GitHub Pages 工作流。
+
+## 早期版本说明
+
 # 《二十四节气·数字农田》物候模拟与科普交互引擎
 
 面向“数智新技艺”赛道的 Web 3D 农学物候模拟与科普交互实验台。融合程序化生成（Procedural Generation）低多边形田园沙盘、可插拔高标准农田板块与作物有效积温（GDD）物候模型，支持在线实时观察水稻、冬小麦、甘蓝型油菜、夏玉米在二十四节气与昼夜更迭下的生长演化与农艺响应。

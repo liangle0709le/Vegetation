@@ -1,0 +1,371 @@
+{
+  "maize": {
+    "doc": "https://plants.ces.ncsu.edu/plants/zea-mays/",
+    "src": "https://www.inaturalist.org/photos/57590544",
+    "author": "Diogo Luiz",
+    "title": "Zea mays",
+    "license": "CC BY",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "original": "57590544",
+    "study": "https://doi.org/10.1104/pp.83.1.121",
+    "paper": "Plant Factors Controlling Seed Set in Maize: The Influence of Silk, Pollen, and Ear-Leaf Water Status and Tassel Heat Treatment at Pollination"
+  },
+  "cotton": {
+    "doc": "https://plants.ces.ncsu.edu/plants/gossypium-hirsutum/",
+    "src": "https://plants.ces.ncsu.edu/plants/gossypium-hirsutum/",
+    "author": "Cathy Dewitt",
+    "title": "Cotton Boll close-up (Warren County,NC)-Mid Fall",
+    "license": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/legalcode",
+    "original": "Gossypium-hirsutum-C_P7WAtX89WayQ.jfif"
+  },
+  "soybean": {
+    "doc": "https://plants.ces.ncsu.edu/plants/glycine-max/",
+    "src": "https://www.inaturalist.org/photos/28348570",
+    "author": "葉子",
+    "title": "Glycine max",
+    "license": "CC0",
+    "link": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "original": "28348570"
+  },
+  "potato": {
+    "doc": "https://plants.ces.ncsu.edu/plants/solanum-tuberosum/",
+    "src": "https://plants.ces.ncsu.edu/plants/solanum-tuberosum/",
+    "author": "Victor M. Vicente Selvas",
+    "title": "'Kennebec'",
+    "license": "Public Domain Mark 1.0",
+    "link": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "original": "1024px-Patata_Kenneb_dT1TZxUpNstE.jpg"
+  },
+  "peanut": {
+    "doc": "https://plants.ces.ncsu.edu/plants/arachis-hypogaea/",
+    "src": "https://plants.ces.ncsu.edu/plants/arachis-hypogaea/",
+    "author": "Dr Mary Gillham Archive Project",
+    "title": "Peanuts underground",
+    "license": "CC BY 2.0",
+    "link": "https://creativecommons.org/licenses/by/2.0/legalcode",
+    "original": "Arachis_hypogaea_nut_3pPEhXFHMBa0.jpeg",
+    "study": "https://doi.org/10.3198/jpr2006.12.0812crc",
+    "paper": "Registration of ‘Georgia‐06G’ Peanut"
+  },
+  "sunflower": {
+    "doc": "https://plants.ces.ncsu.edu/plants/helianthus-annuus/",
+    "src": "https://plants.ces.ncsu.edu/plants/helianthus-annuus/",
+    "author": "Bernadette Clark",
+    "title": "Helianthus Suncredible Yellow",
+    "license": "CC BY 2.0",
+    "link": "https://creativecommons.org/licenses/by/2.0/legalcode",
+    "original": "Helianthus_Suncredi_8uh7NA5sq3DU.jfif"
+  },
+  "sorghum": {
+    "doc": "https://plants.ces.ncsu.edu/plants/sorghum-bicolor/",
+    "src": "https://www.inaturalist.org/photos/763158608",
+    "author": "jodyb77",
+    "title": "Sorghum bicolor",
+    "license": "CC0",
+    "link": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "original": "763158608",
+    "study": "https://doi.org/10.3198/jpr2010.04.0219crmp",
+    "paper": "Registration of the BTx623/IS3620C Recombinant Inbred Mapping Population of Sorghum"
+  },
+  "tomato": {
+    "doc": "https://plants.ces.ncsu.edu/plants/solanum-lycopersicum/",
+    "src": "https://plants.ces.ncsu.edu/plants/solanum-lycopersicum/",
+    "author": "Böhringer Friedrich",
+    "title": "Solanum lycopersicum",
+    "license": "CC BY-SA 2.5",
+    "link": "https://creativecommons.org/licenses/by-sa/2.5/",
+    "original": "Solanum_lycopersicum_roIhluicV2Aw.jpg"
+  },
+  "cucumber": {
+    "doc": "https://plants.ces.ncsu.edu/plants/cucumis-sativus/",
+    "src": "https://plants.ces.ncsu.edu/plants/cucumis-sativus/",
+    "author": "Jonathan Billinger",
+    "title": "Cucumber fruits on the vine",
+    "license": "CC-BY-SA 2.0",
+    "link": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "original": "geograph-3135569-by-_TF9kDgCVDvAg.jfif"
+  },
+  "eggplant": {
+    "doc": "https://plants.ces.ncsu.edu/plants/solanum-melongena/",
+    "src": "https://plants.ces.ncsu.edu/plants/solanum-melongena/",
+    "author": "Joydeep",
+    "title": "Fruits growing",
+    "license": "CC BY-SA 3.0",
+    "link": "https://creativecommons.org/licenses/by-sa/3.0/deed.en",
+    "original": "Solanum_melongena_by_WQyQAxdpeaW4.jpg"
+  },
+  "pepper": {
+    "doc": "https://plants.ces.ncsu.edu/plants/capsicum-annuum/",
+    "src": "https://plants.ces.ncsu.edu/plants/capsicum-annuum/",
+    "author": "Franco Folini",
+    "title": "Peppers",
+    "license": "CC-BY-SA 2.0",
+    "link": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "original": "Capsicum_annuum_by_F_WX7SnMDyA7Xk.jpe"
+  },
+  "pumpkin": {
+    "doc": "https://plants.ces.ncsu.edu/plants/cucurbita-maxima/",
+    "src": "https://plants.ces.ncsu.edu/plants/cucurbita-maxima/",
+    "author": "Hope Duckworth",
+    "title": "'Rouge Vif d'Etampes' Mature Fruit (Carrabus County,NC)",
+    "license": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/legalcode",
+    "original": "cucurbita-maxima-rou_eav0MMTmwx03.jfif"
+  },
+  "pea": {
+    "doc": "https://plants.ces.ncsu.edu/plants/pisum-sativum/",
+    "src": "https://plants.ces.ncsu.edu/plants/pisum-sativum/",
+    "author": "Serge96 46",
+    "title": "Peas in a pod",
+    "license": "CC BY-SA 4.0",
+    "link": "https://creativecommons.org/licenses/by-sa/4.0/legalcode",
+    "original": "Pisum_sativum_by_Ser_exDBq4Jh4L5a.jpeg"
+  },
+  "carrot": {
+    "doc": "https://plants.ces.ncsu.edu/plants/daucus-carota-subsp-sativus/",
+    "src": "https://plants.ces.ncsu.edu/plants/daucus-carota-subsp-sativus/",
+    "author": "",
+    "title": "Root and stems",
+    "license": "CC0 1.0",
+    "link": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "original": "Daucus_carota_root_c_oBwIho4eXtce.jpg"
+  },
+  "radish": {
+    "doc": "https://plants.ces.ncsu.edu/plants/raphanus-sativus/",
+    "src": "https://plants.ces.ncsu.edu/plants/raphanus-sativus/",
+    "author": "Jengod",
+    "title": "Roots",
+    "license": "CC BY-SA 3.0",
+    "link": "https://creativecommons.org/licenses/by-sa/3.0/deed.en",
+    "original": "Raphanus_raphanistru_cOVVzTCNk1P6.jpe"
+  },
+  "bean": {
+    "doc": "https://plants.ces.ncsu.edu/plants/phaseolus-vulgaris/",
+    "src": "https://plants.ces.ncsu.edu/plants/phaseolus-vulgaris/",
+    "author": "H. Zell",
+    "title": "beans",
+    "license": "CC BY-SA 3.0",
+    "link": "https://creativecommons.org/licenses/by-sa/3.0/deed.en",
+    "original": "Phaseolus_vulgaris1__x3UAPlsimAHZ.jpeg"
+  },
+  "lettuce": {
+    "doc": "https://plants.ces.ncsu.edu/plants/lactuca-sativa/",
+    "src": "https://plants.ces.ncsu.edu/plants/lactuca-sativa/",
+    "author": "Dwight Sipler",
+    "title": "Butterhead lettuce",
+    "license": "CC BY 2.0",
+    "link": "https://creativecommons.org/licenses/by/2.0/legalcode",
+    "original": "4988502260_2b1ee43e0_7JgIY0hVqLIb.jpg"
+  },
+  "strawberry": {
+    "doc": "https://plants.ces.ncsu.edu/plants/fragaria-x-ananassa/",
+    "src": "https://plants.ces.ncsu.edu/plants/fragaria-x-ananassa/",
+    "author": "Fomulaax",
+    "title": "Plant with Fruit",
+    "license": "CC-BY-SA 2.0",
+    "link": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "original": "Fragaria_x_anassa-Fo_YkyWQZsXAqiR.jpe"
+  },
+  "apple": {
+    "doc": "https://plants.ces.ncsu.edu/plants/malus-domestica/",
+    "src": "https://plants.ces.ncsu.edu/plants/malus-domestica/",
+    "author": "Dominicus Johannes Bergsma",
+    "title": "Fruit",
+    "license": "CC BY-SA 4.0",
+    "link": "https://creativecommons.org/licenses/by-sa/4.0/legalcode",
+    "original": "Malus_domestica_frui_ZTmUKJbHiXSJ.jpe"
+  },
+  "pear": {
+    "doc": "https://plants.ces.ncsu.edu/plants/pyrus-pyrifolia/",
+    "src": "https://plants.ces.ncsu.edu/plants/pyrus-pyrifolia/",
+    "author": "AndWat",
+    "title": "Fruit and leaves",
+    "license": "CC BY 2.0",
+    "link": "https://creativecommons.org/licenses/by/2.0/legalcode",
+    "original": "Pyrus.pyrifolia-frui_qxqvZMY06seq.jpg"
+  },
+  "peach": {
+    "doc": "https://plants.ces.ncsu.edu/plants/prunus-persica/",
+    "src": "https://www.inaturalist.org/photos/318368255",
+    "author": "Yair Haklai",
+    "title": "Prunus persica",
+    "license": "CC BY-SA",
+    "link": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "original": "318368255"
+  },
+  "grape": {
+    "doc": "https://plants.ces.ncsu.edu/plants/vitis-vinifera/",
+    "src": "https://plants.ces.ncsu.edu/plants/vitis-vinifera/",
+    "author": "BerndtF",
+    "title": "Ripe Fruit",
+    "license": "CC BY-SA 3.0",
+    "link": "https://creativecommons.org/licenses/by-sa/3.0/deed.en",
+    "original": "Vitis_Vinifera_Bernd_CaVc3GU1LUkN.jpe"
+  },
+  "cherry": {
+    "doc": "https://plants.ces.ncsu.edu/plants/prunus-avium/",
+    "src": "https://plants.ces.ncsu.edu/plants/prunus-avium/",
+    "author": "MBF",
+    "title": "Fruit",
+    "license": "CC-BY-SA 2.0",
+    "link": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "original": "Prunus_avium-MBF-CCB_EtKmaYGdo3Cr.jpeg",
+    "study": "https://doi.org/10.3390/plants15030450",
+    "paper": "Contrasting Response of Santina and Bing Sweet Cherry Cultivars Under Combined Biotic and Abiotic Stress"
+  },
+  "plum": {
+    "doc": "https://plants.ces.ncsu.edu/plants/prunus-salicina/",
+    "src": "https://plants.ces.ncsu.edu/plants/prunus-salicina/",
+    "author": "Uncle Karl",
+    "title": "Fruit",
+    "license": "CC BY-SA 3.0",
+    "link": "https://creativecommons.org/licenses/by-sa/3.0/deed.en",
+    "original": "Prunus_salicina_frui_mbDNZrJ7D1qT.jpeg"
+  },
+  "lemon": {
+    "doc": "https://plants.ces.ncsu.edu/plants/citrus-x-limon/",
+    "src": "https://plants.ces.ncsu.edu/plants/citrus-x-limon/",
+    "author": "Emőke Dénes",
+    "title": "Fruit and leaves",
+    "license": "CC BY-SA 4.0",
+    "link": "https://creativecommons.org/licenses/by-sa/4.0/legalcode",
+    "original": "Citrus_x_limon__frui_I2IsY6pG0u02.jpeg"
+  },
+  "persimmon": {
+    "doc": "https://plants.ces.ncsu.edu/plants/diospyros-kaki/",
+    "src": "https://plants.ces.ncsu.edu/plants/diospyros-kaki/",
+    "author": "Forest & Kim Starr",
+    "title": "leaves and fruit",
+    "license": "CC BY 3.0",
+    "link": "https://creativecommons.org/licenses/by/3.0/",
+    "original": "Diospyros_kaki_by_Fo_3iWzts8aegQq.jfif"
+  },
+  "rose": {
+    "doc": "https://plants.ces.ncsu.edu/plants/rosa-chinensis/",
+    "src": "https://plants.ces.ncsu.edu/plants/rosa-chinensis/",
+    "author": "houroumono",
+    "title": "Rosa chinensis",
+    "license": "CC BY 2.0",
+    "link": "https://creativecommons.org/licenses/by/2.0/legalcode",
+    "original": "Rosa_chinensis--houroumono--CC-BY.jpg"
+  },
+  "lily": {
+    "doc": "https://plants.ces.ncsu.edu/plants/lilium-longiflorum/",
+    "src": "https://plants.ces.ncsu.edu/plants/lilium-longiflorum/",
+    "author": "John Rusk",
+    "title": "flowers and foliage",
+    "license": "CC BY 2.0",
+    "link": "https://creativecommons.org/licenses/by/2.0/legalcode",
+    "original": "Lilium_longiflorum_f_42oLX9GiYnVc.jpeg",
+    "study": "https://doi.org/10.17660/actahortic.2011.900.13",
+    "paper": "NUTRIENT PARTITIONING IN 'NELLIE WHITE' LILIUM LONGIFLORUM AT ANTHESIS FOR TWO DAY/NIGHT TEMPERATURE REGIMES"
+  },
+  "cosmos": {
+    "doc": "https://plants.ces.ncsu.edu/plants/cosmos-bipinnatus/",
+    "src": "https://plants.ces.ncsu.edu/plants/cosmos-bipinnatus/",
+    "author": "Hope Duckworth",
+    "title": "Flower close up",
+    "license": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/legalcode",
+    "original": "cosmos-bipinnatus-ru_is4JVZ0ChF9G.mpo"
+  },
+  "marigold": {
+    "doc": "https://plants.ces.ncsu.edu/plants/tagetes-erecta/",
+    "src": "https://plants.ces.ncsu.edu/plants/tagetes-erecta/",
+    "author": "Forest and Kim Starr",
+    "title": "Tagetes-erecta",
+    "license": "CC BY 2.0",
+    "link": "https://creativecommons.org/licenses/by/2.0/legalcode",
+    "original": "Tagetes-erecta-2--Forest-and-Kim-Starr--CC-BY.jpg"
+  },
+  "zinnia": {
+    "doc": "https://plants.ces.ncsu.edu/plants/zinnia-elegans/",
+    "src": "https://plants.ces.ncsu.edu/plants/zinnia-elegans/",
+    "author": "TANAKA Juuyoh",
+    "title": "Zinnia elegans",
+    "license": "CC BY 2.0",
+    "link": "https://creativecommons.org/licenses/by/2.0/legalcode",
+    "original": "Zinnia-elegans--TANAKA_Juuyoh--CC-BY.jpg"
+  },
+  "daisy": {
+    "doc": "https://plants.ces.ncsu.edu/plants/leucanthemum-vulgare/",
+    "src": "https://plants.ces.ncsu.edu/plants/leucanthemum-vulgare/",
+    "author": "Jason Pratt",
+    "title": "Flower detail",
+    "license": "CC BY 2.0",
+    "link": "https://creativecommons.org/licenses/by/2.0/legalcode",
+    "original": "Leucanthemum-vulgare--Jason-Pratt--cc-by-2-0.jpg"
+  },
+  "poppy": {
+    "doc": "https://plants.ces.ncsu.edu/plants/papaver-rhoeas/",
+    "src": "https://plants.ces.ncsu.edu/plants/papaver-rhoeas/",
+    "author": "Kathleen Moore",
+    "title": "Red flower",
+    "license": "CC BY 2.0",
+    "link": "https://creativecommons.org/licenses/by/2.0/legalcode",
+    "original": "Papaver_rhoeas_red_f_OYe0J7ZOrucf.jpg"
+  },
+  "lotus": {
+    "doc": "https://plants.ces.ncsu.edu/plants/nelumbo-nucifera/",
+    "src": "https://plants.ces.ncsu.edu/plants/nelumbo-nucifera/",
+    "author": "Susan Strine",
+    "title": "flower in summer in Moore County",
+    "license": "CC BY 2.0",
+    "link": "https://creativecommons.org/licenses/by/2.0/legalcode",
+    "original": "nelumbo_nucifera_sum_SMKyQ92Qo7zS.jpg",
+    "study": "https://doi.org/10.1007/s12042-013-9125-1",
+    "paper": "Centuries-Old Viable Fruit of Sacred Lotus Nelumbo nucifera Gaertn var. China Antique"
+  },
+  "hibiscus": {
+    "doc": "https://plants.ces.ncsu.edu/plants/hibiscus-rosa-sinensis/",
+    "src": "https://plants.ces.ncsu.edu/plants/hibiscus-rosa-sinensis/",
+    "author": "mauroguanandi",
+    "title": "Hibiscus rosa-sinensis",
+    "license": "CC BY 2.0",
+    "link": "https://creativecommons.org/licenses/by/2.0/legalcode",
+    "original": "Hibiscus-rosa-sinensis--mauroguanandi--CC-BY.jpg",
+    "study": "https://doi.org/10.21273/hortsci.25.9.1125e",
+    "paper": "PLANT GROWTH MODIFICATION AND WATER USE OF HIBISCUS ROSA-SINENSIS `BRILLIANT' PLANTS BY UNICONAZOLE WITH VARIOUS COMBINATIONS OF PLANT GROWTH REGULATORS."
+  },
+  "daffodil": {
+    "doc": "https://plants.ces.ncsu.edu/plants/narcissus-pseudonarcissus/",
+    "src": "https://plants.ces.ncsu.edu/plants/narcissus-pseudonarcissus/",
+    "author": "Meneekre bloem",
+    "title": "Form",
+    "license": "CC BY-SA 3.0",
+    "link": "https://creativecommons.org/licenses/by-sa/3.0/deed.en",
+    "original": "Narcissus_pseudonarc_9hdKwgMIGf3M.jpeg"
+  },
+  "rice": {
+    "doc": "https://www.fao.org/4/t0567e/t0567e03.htm",
+    "src": "https://www.inaturalist.org/photos/50583159",
+    "author": "Kim, Hyun-tae",
+    "title": "Oryza sativa",
+    "license": "CC BY",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "original": "50583159",
+    "study": "https://doi.org/10.3389/fpls.2021.774565",
+    "paper": "Relationship Between the Vascular Bundle Structure of Panicle Branches and the Filling of Inferior Spikelets in Large-Panicle Japonica Rice"
+  },
+  "rapeseed": {
+    "doc": "https://gobotany.nativeplanttrust.org/species/brassica/napus/",
+    "src": "https://www.inaturalist.org/photos/497000036",
+    "author": "Pavel Kacl",
+    "title": "Brassica napus",
+    "license": "CC BY",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "original": "497000036",
+    "study": "https://doi.org/10.1007/bf02415518",
+    "paper": "Photosynthesis in leaves and siliques of winter oilseed rape (Brassica napus L.)"
+  },
+  "citrus": {
+    "doc": "https://hort.purdue.edu/newcrop/morton/mandarin_orange.html",
+    "src": "https://www.inaturalist.org/photos/529341572",
+    "author": "Paulo C. O. Cunha",
+    "title": "Citrus reticulata",
+    "license": "CC BY",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "original": "529341572"
+  }
+}
