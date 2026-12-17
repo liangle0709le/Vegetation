@@ -30,7 +30,7 @@ function home(){
  <div class="lower">
  <a href="#lab" class="labcard"><div><h3>四田实验 →</h3><p>改气温，看玉米怎样长大。</p></div>${cutaway(2)}</a>
  <a href="#lab-seed" class="labcard"><div><h3>土温与出苗 →</h3><p>换土温，看看哪块田先出苗。</p></div>${grain()}</a>
- <a href="#lab-shape" class="labcard"><div><h3>四田看生长 →</h3><p>选一种作物，看不同生育阶段。</p></div></a>
+ <a href="#lab-study-rose" class="labcard"><div><h3>四田看生长 →</h3><p>换一种施肥方案，看哪组月季先开花。</p></div></a>
  </div>
  <div class="utilities"><a href="#sheets">课堂探究单</a><a href="#teacher">教师备课</a>${offline?'':'<a href="./classic.html">自由沙盘 ↗</a>'}</div>`,'农业小课堂');
 }

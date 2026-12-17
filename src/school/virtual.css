@@ -89,3 +89,9 @@
  .simDesk p{margin:0}
  .simLine select{max-width:105px}
 }
+
+.virtual .beds button.reading::after{content:'';position:absolute;top:8px;left:8%;width:84%;height:8px;background:linear-gradient(to right,#11704d var(--reading),#fff9 var(--reading));border-radius:8px;box-shadow:0 0 0 1px #fff;pointer-events:none}
+#simBars.words span{display:none}
+#simBars.words strong{grid-column:2/4}
+.virtual .simPicks select{min-width:0;max-width:100%}
+@media(max-width:620px){.simTypes a:last-child{grid-column:span 3}}

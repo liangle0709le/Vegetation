@@ -1,3 +1,4 @@
+import {labels} from '../atlas/directory.js';
 import {by,mount,esc,formText,download} from './common.js';
 
 import {attach,revisionIssue,outdated,archived,isJournal,reportText} from './labRecords.js';
@@ -21,8 +22,8 @@ function message(){return local?'草稿保存在本机浏览器。共用设备�
 export const savedLocally=()=>local;
 export const draft=id=>db.drafts[id];
 export const put=(id,value)=>{db.drafts[id]=value;save()};
-export const titles={'sim-shape':'四田形态观察','sim-light':'油菜补光对照','sim-density':'每穴株数对照','sim-seed':'土温与出苗对照','sim-sow':'播种时间推演','sim-heat':'玉米气温推演',first:"四田第一课",sprouts:'四田出苗日记',seed:'土温与出苗',frost:'果树与晚霜',canopy:'叶面积与收成',soil:'土壤存水',thermal:'平均气温',green:'番茄四田巡查',visits:'访花与传粉',harvest:'麦穗与收成',year:'换茬时间',bloom:'油菜初花',ladybird:'七星瓢虫',water:'农田蒸散',climate:'温室温差',lettuce:'温室生菜',trial:'四田实验',seasons:'四站观察',history:'玉米株高',density:'玉米留苗数',roots:'生菜的根与茎叶',wheat:'冬小麦播期',field:'我的种植观察',plots:'四田生育期',health:'病虫害观察'};
-const routes={'sim-shape':'lab-shape','sim-light':'lab-light','sim-density':'lab-density','sim-seed':'lab-seed','sim-sow':'lab-sow','sim-heat':'lab-heat',first:"first",sprouts:'sprouts',seed:'seed',frost:'frost',canopy:'canopy',soil:'soil',thermal:'thermal',green:'green',visits:'visits',harvest:'harvest',year:'year',bloom:'bloom',ladybird:'ladybird',water:'water',climate:'climate',lettuce:'lettuce',trial:'trial',seasons:'site-lab',history:'history',density:'density-lab',roots:'root-lab',wheat:'sow-lab',field:'field',plots:'plot-lab',health:'health'};
+export const titles={...Object.fromEntries(Object.entries(labels).map(([id,name])=>['sim-study-'+id,name+'文献对照'])),'sim-shape':'四田形态观察','sim-light':'油菜补光对照','sim-density':'每穴株数对照','sim-seed':'土温与出苗对照','sim-sow':'播种时间推演','sim-heat':'玉米气温推演',first:"四田第一课",sprouts:'四田出苗日记',seed:'土温与出苗',frost:'果树与晚霜',canopy:'叶面积与收成',soil:'土壤存水',thermal:'平均气温',green:'番茄四田巡查',visits:'访花与传粉',harvest:'麦穗与收成',year:'换茬时间',bloom:'油菜初花',ladybird:'七星瓢虫',water:'农田蒸散',climate:'温室温差',lettuce:'温室生菜',trial:'四田实验',seasons:'四站观察',history:'玉米株高',density:'玉米留苗数',roots:'生菜的根与茎叶',wheat:'冬小麦播期',field:'我的种植观察',plots:'四田生育期',health:'病虫害观察'};
+const routes={...Object.fromEntries(Object.keys(labels).map(id=>['sim-study-'+id,'lab-study-'+id])),'sim-shape':'lab-shape','sim-light':'lab-light','sim-density':'lab-density','sim-seed':'lab-seed','sim-sow':'lab-sow','sim-heat':'lab-heat',first:"first",sprouts:'sprouts',seed:'seed',frost:'frost',canopy:'canopy',soil:'soil',thermal:'thermal',green:'green',visits:'visits',harvest:'harvest',year:'year',bloom:'bloom',ladybird:'ladybird',water:'water',climate:'climate',lettuce:'lettuce',trial:'trial',seasons:'site-lab',history:'history',density:'density-lab',roots:'root-lab',wheat:'sow-lab',field:'field',plots:'plot-lab',health:'health'};
 export const notebook=()=>`<section id="note" class="paper"></section>`;
 export function makeDraft(id,config,guess=''){
  return {id,config,guess,evidence:[],finding:'',next:''};
