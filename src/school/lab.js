@@ -6,7 +6,7 @@ import {modes,plan,simulate,cropName} from './virtual.js';
 import {categories,groups} from '../atlas/directory.js';
 import {criterion} from '../atlas/criteria.js';
 import './virtual.css';
-import {tracks,trackRows} from './fieldTracks.js';
+import {tracks,trackRows,previous,previousRows} from './fieldTracks.js';
 import {settings,sourceRows} from './fieldStudies.js';
 
 const letters=[...'ABCD'];
@@ -18,6 +18,11 @@ export function lab(route='heat'){
  const m=tracking?{...modes.track,...tracks[target]}:study?{...modes.study,...settings(target)}:modes[mode];
  const key='sim-'+mode+(study?'-'+target:'');
  const d=draft(key)||makeDraft(key,plan(mode,target));
+ // Old treatment indices belong to a different paper. Keep saved observations.
+ if(tracking&&previous[target]&&d.trackSource!==m.url){
+   d.config=plan(mode,target);
+   d.trackSource=m.url;
+ }
  try{if(d.config.mode!==mode||study&&d.config.id!==target)throw Error();simulate(d.config)}catch{d.config=plan(mode,target)}
  if(crop&&m.ids.includes(crop)&&d.config.id!==crop)d.config=plan(mode,crop);
  let c=d.config,state,timer;
@@ -45,7 +50,7 @@ export function lab(route='heat'){
  <button id="saveSim" class="startHere">记下这次对照 ＋</button><span id="simSaved" role="status"></span>
  </div></div>
  <details class="simMethod"><summary>${study?'看文献和适用范围':'这些变化是怎么算的？'}</summary><p>${m.explain}</p><p id="stageSource"></p><div id="simCitation"></div>
- <small>${m.crowns?'生菜按同期平均株高和冠幅绘制。':m.scale?'模型大小对应所比较的长度，叶、花、果只作示意。':tracking&&m.unit&&!m.event&&!m.height&&!['lily','cosmos','daisy','daffodil'].includes(target)?'田边量柱按数值比例绘制，植株只示意观察部位。':m.height?'结果按平均株高比例绘制。':'模型只示意生育阶段，不代表实测株高、株距或逐日变化。'}</small></details>
+ <small>${m.visual?m.visual:m.crowns?'生菜按同期平均株高和冠幅绘制。':m.scale?'模型大小对应所比较的长度，叶、花、果只作示意。':tracking&&m.unit&&!m.event&&!m.height&&!['lily','cosmos','daisy','daffodil'].includes(target)?'田边量柱按数值比例绘制，植株只示意观察部位。':m.height?'结果按平均株高比例绘制。':'模型只示意生育阶段，不代表实测株高、株距或逐日变化。'}</small></details>
  <section class="simWrite"><h3><i>3</i>看看结果和猜想一样吗？</h3>
  ${formText('我的猜想','guess',d.guess,'我只改变了'+m.label+'，我猜……',1)}
  ${notebook()}</section>
@@ -55,6 +60,12 @@ export function lab(route='heat'){
    button.textContent=tracking?'下载 40 种作物的观测记录':'下载 29 种作物的文献对照表';
    button.onclick=()=>tracking?csvFile('四田观测记录.csv',trackRows()):csvFile('四田文献对照.csv',sourceRows());
    by('simCitation').after(button);
+   if(tracking&&previous[target]){
+     const more=document.createElement('button');
+     more.textContent='下载另一项研究 · '+previous[target].metric;
+     more.onclick=()=>csvFile('补充观测-'+target+'.csv',previousRows(target));
+     button.after(more);
+   }
  }
  const view=plotView(by('farm'),loading);
  const save=()=>put(key,d);

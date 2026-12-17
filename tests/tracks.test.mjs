@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {tracks,trackRows} from '../src/school/fieldTracks.js'
+import {tracks,trackRows,previousRows,measurement} from '../src/school/fieldTracks.js'
 import {simulate,plan} from '../src/school/virtual.js'
 const at=(id,t)=>simulate({...plan('track',id),at:t})
 test('forty quantitative timelines use sourced observation nodes only',()=>{
@@ -14,7 +14,7 @@ test('forty quantitative timelines use sourced observation nodes only',()=>{
    assert.deepEqual(a.beds.slice(1),b.beds.slice(1))
   }
  }
- assert.equal(trackRows().length,584)
+ assert.equal(trackRows().length,566)
 })
 test('mean time and final percentage never share a scale',()=>{
  assert.deepEqual(at('lotus',1).scores,[null,null,6.4,null])
@@ -49,7 +49,35 @@ test('height, crown, stage and mass keep their own units',()=>{
  assert.deepEqual(at('rose',2).beds.map(b=>b.index),[1,1,2,2])
  assert.deepEqual(at('soybean',0).scores,[14.75,14.75,16.75,16.75])
  assert.deepEqual(at('bean',1).beds.map(b=>b.index),[3,3,2,2])
- assert.deepEqual(at('potato',9).scores,[54,48.5,39,39])
- assert(at('potato',9).beds.every(b=>b.cm==null&&b.gauge<=1))
+ assert.deepEqual(at('potato',2).scores,[59.04,59.04,55.31,55.31])
+ assert.deepEqual(previousRows('potato').slice(1).filter(r=>r[2].endsWith('-12-22')).map(r=>r[4]),[54,48.5,39])
  assert.deepEqual(tracks.carrot.times,['2 周','6 周','8 周'])
+})
+
+import {specimen} from '../src/atlas/plants.js'
+test('all ten former gauge cases drive visible geometry at every measured node',()=>{
+ for(const id of 'hibiscus rice sorghum potato radish citrus peach plum persimmon pumpkin'.split(' ')){
+  const trial=tracks[id]
+  for(const t of trial.times.keys()){
+   const shapes=new Set()
+   for(const i of trial.rows.keys()){
+    const b=measurement(id,i,t)
+    assert.equal(b.gauge,undefined)
+    shapes.add(b.cm??b.variant)
+    const {meshes}=specimen(id,b.index,true,null,b.variant)
+    assert(meshes.length>0)
+    for(const mesh of meshes){
+     assert(Number.isFinite(mesh.geometry.boundingBox.max.y))
+     mesh.geometry.dispose()
+     mesh.material.dispose()
+    }
+   }
+   assert(shapes.size>1,id)
+  }
+ }
+ assert.equal(measurement('citrus',2,4).variant,'fruit-74.4-64.4')
+ assert.equal(measurement('peach',1,0).variant,'fruit-33.9-45.1')
+ assert.equal(measurement('persimmon',0,0).value,5)
+ assert.equal(measurement('radish',0,1).variant,'seed-pods')
+ assert.equal(measurement('hibiscus',4,1).cm,25.67)
 })

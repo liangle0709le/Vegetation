@@ -1,4 +1,4 @@
-import series from './fieldSeries.js';
+import series,{previous} from './fieldSeries.js';
 import {labels} from '../atlas/directory.js';
 import {criterion} from '../atlas/criteria.js';
 
@@ -60,6 +60,12 @@ paper('lotus','种皮处理','莲子外壳不同，发芽时间差多少？','�
  '约 30 ℃，观察 15 天。只取表 2 的平均发芽时间，不能当作首粒发芽或半数发芽日。表 1 的最终发芽率用 40 个位置表示。莲苗仅为发芽标记。仅在网页比较。',
  '发芽平均用时最短的组，最后发芽率也最高吗？',{end:0,event:true,final:true});
 
+export {previous};
+export function previousRows(id){
+ const s=previous[id];
+ return [['作物','条件','时间','指标','读数','单位','来源','链接','说明'],...s.rows.flatMap(([name,...values])=>
+   values.map((v,i)=>[labels[id],name,s.iso?.[i]??s.times[i],s.metric,v,s.unit,s.credit,s.url,[s.kind,s.fixed,s.explain,...(s.extraLinks||[]).map(([url,label])=>label+' '+url)].join('。')]))];
+}
 Object.assign(tracks,series);
 function observe(id,i,t,s){
  const row=s.rows[i],time=s.times[t],metric=s.metric,unit=s.unit;
@@ -89,9 +95,18 @@ function observe(id,i,t,s){
  const top=unit==='%'?100:unit?Math.max(...s.rows.flatMap(r=>r.slice(1))):1;
  const crown=s.crowns?.[i][t];
  if(crown!=null)detail+=' · 冠幅 '+crown+' 厘米';
- const stand=id==='daffodil'&&value?Math.round(value*.4):undefined;
+ const stand=id==='daffodil'?Math.round(value*.4):undefined;
  const cm=s.scale?value:undefined;
- const gauge=!s.scale&&unit&&stand==null?value/top:undefined;
+ if(s.view==='fruit'){
+   const height=s.lengths[i][t];
+   detail+=' · 纵径 '+height+' 毫米';
+   variant='fruit-'+value+'-'+height;
+ }
+ if(s.view==='shoot'||s.view==='vine')variant=s.view+'-'+value/top;
+ if(s.view==='canopy')variant='canopy';
+ if(s.view==='seed')variant=['seed-early','seed-pods','seed-dry'][t];
+ if(id==='persimmon')detail+=' · 本段日均约 '+previous[id].rows[i][t+1]+' 厘米';
+ const gauge=!s.view&&!s.scale&&unit&&stand==null?value/top:undefined;
  return {id,index,variant,stand,cm,crown,ceiling:s.scale?top:undefined,gauge,value,time,metric,unit,answer,stage:answer,detail,record,label:row[0]+' · '+answer};
 }
 export function measurement(id,i,t){

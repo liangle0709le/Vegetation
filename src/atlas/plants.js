@@ -589,7 +589,11 @@ export function specimen(id,phase,field=false,inspection=null,variant=''){
      tomato:[2.06,1.64,0xe32310],eggplant:[.96,2.85,0x632171],pepper:[1.66,2.07,0xe52812],
      cucumber:[.7,3.05,0x478626],pumpkin:[2.91,2.02,0xe45612]
    })[id];
-   const w=width*scale,h=height*scale,tint=scale===1?ripeColor:berry&&!young?0xe5dfaa:young?0x82b035:0xadbf52;
+   const dimensions=variant?.startsWith('fruit-')?variant.split('-').slice(1).map(Number):null;
+   const factor=id==='peach'?.037:.029;
+   const w=dimensions?dimensions[0]*factor:width*scale;
+   const h=dimensions?dimensions[1]*factor:height*scale;
+   const tint=scale===1?ripeColor:berry&&!young?0xe5dfaa:young?0x82b035:0xadbf52;
    const center=V(0,(cherry?-1.65:id==='pumpkin'?-1.24:1.47-h),.29);
    const bands={tomato:7,pepper:4,pumpkin:12,apple:5,cucumber:10};
    const lobes=bands[id]||1;
@@ -687,8 +691,9 @@ export function specimen(id,phase,field=false,inspection=null,variant=''){
    if(pea)texts.荚果='在土里发育的果实。花生壳保护着内部的种子，也就是花生仁。';
    if(pea||potato){
      tube('茎',green,[p,V(.13,5)],.155,.073);
-     if(potato&&leavesOnly)oval('种薯',0xc59a5c,add(p,0,-.48,-.18),.83,.68,.75);
+     if(potato&&leavesOnly&&variant!=='canopy')oval('种薯',0xc59a5c,add(p,0,-.48,-.18),.83,.68,.75);
      for(let i=0;i<4;i++)compound(V(i*.03,1+i),i%2?1:-1,pea?4:7,1.07,'复叶',potato?1:0);
+     if(potato&&variant==='canopy')return;
      if(pea)for(const s of [-1,1]){
        const q=V(1.68*s,2.3,-.45);
        tube('侧枝',green,[p,q],.084,.041);
@@ -1092,7 +1097,51 @@ export function specimen(id,phase,field=false,inspection=null,variant=''){
      }
    }
  }
- if(id==='wheat')wheat();
+ // These observation views use one fixed camera scale per trial.
+ function elongation(vine,length){
+   Object.assign(texts,{主蔓:'沿地面伸展的主茎。',新梢:'当季新长出的枝条。',芽:'可继续发育的幼小器官。',叶柄:'连接叶片和茎。'});
+   const base=vine?-4:0;
+   const end=vine?V(base+length,.17):V(.11*length,sqrt(1-.11**2)*length);
+   const start=V(base,vine?.17:0);
+   tube(vine?'主蔓':'新梢',vine?green:0x865023,[start,end],.085,.044);
+   if(id==='plum'){
+     for(let i=1;i<=6;i++){
+       const p=start.clone().lerp(end,i/7);
+       oval('芽',0x975d33,add(p,i%2?.08:-.08,.05),.077,.14);
+     }
+     return;
+   }
+   for(let i=1;i<=6;i++){
+     const p=start.clone().lerp(end,i/7),s=i%2?1:-1;
+     const size=Math.min(1,length/4);
+     const q=add(p,vine?0:s*.36*size,.34*size,vine?s*.45*size:0);
+     tube('叶柄',green,[p,q],.039,.024);
+     leaf(q,add(q,(vine?.52:s*1.32)*size,.23*size,(vine?s*1.3:.39)*size),.56*size,.23*size,'叶片',i%2?green:lime,vine?4:0);
+   }
+ }
+ function seedRadish(){
+   Object.assign(texts,{侧枝:'从主茎分出的枝。',长角果:'开花后发育的果实，里面有种子。'});
+   const ripe=variant==='seed-dry',color=ripe?0xb59248:green;
+   for(let i=0;i<8;i++)leaf(V(),V(2*cos(i*2.4),.52,2*sin(i*2.4)),.46,.52,'叶片',color,5);
+   const h=variant==='seed-early'?2:8;
+   tube('茎',color,[V(),V(0,h)],.11,.038);
+   for(let j=1;j<=6;j++){
+     const a=j*2.4,p=V(0,h*j/8);
+     if(h===2){leaf(p,add(p,cos(a),.5,sin(a)),.29,.15,'叶片',green,3);continue}
+     const q=add(p,1.54*cos(a),1.87,1.54*sin(a));
+     tube('侧枝',color,[p,q],.054,.026);
+     for(let k=0;k<6;k++){
+       const b=p.clone().lerp(q,.36+k*.12),c=a+(k%2?1:-1);
+       const tip=add(b,.52*cos(c),.61,.52*sin(c));
+       tube('长角果',ripe?0xd5ad65:lime,[b,b.clone().lerp(tip,.67),tip],.084,.009);
+     }
+   }
+ }
+ if(variant?.startsWith('shoot-')||variant?.startsWith('vine-')){
+   const vine=variant.startsWith('vine-');
+   elongation(vine,Number(variant.split('-')[1])*(vine?8:6));
+ }else if(variant?.startsWith('seed-'))seedRadish();
+ else if(id==='wheat')wheat();
  else if(mode==='sprout')early();
  else if(mode==='rosette'&&id==='rapeseed')rosette();
  else if(['rice','maize','sorghum'].includes(id))cereal();

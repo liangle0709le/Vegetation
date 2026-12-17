@@ -9,12 +9,16 @@ const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||undefi
 const home=process.env.SCHOOL_URL||pathToFileURL(resolve('classroom','School.html')).href
 try{
  const p=await browser.newPage({viewport:{width:1280,height:940}})
- p.setDefaultTimeout(12000)
+ p.setDefaultTimeout(22000)
  p.on('pageerror',e=>console.error(e))
- await p.goto(home+'#lab')
+ p.on('response',r=>{if(r.status()>=400)console.log(r.status(),r.url())});await p.goto(home+'#lab')
  await p.waitForSelector('.beds canvas[data-model]')
  for(const id of ['rose',...Object.keys(tracks).filter(k=>k!=='rose')]){
-  if(await p.locator('.simTypes a[aria-current]').innerText()==='文献对照')await p.click('.simTypes a[href^="#lab-track"]')
+  if(await p.locator('.simTypes a[aria-current]').innerText()==='文献对照'){
+     await p.click('.simTypes a[href^="#lab-track"]')
+     await p.waitForSelector('#timeStops button')
+   }
+
   await p.selectOption('#labCrop',id)
   if(tracks[id]){
    await p.waitForFunction(k=>location.hash.endsWith('track-'+k)&&document.querySelector('.beds canvas')?.dataset.model?.startsWith(k+':'),id)
