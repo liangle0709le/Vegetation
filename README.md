@@ -4,6 +4,25 @@
 
 四田可对照玉米气温、播种时间、出苗土温、每穴株数和油菜补光。40 种作物均可在四田观察图鉴生育阶段。模型推演与资料回放的适用范围见[农场探索课](农场探索课.md)。用 npm ci 安装，npm run build 构建，npm run classroom 制作离线课堂。发布使用仓库原有的 GitHub Pages 工作流。
 
+## 四田实验与下载
+
+[下载离线课堂、教学资料和部署包](https://github.com/liangle0709le/Vegetation/releases/tag/classroom-2026-12-17) · [查看观测记录](materials/classroom/四田观测记录.csv) · [补充研究](materials/classroom/四田补充研究.csv) · [新手教程](materials/classroom/新手教程.pdf)
+
+进入「自主实验室 → 实测回放」，点「全部同 A」，再只改 B 田的一项条件。拖动时间轴，对照相同节点的四块田。试试[桃](https://liangle0709le.github.io/Vegetation/#lab-track-peach)、[李](https://liangle0709le.github.io/Vegetation/#lab-track-plum)、[朱槿](https://liangle0709le.github.io/Vegetation/#lab-track-hibiscus)、[柿子](https://liangle0709le.github.io/Vegetation/#lab-track-persimmon)和[笋瓜](https://liangle0709le.github.io/Vegetation/#lab-track-pumpkin)。
+
+40 种作物共 588 条主观测记录，另有 163 条补充记录。图表估读标有“约”。模型只按各试验报告的指标变化。李和朱槿会在不同阶段更换指标，请先看单位。重复条件共用同一份数据。
+
+[课堂资料目录](materials/classroom/)中的 HTML 文件下载后用浏览器打开。优先阅读《四田实验观测手册》和《同季五组四田实验》。七种作物资料和教师索引保留早期试验供对照。
+
+在项目根目录安装依赖并构建离线课堂后，运行以下命令可重新生成观测表和五组图文实验页。浏览器测试默认使用 Playwright Chromium，也可设置环境变量 `BROWSER_CHANNEL=msedge`。
+
+```sh
+node scripts/field-index.mjs
+npx playwright install chromium
+node tests/season-live.mjs
+node scripts/season-handout.mjs
+```
+
 ## 早期版本说明
 
 # 《二十四节气·数字农田》物候模拟与科普交互引擎
