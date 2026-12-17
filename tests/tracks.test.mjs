@@ -14,7 +14,7 @@ test('forty quantitative timelines use sourced observation nodes only',()=>{
    assert.deepEqual(a.beds.slice(1),b.beds.slice(1))
   }
  }
- assert.equal(trackRows().length,566)
+ assert.equal(trackRows().length,589)
 })
 test('mean time and final percentage never share a scale',()=>{
  assert.deepEqual(at('lotus',1).scores,[null,null,6.4,null])
@@ -63,7 +63,7 @@ test('all ten former gauge cases drive visible geometry at every measured node',
    for(const i of trial.rows.keys()){
     const b=measurement(id,i,t)
     assert.equal(b.gauge,undefined)
-    shapes.add(b.cm??b.variant)
+    shapes.add(b.cm??b.stand??b.variant)
     const {meshes}=specimen(id,b.index,true,null,b.variant)
     assert(meshes.length>0)
     for(const mesh of meshes){
@@ -76,8 +76,28 @@ test('all ten former gauge cases drive visible geometry at every measured node',
   }
  }
  assert.equal(measurement('citrus',2,4).variant,'fruit-74.4-64.4')
- assert.equal(measurement('peach',1,0).variant,'fruit-33.9-45.1')
- assert.equal(measurement('persimmon',0,0).value,5)
+ assert.equal(measurement('peach',1,0).variant,'fruit-36.38')
+ assert.equal(measurement('persimmon',0,0).variant,'fruit-15-13')
  assert.equal(measurement('radish',0,1).variant,'seed-pods')
- assert.equal(measurement('hibiscus',4,1).cm,25.67)
+ assert.equal(measurement('hibiscus',3,1).value,43.89)
+})
+
+test('within-season trials switch traits and scales only at documented observations',()=>{
+ assert.deepEqual(at('peach',6).scores,[61.7,58.87,63.08,57.45])
+ assert.deepEqual(at('pumpkin',0).scores,[4.6,4.6,2.1,2.1])
+ assert.equal(measurement('pumpkin',1,2).variant,'vine-1-10')
+ assert.match(measurement('pumpkin',1,2).detail,/9.9/)
+ assert.equal(measurement('persimmon',1,12).variant,'fruit-84-58')
+ assert.equal(measurement('persimmon',1,12).answer,'约84毫米')
+ assert.deepEqual(at('hibiscus',0).beds.map(b=>b.stand),[15,33,35,36])
+ assert.equal(at('hibiscus',0).top,100)
+ assert.equal(at('hibiscus',1).top,43.89)
+ assert.equal(at('hibiscus',1).beds[0].unit,'厘米')
+ assert.deepEqual([0,1,2].map(t=>at('plum',t).top),[185.66,100,165])
+ assert.deepEqual([0,1,2].map(t=>at('plum',t).beds[0].unit),['朵','%','厘米'])
+ for(const id of ['peach','plum','persimmon','pumpkin','hibiscus']){
+   const archived=previousRows(id).slice(1)
+   assert.ok(archived.every(r=>r[4]!=null&&r[7].startsWith('https://')))
+   assert.ok(archived.length>0)
+ }
 })

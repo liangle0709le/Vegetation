@@ -590,9 +590,9 @@ export function specimen(id,phase,field=false,inspection=null,variant=''){
      cucumber:[.7,3.05,0x478626],pumpkin:[2.91,2.02,0xe45612]
    })[id];
    const dimensions=variant?.startsWith('fruit-')?variant.split('-').slice(1).map(Number):null;
-   const factor=id==='peach'?.037:.029;
+   const factor=id==='peach'?.034:id==='persimmon'?.026:.029;
    const w=dimensions?dimensions[0]*factor:width*scale;
-   const h=dimensions?dimensions[1]*factor:height*scale;
+   const h=dimensions?(dimensions[1]??dimensions[0]*height/width)*factor:height*scale;
    const tint=scale===1?ripeColor:berry&&!young?0xe5dfaa:young?0x82b035:0xadbf52;
    const center=V(0,(cherry?-1.65:id==='pumpkin'?-1.24:1.47-h),.29);
    const bands={tomato:7,pepper:4,pumpkin:12,apple:5,cucumber:10};
@@ -625,7 +625,7 @@ export function specimen(id,phase,field=false,inspection=null,variant=''){
      }
      if(id==='apple')sepals(add(c,0,-.891*h),.34*sqrt(scale),5,'花萼',.38);
      if(id==='persimmon'||veg||berry||id==='lemon'||id==='citrus'){
-       const size=sqrt(scale)*(({persimmon:1.57,tomato:1.51,pepper:.9,eggplant:.88,strawberry:1.19})[id]||.35);
+       const size=dimensions&&id==='persimmon'?w*.73:sqrt(scale)*(({persimmon:1.57,tomato:1.51,pepper:.9,eggplant:.88,strawberry:1.19})[id]||.35);
        const key=id==='persimmon'?'柿蒂':'花萼';
        texts.柿蒂='花谢后保留下来的花萼。开花以前，萼片包在花蕾外面。';
        for(let i=0,n=id==='persimmon'?4:berry?9:6;i<n;i++){
@@ -1098,7 +1098,7 @@ export function specimen(id,phase,field=false,inspection=null,variant=''){
    }
  }
  // These observation views use one fixed camera scale per trial.
- function elongation(vine,length){
+ function elongation(vine,length,count=6){
    Object.assign(texts,{主蔓:'沿地面伸展的主茎。',新梢:'当季新长出的枝条。',芽:'可继续发育的幼小器官。',叶柄:'连接叶片和茎。'});
    const base=vine?-4:0;
    const end=vine?V(base+length,.17):V(.11*length,sqrt(1-.11**2)*length);
@@ -1111,12 +1111,39 @@ export function specimen(id,phase,field=false,inspection=null,variant=''){
      }
      return;
    }
-   for(let i=1;i<=6;i++){
-     const p=start.clone().lerp(end,i/7),s=i%2?1:-1;
+   for(let i=1;i<=count;i++){
+     const p=start.clone().lerp(end,i/(count+1)),s=i%2?1:-1;
      const size=Math.min(1,length/4);
      const q=add(p,vine?0:s*.36*size,.34*size,vine?s*.45*size:0);
      tube('叶柄',green,[p,q],.039,.024);
      leaf(q,add(q,(vine?.52:s*1.32)*size,.23*size,(vine?s*1.3:.39)*size),.56*size,.23*size,'叶片',i%2?green:lime,vine?4:0);
+   }
+ }
+ function plumBranch(count,buds){
+   const name=buds?'花蕾':'幼果';
+   texts[name]=buds?'即将开放的花。':'坐果后开始发育的果实。';
+   tube('枝条',bark,[V(-2.9,0),V(-2.7,2),V(3.2,4.6)],.16,.07);
+   for(let i=0;i<count;i++){
+     const j=i%5,k=Math.floor(i/5),sign=j%2?1:-1;
+     const p=V(-2.65+k*.74,2.03+k*.326);
+     const q=add(p,(j-2)*.28,sign*(.59+.23*(j%3)),(j-2)*.38);
+     tube('果柄',green,[p,q],.033,.025);
+     oval(name,buds?0xffefe5:0x93c843,q,buds?.18:.23,buds?.23:.29);
+   }
+ }
+ function cutting(length){
+   texts.插条='用来扦插的一段枝条。';
+   tube('插条',bark,[V(),V(.08,2.8)],.135,.1);
+   for(let j=0;j<4;j++){
+     const s=j%2?1:-1,p=V(0,1+j*.48);
+     leaf(p,add(p,s*1.38,.57,j*.29-.6),.42,.24,'叶片',j%2?green:lime,8);
+   }
+   if(!length)return;
+   texts.不定根='从插条上长出的根。';
+   tube('不定根',0xf2db94,[V(),V(0,-length)],.09,.028);
+   for(let j=0;j<10;j++){
+     const p=V(0,-length*j/14);
+     tube('侧根',0xefd599,[p,add(p,j%2?.43:-.43,-length*.16),add(p,(j%2?1:-1)*(.56+.27*sin(j)),-length*.25)],.044,.009);
    }
  }
  function seedRadish(){
@@ -1137,9 +1164,13 @@ export function specimen(id,phase,field=false,inspection=null,variant=''){
      }
    }
  }
- if(variant?.startsWith('shoot-')||variant?.startsWith('vine-')){
+ if(variant?.startsWith('plumbud-')||variant?.startsWith('plumset-')){
+   plumBranch(Number(variant.split('-')[1]),variant.startsWith('plumbud-'));
+ }else if(variant?.startsWith('cutting-')){
+   cutting(Number(variant.split('-')[1]));
+ }else if(variant?.startsWith('shoot-')||variant?.startsWith('vine-')){
    const vine=variant.startsWith('vine-');
-   elongation(vine,Number(variant.split('-')[1])*(vine?8:6));
+   elongation(vine,Number(variant.split('-')[1])*(vine?8:6),Number(variant.split('-')[2])||6);
  }else if(variant?.startsWith('seed-'))seedRadish();
  else if(id==='wheat')wheat();
  else if(mode==='sprout')early();

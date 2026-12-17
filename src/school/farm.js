@@ -102,7 +102,7 @@ export function createBeds(root,example=null,{wheatMarker=false,onSamples,profil
    }
  }
  function render(canvas,id,index,big,caseId,face,hill,cm,variant,widths,paddy,bloomCount,stand,limit,layer,ceiling,gauge,crown){
-   const baseKey=id+':'+index+(caseId?':'+caseId:'')+(variant?':'+variant:''),cut=variant!=='canopy'&&!variant?.startsWith('seed-')&&cutaway(id,index),grain=grains.has(id),tree=trees.has(id);
+   const baseKey=id+':'+index+(caseId?':'+caseId:'')+(variant?':'+variant:''),cut=variant?.startsWith('cutting-')&&stand==null||variant!=='canopy'&&!variant?.startsWith('seed-')&&cutaway(id,index),grain=grains.has(id),tree=trees.has(id);
    const zoomWheat=detailOnFocus&&baseKey===matureKey&&(big||failed.has(matureKey));
    if(zoomWheat&&!models.has(fullKey))mature(fullKey);
    // A slow field download must never erase a specimen already visible in close-up.
@@ -145,7 +145,7 @@ export function createBeds(root,example=null,{wheatMarker=false,onSamples,profil
      const model=models.get(key);
      models.delete(key);models.set(key,model);
      const {parts,extent,y}=model;
-     const closeView=/^(fruit|vine|shoot)-/.test(variant);
+     const closeView=/^(fruit|vine|shoot|plumbud|plumset)-/.test(variant);
      const one=closeView||single||face==='cotyledons'||face==='thickness';
      const columns=ceiling&&['lettuce','strawberry','pea','cucumber','carrot','potato','radish'].includes(id)?2:one?1:limit?3:stand?8:hill?(hill===2?2:hill/2):cut?2:grain?5:tree?2:3;
      const rows=ceiling&&['lettuce','strawberry','pea','cucumber','carrot','potato','radish'].includes(id)?1:one?1:limit?2:stand?5:hill?(hill===2?1:2):cut?1:grain?3:2;
@@ -153,7 +153,7 @@ export function createBeds(root,example=null,{wheatMarker=false,onSamples,profil
      const size=limit?2.65:index===0?(cut?2.4:tree?3:1.55):index===1?(cut||tree?3.9:2.8):cut?5.45:4.05;
      // Same world height per centimetre in every historical plot.
      // Each student's group tracks one plant. Fit each shape independently.
-     const standardScale=closeView?(variant.startsWith('vine-')?1:variant.startsWith('fruit-')?.54:.74):crown!=null?.12*cm/extent.y:stand!=null?Math.min(2.5/extent.y,1.25/Math.max(extent.x,extent.z)):one?Math.min((cut?5.4:5.0)/extent.y,5.6/Math.max(extent.x,extent.z)):cm!=null?(4.05*cm/(ceiling??(id==='zinnia'?30:200)))/extent.y:Math.min(size/extent.y,(cut?4.2:tree?3.9:grain?2.2:2.9)/Math.max(extent.x,extent.z));
+     const standardScale=variant?.startsWith('cutting-')&&cut?1:closeView?(variant.startsWith('vine-')?1:variant.startsWith('fruit-')?.54:.74):crown!=null?.12*cm/extent.y:stand!=null?Math.min(2.5/extent.y,1.25/Math.max(extent.x,extent.z)):one?Math.min((cut?5.4:5.0)/extent.y,5.6/Math.max(extent.x,extent.z)):cm!=null?(4.05*cm/(ceiling??(id==='zinnia'?30:200)))/extent.y:Math.min(size/extent.y,(cut?4.2:tree?3.9:grain?2.2:2.9)/Math.max(extent.x,extent.z));
      for(let j=0;j<rows;j++)for(let k=0;k<columns;k++){
        if(bloomCount!=null&&k>=bloomCount)continue;
        // A permutation of the 40 positions spreads the symbols across equal areas.
@@ -237,7 +237,7 @@ export function createBeds(root,example=null,{wheatMarker=false,onSamples,profil
      if(b.hidden||!values[i])return;
      const {id,index,label,caseId,face,hill,cm,variant,widths,paddy,bloomCount,stand,limit,layer,ceiling,gauge,crown}=values[i];
      const key=[id,index,angle,focus,caseId,face,hill,cm,variant,widths,paddy,bloomCount,stand,limit,layer,ceiling,gauge,crown].join('/');
-     b.querySelector('span').textContent=letters[i]+' '+unit+' · '+label+(variant?.startsWith('shoot-')?(id==='plum'?' · 枝条':' · 新梢'):variant==='canopy'||variant?.startsWith('seed-')||single&&(index<0||face==='blossom')?'':cutaway(id,index)?' · 剖面':trees.has(id)?' · 果枝':'');
+     b.querySelector('span').textContent=letters[i]+' '+unit+' · '+label+(variant?.startsWith('cutting-')?(stand==null?' · 根系':''):variant?.startsWith('plum')?'':variant?.startsWith('shoot-')?(id==='plum'?' · 枝条':' · 新梢'):variant==='canopy'||variant?.startsWith('seed-')||single&&(index<0||face==='blossom')?'':cutaway(id,index)?' · 剖面':trees.has(id)?' · 果枝':'');
      const canvas=b.querySelector('canvas');
      if(bloomCount!=null)canvas.dataset.bloom=bloomCount;
      if(limit){canvas.dataset.limit=limit;canvas.dataset.layer=layer}

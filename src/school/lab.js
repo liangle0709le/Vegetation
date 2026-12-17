@@ -19,9 +19,9 @@ export function lab(route='heat'){
  const key='sim-'+mode+(study?'-'+target:'');
  const d=draft(key)||makeDraft(key,plan(mode,target));
  // Old treatment indices belong to a different paper. Keep saved observations.
- if(tracking&&previous[target]&&d.trackSource!==m.url){
+ if(tracking&&previous[target]&&d.trackSource!==m.url+'|'+m.label){
    d.config=plan(mode,target);
-   d.trackSource=m.url;
+   d.trackSource=m.url+'|'+m.label;
  }
  try{if(d.config.mode!==mode||study&&d.config.id!==target)throw Error();simulate(d.config)}catch{d.config=plan(mode,target)}
  if(crop&&m.ids.includes(crop)&&d.config.id!==crop)d.config=plan(mode,crop);
@@ -62,7 +62,7 @@ export function lab(route='heat'){
    by('simCitation').after(button);
    if(tracking&&previous[target]){
      const more=document.createElement('button');
-     more.textContent='下载另一项研究 · '+previous[target].metric;
+     more.textContent='下载补充观测记录';
      more.onclick=()=>csvFile('补充观测-'+target+'.csv',previousRows(target));
      button.after(more);
    }
@@ -87,12 +87,12 @@ export function lab(route='heat'){
    by('stageSource').textContent=state.note?'Dommitzsch 站 · 播种后的间隔（天） · '+state.note:'';
    const top=tracking?state.top:study?(m.unit==='%'?100:Math.max(...m.rows.map(r=>Number(r[1])||1))):mode==='heat'?2350:mode==='light'?2:mode==='shape'?state.max+1:Math.max(1,...scores);
    const same=new Set(c.values).size===1;
-   by('compareTip').textContent=same?'四田条件一样。只改 B 田，再和 A 田比较。':
+   by('compareTip').textContent=(m.hints?.[t]||'')+(same?'四田条件一样。只改 B 田，再和 A 田比较。':
      study?state.tip:mode==='shape'?'看叶、花和果实。点田放大，找一处变化。':mode==='heat'?'看绿条。热量攒到 2350，玉米就进入成熟期。':
      mode==='density'&&t<max?'先数每穴有几株。拖到成熟，看看哪块田每穴收得更多。':
      mode==='seed'?'幼苗表示已经出苗。空田上的黄点代表播下的种子。':
      mode==='light'?'每块田有两个位置。到达初花日，才显示开花的油菜。':
-     mode==='sow'?'黄点代表种子。对照播后天数，看看哪块田先进入下一阶段。':'比较每穴和平均每株的收成，排名一样吗？';
+     mode==='sow'?'黄点代表种子。对照播后天数，看看哪块田先进入下一阶段。':'比较每穴和平均每株的收成，排名一样吗？');
    by('simBars').innerHTML=`<b>${metric}</b>`+beds.map((b,i)=>`<div><b>${letters[i]}</b><span><i style="width:${Math.min(100,100*(scores[i]??0)/top)}%"></i></span><strong>${study?esc(b.answer):scores[i]===null?(mode==='sow'?'未播种':mode==='density'?'待收获':'待出苗'):scores[i]+' '+m.unit}</strong><small>${esc(b.detail)}</small></div>`).join('');
    if(study){
      by('simCitation').innerHTML=link(m.url,m.credit)+(m.extraLinks||[]).map(([url,name])=>'　'+link(url,name)).join('')+'　'+link(criterion(c.id,Math.max(0,m.end)).url,'图鉴分期依据');
