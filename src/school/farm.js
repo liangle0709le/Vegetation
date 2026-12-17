@@ -152,7 +152,7 @@ export function createBeds(root,example=null,{wheatMarker=false,onSamples,profil
      const size=limit?2.65:index===0?(cut?2.4:tree?3:1.55):index===1?(cut||tree?3.9:2.8):cut?5.45:4.05;
      // Same world height per centimetre in every historical plot.
      // Each student's group tracks one plant. Fit each shape independently.
-     const standardScale=one?Math.min((cut?5.4:5.0)/extent.y,5.6/Math.max(extent.x,extent.z)):cm!=null?(4.05*cm/200)/extent.y:Math.min(size/extent.y,(cut?4.2:tree?3.9:grain?2.2:2.9)/Math.max(extent.x,extent.z));
+     const standardScale=stand!=null?Math.min(2.5/extent.y,1.25/Math.max(extent.x,extent.z)):one?Math.min((cut?5.4:5.0)/extent.y,5.6/Math.max(extent.x,extent.z)):cm!=null?(4.05*cm/(id==='zinnia'?30:200))/extent.y:Math.min(size/extent.y,(cut?4.2:tree?3.9:grain?2.2:2.9)/Math.max(extent.x,extent.z));
      for(let j=0;j<rows;j++)for(let k=0;k<columns;k++){
        if(bloomCount!=null&&k>=bloomCount)continue;
        // A permutation of the 40 positions spreads the symbols across equal areas.
@@ -227,7 +227,7 @@ export function createBeds(root,example=null,{wheatMarker=false,onSamples,profil
      if(bloomCount!=null)canvas.dataset.bloom=bloomCount;
      if(limit){canvas.dataset.limit=limit;canvas.dataset.layer=layer}
      else{delete canvas.dataset.limit;delete canvas.dataset.layer}
-     if(stand!=null)canvas.dataset.symbols=stand;
+     if(stand!=null)canvas.dataset.symbols=stand;else delete canvas.dataset.symbols;
      if(widths)canvas.dataset.widths=widths.join(',');
      else delete canvas.dataset.widths;
      if(cm!=null)canvas.dataset.cm=cm;

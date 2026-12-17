@@ -94,4 +94,9 @@
 #simBars.words span{display:none}
 #simBars.words strong{grid-column:2/4}
 .virtual .simPicks select{min-width:0;max-width:100%}
-@media(max-width:620px){.simTypes a:last-child{grid-column:span 3}}
+
+
+.timeStops{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:10px 0}
+.virtual #farm .timeStops button{font-size:13px;padding:4px 8px;background:white;border:1px solid var(--ink);border-radius:16px}
+.virtual #farm .timeStops button[aria-pressed=true]{background:var(--sun);font-weight:bold}
+@media(max-width:620px){.simTypes{grid-template-columns:repeat(4,minmax(0,1fr))}.simTypes a{font-size:13px}}

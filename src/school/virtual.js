@@ -6,6 +6,7 @@ import {schedules} from '../atlas/stages.js';
 import {criterion} from '../atlas/criteria.js';
 import {labels,groups} from '../atlas/directory.js';
 
+import {tracks,playTrack} from './fieldTracks.js';
 import {studies,replay} from './fieldStudies.js';
 const reference='https://corn.agronomy.wisc.edu/Management/L011.aspx';
 const stages=schedules.maize.stages;
@@ -14,6 +15,7 @@ const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>i+a);
 const day=n=>'第 '+n+' 天';
 const planted=index=>index<0?'sowing':'';
 export const modes={
+ track:{label:'实测回放',ids:Object.keys(tracks),options:id=>tracks[id].rows.map(([name],i)=>[i,name]),source:id=>tracks[id].url},
  study:{label:'文献对照',ids:Object.keys(studies),options:id=>studies[id].rows.map(([name],i)=>[i,name]),source:id=>studies[id].url},
  shape:{label:'生育阶段',title:'同一种作物，长大后哪里变了？',ids:groups.flat(),values:[0,1,2,3],at:0,
    options:id=>schedules[id].stages.map((s,i)=>[i,s.label]),fixed:'给四块田选起始阶段。每走一步，各田前进一个阶段，到最后一阶段停下。',kind:'图鉴形态演示',metric:'图鉴阶段序号',unit:'',
@@ -43,18 +45,20 @@ export const modes={
 export const cropName=id=>id==='rapeseed'?'油菜':labels[id];
 export function plan(mode,id=modes[mode].ids[0]){
  const m=modes[mode],choices=m.options(id).map(([n])=>n);
+ if(mode==='track')return {mode,id,values:[0,1,2,Math.min(choices.length-1,3)],at:tracks[id].event?2:0};
  if(mode==='study')return {mode,id,values:choices.length===2?[0,0,1,1]:choices.length===3?[0,1,2,2]:[0,1,2,3],at:studies[id].clock==='rose'?63:studies[id].clock?8:0};
  if(mode==='shape')return {mode,id,values:[0,1,Math.max(1,choices.length-2),choices.length-1],at:0};
  return {mode,id,values:m.values.map((n,i)=>choices.includes(n)?n:choices[i%choices.length]),at:m.at};
 }
-const tracks=new Map();
+const sowTracks=new Map();
 function track(id){
- if(!tracks.has(id))tracks.set(id,timeline(id,stationOptions(id).slice(0,4).map(([s])=>s),true).fields[0].points);
- return tracks.get(id);
+ if(!sowTracks.has(id))sowTracks.set(id,timeline(id,stationOptions(id).slice(0,4).map(([s])=>s),true).fields[0].points);
+ return sowTracks.get(id);
 }
 export function simulate({mode,id,values,at}){
  const m=modes[mode],choices=new Map(m.options(id));
  if(!m.ids.includes(id)||values.length!==4||!values.every(v=>choices.has(v))||!Number.isInteger(at))throw Error('Invalid field plan');
+ if(mode==='track')return playTrack(id,values,at);
  if(mode==='study')return replay(id,values,at);
  const points=mode==='sow'?track(id):null;
  const max=mode==='shape'?choices.size-1:m.max??(points?points.at(-1).offset+40:Math.max(...values.map(v=>reading(id,v).days)));

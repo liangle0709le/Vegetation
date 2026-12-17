@@ -904,6 +904,12 @@ export function specimen(id,phase,field=false,inspection=null,variant=''){
        const a=i*tau/19;
        tube('叶脉',0x9db847,Array.from({length:9},(_,j)=>around(p,a,j*.31,.04+(j*.115)**2*(.4+.16*sin(7*a))-.81*j*.115*sin(a))),.027,.008,6);
      }
+   }else if(lily&&leavesOnly&&/^leaves-[0-9]+$/.test(variant)){
+     const count=Number(variant.slice(7));
+     for(let i=0;i<count;i++){
+       const a=i*2.4,p=mix(root,V(.12,-.59,-.5),.08+.88*i/count);
+       leaf(p,around(p,a,3-.95*i/count,1),.29,.44,'叶片',i%2?dark:green,0,.22);
+     }
    }else for(let i=0;i<(lily?7:4);i++){
      const s=i%2?-1:1,p=daff?root:mix(root,V(.12,-.8,-.53),.12+i*(lily?.143:.212));
      if(rose||['cosmos','marigold'].includes(id))compound(p,s,rose?5:9,1,'复叶',rose?0:2);

@@ -6,15 +6,16 @@ import {modes,plan,simulate,cropName} from './virtual.js';
 import {categories,groups} from '../atlas/directory.js';
 import {criterion} from '../atlas/criteria.js';
 import './virtual.css';
+import {tracks,trackRows} from './fieldTracks.js';
 import {settings,sourceRows} from './fieldStudies.js';
 
 const letters=[...'ABCD'];
 export function lab(route='heat'){
  const [request,crop]=route.split('-');
  const mode=Object.hasOwn(modes,request)?request:'heat';
- const study=mode==='study';
- const target=study&&modes.study.ids.includes(crop)?crop:modes[mode].ids[0];
- const m=study?{...modes.study,...settings(target)}:modes[mode];
+ const tracking=mode==='track',study=tracking||mode==='study';
+ const target=study&&modes[mode].ids.includes(crop)?crop:modes[mode].ids[0];
+ const m=tracking?{...modes.track,...tracks[target]}:study?{...modes.study,...settings(target)}:modes[mode];
  const key='sim-'+mode+(study?'-'+target:'');
  const d=draft(key)||makeDraft(key,plan(mode,target));
  try{if(d.config.mode!==mode)throw Error();simulate(d.config)}catch{d.config=plan(mode,target)}
@@ -23,21 +24,22 @@ export function lab(route='heat'){
  const loading=import('./farm.js').catch(()=>null);
  mount('lab',`<section class="virtual">
  <div class="simHead"><h1>自主实验室</h1><div class="simTypes" aria-label="选择实验">
- ${['heat','sow','seed','density','light','study','shape'].map(k=>[k,modes[k]]).map(([k,v])=>`<a href="#lab-${k}" ${k===mode?'aria-current="page"':''}>${v.label}</a>`).join('')}</div></div>
+ ${['heat','sow','seed','density','light','track','study','shape'].map(k=>[k,modes[k]]).map(([k,v])=>`<a href="#lab-${k}${study&&k!==mode&&['study','track'].includes(k)&&tracks[target]?'-'+target:''}" ${k===mode?'aria-current="page"':''}>${v.label}</a>`).join('')}</div></div>
  <div class="simIntro"><h2>${m.title}</h2><span>${m.kind}</span></div>
  <div id="challenge" class="simGrid">
  <div id="farm">
  <div class="simTop"><b>四田对照</b><small>点田放大 · 拖动旋转</small><button id="allFarm">四田全景</button></div>
  ${fieldGrid}<div id="plotLoad" role="status">正在准备三维农田…</div><button id="retryLesson" hidden>重新加载</button><small id="farmError"></small>
  <div class="simClock"><button id="runTime">播放</button><button id="dayBack" aria-label="上一步">−</button><input type="range" min="0" id="labTime" aria-label="四田共同进度"><button id="dayNext" aria-label="下一步">＋</button><output id="nowTime"></output></div>
+ ${tracking?'<div class="timeStops" id="timeStops"></div>':''}
  <div class="simEnds"><button id="rewind">回到起点</button><button id="jumpEnd">看到最后 →</button></div>
  </div>
  <div class="simDesk">
  <div class="simLine"><h3><i>1</i>${mode==='shape'?'选起始阶段':'只改'+m.label}</h3><label>作物 <select id="labCrop">${groups.map((g,i)=>`<optgroup label="${categories[i]}">${options(g.map(v=>[v,cropName(v)]),c.id)}</optgroup>`).join('')}</select></label></div>
- <p>${m.fixed}</p><small class="cropTip">${mode==='shape'?'<a id="conditionLink">换条件看这株作物 →</a>':'可选 40 种作物。换作物，试试另一种条件。'}</small>
+ <p>${m.fixed}${tracking?' 滑轨每格是一个记录节点。':''}</p><small class="cropTip">${mode==='shape'?'<a id="conditionLink">换条件看这株作物 →</a>':'可选 40 种作物。换作物，试试另一种条件。'}</small>
  <div class="simPicks">${letters.map((v,i)=>`<label>${v} 田<select id="treat${i}" aria-label="${v}田${m.label}"></select></label>`).join('')}</div>
  <div class="simTools"><button id="copyA">全部同 A</button><button id="resetLab">恢复示例</button></div>
- <h3><i>2</i>${mode==='shape'?'拖动进度，比形态':mode==='density'?'拖到成熟，比一比收成':study&&!m.clock?'点「看到最后」，比结果':'拖动时间，看四田变化'}</h3>
+ <h3><i>2</i>${mode==='shape'?'拖动进度，比形态':mode==='density'?'拖到成熟，比一比收成':study&&!tracking&&!m.clock?'点「看到最后」，比结果':'拖动时间，看四田变化'}</h3>
  <p id="compareTip" role="status"></p>
  <div id="simBars"></div>
  <button id="saveSim" class="startHere">记下这次对照 ＋</button><span id="simSaved" role="status"></span>
@@ -50,8 +52,8 @@ export function lab(route='heat'){
  </section>`,'自主实验室');
  if(study){
    const button=document.createElement('button');
-   button.textContent='下载 29 种作物的文献对照表';
-   button.onclick=()=>csvFile('四田文献对照.csv',sourceRows());
+   button.textContent=tracking?'下载七种作物的观测数据':'下载 29 种作物的文献对照表';
+   button.onclick=()=>tracking?csvFile('七种作物观测数据.csv',trackRows()):csvFile('四田文献对照.csv',sourceRows());
    by('simCitation').after(button);
  }
  const view=plotView(by('farm'),loading);
@@ -61,10 +63,14 @@ export function lab(route='heat'){
    state=simulate(c);c.at=state.t;
    const {scores,beds,max,t,time,metric}=state;
    view.update(beds);
+   if(tracking){
+     by('labTime').setAttribute('aria-valuetext',time);
+     by('timeStops').querySelectorAll('button').forEach((button,i)=>button.setAttribute('aria-pressed',String(i===t)));
+   }
    by('labTime').max=max;by('labTime').value=t;by('nowTime').textContent=time;
    by('dayBack').disabled=t===0;by('dayNext').disabled=t===max;
    by('stageSource').textContent=state.note?'Dommitzsch 站 · 播种后的间隔（天） · '+state.note:'';
-   const top=study?(m.unit==='%'?100:Math.max(...m.rows.map(r=>Number(r[1])||1))):mode==='heat'?2350:mode==='light'?2:mode==='shape'?state.max+1:Math.max(1,...scores);
+   const top=tracking?state.top:study?(m.unit==='%'?100:Math.max(...m.rows.map(r=>Number(r[1])||1))):mode==='heat'?2350:mode==='light'?2:mode==='shape'?state.max+1:Math.max(1,...scores);
    const same=new Set(c.values).size===1;
    by('compareTip').textContent=same?'四田条件一样。只改 B 田，再和 A 田比较。':
      study?state.tip:mode==='shape'?'看叶、花和果实。点田放大，找一处变化。':mode==='heat'?'看绿条。热量攒到 2350，玉米就进入成熟期。':
@@ -87,9 +93,17 @@ export function lab(route='heat'){
  }
  function setup(){
    stop();view.focus(-1);
+   if(tracking){
+     by('timeStops').replaceChildren(...m.times.map((v,i)=>{
+       const btn=document.createElement('button');
+       btn.textContent=m.event?v+'天':v;
+       btn.onclick=()=>seek(i);
+       return btn;
+     }));
+   }
    const list=m.options(c.id);
    by('labCrop').value=c.id;
-   if(mode==='shape')by('conditionLink').href='#lab-'+['heat','sow','seed','study'].find(k=>modes[k].ids.includes(c.id))+'-'+c.id;
+   if(mode==='shape')by('conditionLink').href='#lab-'+['heat','sow','seed','track','study'].find(k=>modes[k].ids.includes(c.id))+'-'+c.id;
 
    letters.forEach((_,i)=>{
      const select=by('treat'+i);
@@ -102,7 +116,7 @@ export function lab(route='heat'){
  function seek(at){stop();c.at=at;show();save()}
  by('labCrop').onchange=e=>{
    const id=e.target.value;
-   const next=m.ids.includes(id)?mode:['heat','sow','seed','study','shape'].find(k=>modes[k].ids.includes(id));
+   const next=mode!=='shape'&&tracks[id]?'track':m.ids.includes(id)?mode:['heat','sow','seed','track','study','shape'].find(k=>modes[k].ids.includes(id));
    if(next!==mode||study){location.hash='lab-'+next+'-'+id;return}
    c=d.config=plan(mode,id);
    history.replaceState(history.state,'','#lab-'+mode+'-'+id);

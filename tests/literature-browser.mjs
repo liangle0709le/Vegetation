@@ -2,6 +2,7 @@ import {chromium} from 'playwright'
 import {resolve} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import assert from 'node:assert/strict'
+import {tracks,playTrack} from '../src/school/fieldTracks.js'
 import {studies} from '../src/school/fieldStudies.js'
 const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||undefined,args:['--enable-unsafe-swiftshader']})
 const home=process.env.SCHOOL_URL||pathToFileURL(resolve('classroom','School.html')).href
@@ -13,6 +14,23 @@ try{
  await p.waitForSelector('.beds canvas[data-model]')
  for(const id of ['rose',...Object.keys(studies).filter(k=>k!=='rose')]){
   await p.selectOption('#labCrop',id)
+  if(tracks[id]){
+   await p.waitForFunction(k=>location.hash.endsWith('track-'+k)&&document.querySelector('.beds canvas')?.dataset.model?.startsWith(k+':'),id)
+   const s=tracks[id]
+   for(let t=0;t<s.times.length;t++){
+    await p.locator('#timeStops button').nth(t).click()
+    const frame=playTrack(id,[0,1,2,Math.min(3,s.rows.length-1)],t)
+    assert.deepEqual(await p.locator('#simBars strong').allInnerTexts(),frame.beds.map(b=>b.answer))
+    assert.equal(await p.locator('#nowTime').innerText(),frame.time)
+    assert.equal(await p.locator('#simCitation a').first().getAttribute('href'),s.url)
+   }
+   await p.screenshot({path:'checks/track-'+id+'.png'})
+   await p.setViewportSize({width:345,height:880})
+   await p.click('#rewind')
+   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),id)
+   await p.setViewportSize({width:1280,height:940})
+   await p.click('.simTypes a[href="#lab-study-'+id+'"]')
+  }
   await p.waitForFunction(k=>location.hash.endsWith('study-'+k)&&document.querySelector('.beds canvas')?.dataset.model?.startsWith(k+':'),id)
   if(id==='rose'){
     await p.click('#saveSim')
