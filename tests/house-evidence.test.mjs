@@ -40,7 +40,7 @@ test('Legacy fixed offsets and whole-room optical parameters remain uncalibrated
  assert.match(review('TERRAIN_AGRO','greenhouse','moistureBonus').note,/不能验证土壤/);
 });
 test('Every displayed part points to a source, atlas stage, or a model-only description',()=>{
- assert.equal(houseRows().length,68);
+ assert.equal(houseRows().length,83);
  for(const [id,house] of Object.entries(houses)){
   for(const key of Object.keys(house[5])){
    const list=citations(id,key);
@@ -111,7 +111,7 @@ test('all facility questions use the reviewed facility claim and a cited part',a
  const records=JSON.parse(await readFile(new URL('../scripts/terrain-notes.json',import.meta.url)));
  assert.deepEqual(Object.keys(evidenceTasks).sort(),Object.keys(houses).sort());
  const csv=houseRows();
- assert.equal(csv.slice(1).filter(r=>r[6]).length,11);
+ assert.equal(csv.slice(1).filter(r=>r[6]).length,14);
  for(const [key,id] of Object.entries(housePages)){
   const q=evidenceTasks[id],h=houses[id],part=h[5][q.key];
   assert.equal(q.fact,records[key].note);

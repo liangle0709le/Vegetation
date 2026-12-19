@@ -10,6 +10,14 @@ const photo=el('#photo img'), caption=el('.field figcaption');
 const wheat={article:article.innerHTML,observe:observe.innerHTML,refs:refs.innerHTML,photo:photo.dataset.src,alt:photo.alt,caption:caption.textContent};
 let photos;
 const records=new Map();
+// Follow one familiar feature across two entries without leaving the atlas.
+const related={
+ sweetpotato:['potato','找找马铃薯的芽眼','full'],potato:['sweetpotato','看看甘薯的块根','harvest'],
+ raspberry:['blueberry','看看蓝莓的果顶','ripe'],blueberry:['raspberry','放大树莓的小核果','ripe'],
+ okra:['hibiscus','看看朱槿的花心','full'],hibiscus:['okra','看看秋葵的花心','flower'],
+ coneflower:['sunflower','看看向日葵的花盘','full'],sunflower:['coneflower','看看紫松果菊的花心','flower'],
+ flax:['cotton','看看棉花的纤维','full'],cotton:['flax','看看亚麻的细茎','flower']
+};
 function link(url,label){
  const a=document.createElement('a');
  a.href=url;a.textContent=label;a.target='_blank';a.rel='noopener noreferrer';
@@ -134,6 +142,17 @@ export function directory(onChange){
    present(id);
    varietyEvidence(id,note,s);
    examplesPanel(id);
+   if(related[id]){
+     const [other,title,stage]=related[id];
+     const button=document.createElement('button');
+     button.type='button';button.id='relatedCrop';button.className='cta';
+     button.textContent=title+' →';
+     button.onclick=()=>{
+       choose(other,stage);
+       el('#stage').scrollIntoView({block:'center'});
+     };
+     article.append(button);
+   }
    const caseId={tomato:'early',cucumber:'aphid',pumpkin:'mildew'}[id];
    if(caseId){
      const scout=document.createElement('a');
@@ -142,13 +161,13 @@ export function directory(onChange){
    }
    onChange(id,requestedStage);
  };
- function choose(id){
+ function choose(id,stage){
    if(id===active)return;
    const url=new URL(location.href);
    if(location.protocol!=='file:')url.searchParams.delete('stage');
    url.hash=id;
-   history.pushState(null,'',url);
-   open(id);
+   history.pushState(stage?{atlasStage:stage}:null,'',url);
+   open(id,stage);
    list.querySelector('[aria-pressed=true]').focus({preventScroll:true});
  }
  topics.forEach((b,i)=>{b.onclick=()=>choose(records.get(i)||groups[i][0])});

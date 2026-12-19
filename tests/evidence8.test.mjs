@@ -14,8 +14,8 @@ const data=await import('data:text/javascript;base64,'+Buffer.from(result.output
 test('each atlas example has a named reference, scope, plant and stage sources',()=>{
  const [header,...rows]=data.catalogueRows();
  assert.equal(new Set(rows.map(r=>r[0])).size,4);
- assert.equal(new Set(rows.map(r=>r[1])).size,45);
- assert.equal(rows.reduce((s,r)=>s+r[12],0),243);
+ assert.equal(new Set(rows.map(r=>r[1])).size,50);
+ assert.equal(rows.reduce((s,r)=>s+r[12],0),263);
  for(const row of rows){
    assert.equal(row.length,header.length);
    assert(row.every((v,i)=>i===9||!!v));

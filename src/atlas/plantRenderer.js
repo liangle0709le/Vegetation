@@ -215,6 +215,10 @@ function describe(id, x, y) {
     const model=wheat?{parts:wheatParts,overview:wheatView}:specimen(id,phase);
     const objects=wheat??model.meshes;
     parts=model.parts;overview=model.overview;
+    // Look down into the cut okra and across the sweet potato's spreading leaves.
+    if(id==='okra')overview.direction=[.17,.98,1];
+    if(id==='sweetpotato')overview.direction=[.24,.66,1];
+    if(id==='flax'&&parts.花瓣)overview.direction=[.14,.71,1];
     buildButtons();
     meshes.push(...objects);scene.add(...objects);
     if(!gl)renderer=softwareView(canvas,meshes);

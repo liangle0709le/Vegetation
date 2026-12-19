@@ -6,7 +6,7 @@ import { houses } from '../src/atlas/houses.js';
 import { buildHouse } from '../src/atlas/houseGeometry.js';
 
 test('facility atlas includes both planted houses', () => {
-  assert.equal(Object.keys(houses).length, 11);
+  assert.equal(Object.keys(houses).length, 14);
   assert.ok(houses.solar[5].lettuce && houses.solar[5].soil);
   assert.ok(houses.glass[5].tomato && houses.glass[5].rack);
 });

@@ -87,7 +87,7 @@ function fit(keepView=false){
  }
  if(center.isEmpty())return;
  const dir=view===1?[0,.032,1]:view===2?[0,1,.001]:
-    active==='solar'?[.94,.81,1]:active==='plastic-arch'?[1,.66,.56]:[.82,.83,1];
+    active==='wick-pot'?[.15,mode===1?.08:.38,1]:active==='tomato-cage'?[.4,.43,1]:active==='solar'?[.94,.81,1]:active==='plastic-arch'?[1,.66,.56]:[.82,.83,1];
  const target=center.getCenter(new T.Vector3());
  controls.target.copy(target);
  camera.position.fromArray(dir).normalize().multiplyScalar(190).add(target);
@@ -95,7 +95,7 @@ function fit(keepView=false){
  const bounds=new T.Box3().setFromPoints(corners.map(p=>p.applyMatrix4(camera.matrixWorldInverse)));
  const size=bounds.getSize(new T.Vector3());
  span=Math.max(1.7,size.y,size.x*stage.clientHeight/stage.clientWidth)*1.16;
- if((pinned==='lettuce'||pinned==='tomato')&&view===0){
+ if((active==='solar'||active==='glass')&&(pinned==='lettuce'||pinned==='tomato')&&view===0){
    const solar=pinned==='lettuce';
    span=Math.max(solar?4.4:6.2,6*stage.clientHeight/stage.clientWidth);
    controls.target.set(solar?6:3,solar?.36:1.36,solar?.32:6);
@@ -283,6 +283,9 @@ async function open(id){
  clear();active=id;mode=view=0;pinned='';sourceFor('');el('#startFind').disabled=true;
  const [title,subtitle,intro,question,ref,items]=houses[id];
  parts=items;
+ const cropLink=el('.houseActions a'),lettuce=Boolean(items.lettuce&&!items.tomato);
+ cropLink.hash=lettuce?'lettuce':'tomato';
+ cropLink.textContent=lettuce?'看生菜怎样长大 →':'看番茄怎样长大 →';
  mark('#types',Object.keys(houses).indexOf(id));
  document.title=title+' · 农业设施';el('h1').textContent=title;
  el('.kicker').textContent=subtitle;el('.intro').textContent=intro;

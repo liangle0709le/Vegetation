@@ -29,7 +29,7 @@ try{
     await p.waitForTimeout(380)
    }
    if(hash==='facilities.html'){
-    assert.equal(await p.locator('#types button').count(),11)
+    assert.equal(await p.locator('#types button').count(),14)
     await p.locator('#types button').nth(1).click()
     await p.waitForTimeout(700)
    }

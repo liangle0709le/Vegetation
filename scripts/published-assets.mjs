@@ -13,7 +13,7 @@ export const atlasImages=['atlas/field.jpg','atlas/wheat.png',...photos];
 const names=(prefix,ids,suffix)=>ids.split(' ').map(id=>prefix+id+suffix);
 const staticFiles=[
  'favicon.svg',...atlasImages,'atlas/crowds/manifest.json',
- ...names('facilities/','geodesic-dome glass multispan-film pc-sheet photovoltaic plastic-arch sawtooth solar shade-net low-tunnel drip','.json.gz'),
+ ...names('facilities/','geodesic-dome glass multispan-film pc-sheet photovoltaic plastic-arch sawtooth solar shade-net low-tunnel drip raised-bed tomato-cage wick-pot','.json.gz'),
  ...names('draco/','draco_decoder.js draco_decoder.wasm draco_wasm_wrapper.js',''),
  ...names('models/props/','moon sun weather_station wooden_sign','.glb'),
  ...names('models/terrain/','farmland_base sky_dome village_backdrop','.glb'),

@@ -4,6 +4,177 @@ export function drawGallery(id,mode,{V,add,around,tube,leaf,grid,oval,texts,rand
  const ripe=mode==='ripe',bud=mode==='bud',flower=mode==='flower',fruit=mode==='fruit';
  const green=0x527f38,cream=0xffefc7,pink=0xffbbbc;
  Object.assign(texts,{
+   花蕾:'尚未开放的花。',
+   薯蔓:'沿地面伸展的茎。叶片连在茎节上，茎节附近还能长出根。',细根:'吸收水分和无机盐。部分根会长粗，成为块根。',
+   块根:'储存了许多淀粉的根，和马铃薯的块茎不同。',蒴果:'里面包着种子的干果。亚麻的蒴果近圆球形。',
+   总苞:'许多绿色小片聚在花序下方，保护还没有展开的小花。',舌状花:'在花序边上，花冠向外伸出，像一条彩色的舌头。',管状花:'在花序中间，花冠像一根小管。',托片:'夹在小花之间，尖端朝外，让花心看起来像松果。',
+   小叶:'几片小叶连在同一根叶柄上，合成一片复叶。',小核果:'每一粒都是一个小果实，许多小核果聚在一起，组成一颗树莓。',
+   种子:'里面有幼小的胚，条件适合时可以萌发。',花梗:'支撑花朵，连接花和枝条。',花萼:'长在花瓣外面，保护花蕾。'
+ });
+ // The central vein, side veins and blade share the same curved surface.
+ function broad(p,a,length,width,lobed=false){
+   const point=(u,v)=>{
+     const e=v*2-1,side=abs(e);
+     const x=length*(u-.21*side**2*(1-u)**3);
+     const w=width*(1-u)**.69*(.57+.78*sin(PI*u))*(lobed?1-.36*sin(5*PI*u):1);
+     const center=around(p,a,x,.24*sin(PI*u)-.41*u+.08*side);
+     return around(center,a+PI/2,e*w,.36*e*w*cos(a));
+   };
+   grid('叶片',lobed?0x497e3f:0x62983e,48,24,point,(u,v)=>.84+.11*cos(8*u+5*v)+.09*sin(PI*v));
+   for(const v of [.05,.26,.5,.74,.95]){
+     const t=v===.5?.99:abs(v-.5)>.34?.29:.6;
+     tube('叶脉',0xb4c77b,Array.from({length:12},(_,i)=>add(point(i*t/11,.5+(v-.5)*i/11),0,.009)),.019,.004,6);
+   }
+ }
+ if(id==='sweetpotato'){
+   const n={shoot:3,root:4,swell:5,harvest:7}[mode];
+   const node=i=>V(i*.84-.65,.38+.17*sin(i*1.7),.24*cos(i*2));
+   tube('薯蔓',0x708b3d,[V(0,-.29),V(-.22,.04),...Array.from({length:n},(_,i)=>node(i))],.083,.041);
+   for(let i=0;i<n;i++){
+     const p=node(i),a=i%2?1.1:-2.04,q=around(p,a,.65,.85+.29*cos(i*2));
+     tube('叶柄',0x819e4a,[p,add(p,0,.45),q],.037,.027);
+     broad(q,a,.99+.22*rand(),.61);
+   }
+   if(mode==='shoot')return;
+   const size=mode==='harvest'?1:mode==='swell'?.49:0;
+   for(let i=0;i<16;i++){
+     const a=i*2.4,p=V(0,-.18),reach=.85+rand()*.98;
+     const line=u=>around(p,a+.15*sin(u*7),u*reach,-u*(2.34+.58*sin(a*3)));
+     const path=Array.from({length:15},(_,j)=>line(j/14));
+     const thick=size&&i%4===0;
+     tube('细根',0xe0b17d,path,.035,.006,6);
+     if(thick)tube('块根',i%8?0xc55e3a:0xb44d3a,path,u=>.014+size*.39*sin(PI*u)**1.6*(1+.04*sin(27*u)),0,24);
+     for(const t of [.72,.84,.95]){
+       const start=line(t);
+       tube('细根',0xf3c28e,[start,around(start,a+1,.12,-.16),around(start,a+.78,.21,-.41)],.011,.002,5);
+     }
+   }
+   return;
+ }
+ if(id==='flax'){
+   texts.茎='亚麻茎里的纤维细长而坚韧，可以用来纺线织布。';
+   const top=mode==='leaf'?3.6:5.5;
+   tube('茎',green,[V(),V(-.15,top*.45),V(0,top)],.071,.036);
+   for(let i=1;i<26;i++){
+     const p=V(-.15*sin(PI*i/26),top*i/26),a=i*2.4;
+     leaf(p,around(p,a,.67,.61),.092,.09,'叶片',0x5c9151,0,.92,false);
+   }
+   if(mode==='leaf')return;
+   for(let i=-2;i<=2;i++){
+     const a=V(0,top-.37*abs(i)),p=V(i*.81,top+1.13-.47*abs(i),.56*sin(2*i));
+     tube('花梗',green,[a,add(p,-i*.16,-.72),p],.034,.023);
+     for(let j=0;j<5;j++)leaf(p,around(p,j*turn/5,.26,.115),.062,.016,'花萼',green,0,.88,false);
+     if(bud)oval('花蕾',0x8cae56,add(p,0,.18),.131,.235,.13,y=>1-.34*y);
+     if(flower){
+       for(let j=0;j<5;j++){
+         const a=j*turn/5;
+         grid('花瓣',0x81aeff,24,14,(u,v)=>around(p,a+(v-.5)*1.51*sin(PI*u)**.36,.67*u,.24*u+.19*u*cos(a)-.33*u*sin(a)+.044*sin(PI*v)),
+           (u,v)=>1.14-.29*u+.065*cos(36*v));
+         const q=around(p,a,.114,.23);
+         tube('雄蕊',cream,[p,q],.014);oval('雄蕊',0xf4c94a,q,.039,.061);
+       }
+     }
+     if(mode==='capsule')oval('蒴果',0xd6a146,add(p,0,.225),.24,.26,.24,(y,a)=>(1-.18*y)*(1+.045*cos(5*a)),26);
+   }
+   return;
+ }
+ if(id==='raspberry'){
+   tube('枝条',0x855134,[V(),V(-.43,1.78),V(.26,3.56),V(0,4.78)],.103,.043);
+   for(let i=0;i<4;i++){
+     const a=i%2?.06:3.21,p=V([-.23,-.43,-.13,.22][i],.94+i*.86),q=around(p,a,.78,.47);
+     tube('叶柄',green,[p,q],.032);
+     for(let j=-1;j<=1;j++)leaf(q,around(q,a+j*.94,j?1.09:1.52,.41-.25*j),.425,.21,'小叶',0x518436,12,1.07);
+   }
+   if(mode==='leaf')return;
+   for(let j=-1;j<=1;j++){
+     const p=V(1.26*j,4.25+.65*abs(j),.88);
+     tube(flower?'花梗':'果柄',green,[V(0,4.78),V(j*.82,5.42,.49),p],.037,.023);
+     for(let i=0;i<5;i++){
+       const a=i*turn/5;
+       leaf(p,around(p,a,.49,.09),.146,.07,'花萼',green,0,.76,false);
+       if(flower)grid('花瓣',0xfff9ee,16,12,(u,v)=>add(p,.63*u*cos(a+(v-.5)*1.28*sin(PI*u)**.51),.63*u*sin(a+(v-.5)*1.28*sin(PI*u)**.51),.19*u));
+     }
+     if(flower){
+       for(let i=0;i<38;i++){
+         const q=around(p,i*2.4,.25*Math.sqrt(i/38));
+         const end=V(q.x,p.y+q.z-p.z,p.z+(i<22?.25:.19));
+         const key=i<22?'雌蕊':'雄蕊';
+         tube(key,cream,[p,end],.019);oval(key,i<22?0xbacd56:0xe6ab2c,end,.037,.035,.035,undefined,8);
+       }
+     }else{
+       const r=ripe?.53:.36;
+       for(let i=0;i<6;i++){
+         const n=[9,11,11,10,7,3][i];
+         for(let k=0;k<n;k++){
+           const q=around(p,turn*(k+.5*(i%2))/n,r*[.62,.79,.8,.69,.46,.18][i],-r*(.19+.38*i));
+           oval('小核果',ripe?(rand()>.4?0xd32644:0xc52b3a):0x97b855,q,r*.253,r*.252,r*.25,undefined,10);
+         }
+       }
+     }
+   }
+   return;
+ }
+ if(id==='okra'||id==='coneflower'){
+   const okra=id==='okra',top=V(0,mode==='leaf'?3.67:5.28);
+   tube('茎',green,[V(),V(.04,1.8),top],okra?.129:.095,.066);
+   for(let i=1;i<=5;i++){
+     const a=i*2.49,p=V(.025,top.y*i*.15),q=around(p,a,.78,.56);
+     tube('叶柄',green,[p,q],.039);
+     if(okra)broad(q,a,1.68,.82,true);
+     else leaf(q,around(q,a,1.53,.48),.42,.29,'叶片',green,0,1.03);
+   }
+   if(mode==='leaf')return;
+   if(okra){
+     const p=add(top,.69,-.78,.44);
+     tube(fruit?'果柄':'花梗',green,[add(top,0,-1.27),p],.095);
+     leaf(top,add(top,-1.17,.61,.05),.42,.37);
+     for(let i=0;i<7;i++)leaf(p,around(p,i*turn/7,.34,.5),.133,.02,'花萼',green,0,.93,false);
+     if(bud)oval('花蕾',0xaaba51,add(p,0,.46),.31,.53,.31,y=>1-.46*y);
+     if(flower){
+       for(let i=0;i<5;i++){
+         const a=turn*i/5;
+         const petal=(u,v)=>around(p,a+(v-.5)*1.7*sin(PI*u)**.4+.3*u,1.43*u,1.08*u+.29*sin(PI*u)+.14*cos(PI*v)-.52*u*sin(a));
+         grid('花瓣',0xffe693,24,16,petal,(u,v)=>.81+.24*u+.044*cos(24*v));
+         grid('花瓣',0x772239,12,16,(u,v)=>add(petal(.4*u,v),0,.014));
+       }
+       tube('雄蕊柱',0xb85835,[p,add(p,0,1.26)],.12,.08);
+       texts.雄蕊柱='许多雄蕊的花丝连成管，花药长在外面。';
+       for(let i=0;i<33;i++)oval('雄蕊柱',0xf0b13a,around(p,2.4*i,.105,.56+i*.018),.057,.069);
+       for(let i=0;i<5;i++)oval('雌蕊',0x9f2136,around(p,turn*i/5,.095,1.28),.066,.081);
+     }
+     if(fruit){
+       texts.嫩果='还没完全成熟的果实。表面有纵棱，切面上能看到几个果室。';
+       texts.果室='果实里容纳种子的空间。切面中浅色的隔壁把它们分开。';
+       const q=add(p,0,2.45);
+       grid('嫩果',0x7aaa38,32,60,(u,v)=>around(p,turn*v,(.37+.21*sin(PI*u))*(1+.114*cos(5*turn*v)),2.45*u),(u,v)=>.83+.14*cos(5*turn*v),true);
+       grid('果室',0xe9eca0,8,60,(u,v)=>around(q,turn*v,.369*u*(1+.114*cos(5*turn*v))),undefined,true);
+       for(let j=0;j<5;j++){
+         const seed=around(q,turn*j/5,.207);
+         oval('果室',0x8ca644,seed,.126,.028);
+         oval('种子',cream,add(seed,0,.035),.089,.086);
+       }
+     }
+   }else{
+     const scale=bud?.56:flower?1:.81;
+     for(let i=0;i<22;i++)leaf(add(top,0,-.21),around(top,turn*i/22,.85*scale,bud?.56:-.12),.115,.033,'总苞',green,0,.91,false);
+     for(let i=0;i<19&&!bud;i++){
+       const a=i*turn/19;
+       grid('舌状花',i%2?0xe363a0:0xcc488d,28,12,(u,v)=>around(top,a+(v-.5)*.36*sin(PI*u)**.44,.53+u*(flower?1.43:.68),
+         .14*sin(PI*u)+(flower?-.67:.64)*u+.077*cos(v*turn)+.063*sin(a*4)*u), (u,v)=>.79+.28*u+.06*cos(28*v));
+     }
+     grid('花托',0x814327,22,36,(u,v)=>around(top,turn*v,.736*scale*cos(PI*u/2),.73*scale*sin(PI*u/2)),undefined,true);
+     oval('花托',0x63803e,add(top,0,-.064),.73*scale,.126,.73*scale);;
+     texts.花托='花序中间隆起的部分，许多小花着生在这里。';
+     for(let i=0;i<180&&!bud;i++){
+       const a=i*2.4,y=i/181,r=Math.sqrt(1-y*y);
+       const point=(s,t=0)=>around(top,a+t,r*scale*s,y*scale*s);
+       tube('托片',0x8e3b1d,[point(.7),point(1.01)],.053,.003,5);
+       tube('管状花',i%3?0xf78b1f:0xc64712,[point(.72,.09),point(.93,.09)],.024,.05,6);
+     }
+   }
+   return;
+ }
+ Object.assign(texts,{
    根:'吸收水分和无机盐，也帮助植株固定在土里。',鳞茎:'地下储藏养分的器官，新芽从这里长出。',
    茎盘:'缩短的茎。上面连着鳞片，下面长着根。',肉质鳞片:'叶子基部肥厚多汁，储藏养分。',外皮:'成熟后变干的外层，保护内部的肉质鳞片。',
    花茎:'向上伸长，托起花朵。',花蕾:'还没有展开的花。',花冠:'花瓣连在一起，形成小铃铛的形状。',

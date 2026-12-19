@@ -2,8 +2,8 @@
 
 [打开农业小课堂](https://liangle0709le.github.io/Vegetation/)
 
-- [作物图鉴](https://liangle0709le.github.io/Vegetation/atlas.html)　看 45 种作物的实拍，拖动生育期滑轨，放大三维模型辨认部位。
-- [农业设施](https://liangle0709le.github.io/Vegetation/facilities.html)　拆解八种温室、小拱棚、遮阳棚和滴灌系统。
+- [作物图鉴](https://liangle0709le.github.io/Vegetation/atlas.html)　看 50 种作物的实拍，拖动生育期滑轨，放大三维模型辨认部位。
+- [农业设施](https://liangle0709le.github.io/Vegetation/facilities.html)　拆解 14 种设施，看看温室怎样保温、花盆怎样吸水。
 - [病虫害](https://liangle0709le.github.io/Vegetation/#health)　对比叶片和果实，辨认病斑、害虫和天敌。观察记录保存在当前浏览器。
 
 ## 本地运行

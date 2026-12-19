@@ -1,6 +1,18 @@
 // Opt-in prompts reuse the model's part descriptions. Moving the pointer only explores.
 // Answers are recorded on a deliberate tap, click or keyboard activation.
 const lessons={
+  'raised-bed':[
+    ['boards','高出的土靠什么拦住？','看四周的长木板。'],
+    ['corners','什么把相邻的木板连起来？','看箱子的四个角。'],
+    ['ground','哪一层是原来的地面？','看最下方的一大片土。']],
+  'tomato-cage':[
+    ['uprights','哪些杆子插在土里？','沿竖着的杆子往下看。'],
+    ['rings','哪些部件能托住伸出来的枝条？','找一圈圈的横杆。'],
+    ['tomato','谁的枝条需要支撑？','找到红色的果实。']],
+  'wick-pot':[
+    ['reservoir','哪里存放着水？','找下方透明的盆。'],
+    ['wick','水沿着什么往上走？','切到剖切，找黄色的绳子。'],
+    ['mix','绳子把水送到哪里？','看叶子下面的棕色部分。']],
   'low-tunnel':[
     ['hoops','什么把棚膜撑成弧形？','看一排弯杆。'],
     ['film','什么盖在菜苗上方挡风？','找透光的那一层。'],

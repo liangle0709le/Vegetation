@@ -40,12 +40,27 @@ try{
     }
    }
    await check(id);
+   if(id==='sweetpotato'){
+    await p.locator('#relatedCrop').click();
+    await p.waitForSelector('#wheat[data-crop="potato"][data-phase="膨大"]');
+    await p.locator('#relatedCrop').click();
+    await p.waitForSelector('#wheat[data-crop="sweetpotato"][data-phase="收获"]');
+   }
   }
-  for(const id of ['low-tunnel','shade-net','drip']){
+  for(const id of ['raised-bed','tomato-cage','wick-pot','low-tunnel','shade-net','drip']){
    await open('Facilities',id);
    await p.waitForSelector('canvas[data-ready="'+id+'"]');
    assert.equal(await p.locator('#guide> *').count(),Object.keys(houses[id][5]).length);
-   for(const i of [1,2,0])await p.locator('#modes button').nth(i).click();
+   for(const i of [1,2,0]){
+    await p.locator('#modes button').nth(i).click();
+    if(i===1&&width===1280&&id==='wick-pot')await p.locator('canvas').screenshot({path:'checks/section.png'});
+   }
+   for(const key of Object.keys(houses[id][5])){
+    const b=p.locator(width>950?'#guide [data-key="'+key+'"] button':'#parts button[data-key="'+key+'"]');
+    await b.click();
+    assert.equal(await p.locator('#partRef b').innerText(),houses[id][5][key][0]);
+    await b.click();
+   }
    await check(id);
   }
  }

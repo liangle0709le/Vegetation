@@ -36,7 +36,7 @@ test('Night counterexample, reading ties and humidity units use the correct seri
 });
 test('Every terrain has a source or its own corresponding structure page',()=>{
  assert.deepEqual(Object.keys(TERRAIN_METADATA).sort(),[...Object.keys(landGuide),...Object.keys(housePages)].sort());
- assert.deepEqual([...Object.values(housePages),'low-tunnel','shade-net','drip'].sort(),Object.keys(houses).sort());
+ assert.deepEqual([...Object.values(housePages),'low-tunnel','shade-net','drip','wick-pot','raised-bed','tomato-cage'].sort(),Object.keys(houses).sort());
  for(const [k,page] of Object.entries(housePages)){
   assert.equal(TERRAIN_METADATA[k].label,houses[page][0]);
   assert.match(review('TERRAIN_METADATA',k,'tempBonus').note,/36 天.*低 3 天.*不能直接校准/);

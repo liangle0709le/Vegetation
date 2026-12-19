@@ -16,8 +16,8 @@ function home(){
  </div></section>
  <div class="row findRow"><h2 class="layer">认识农业</h2><a href="${links.atlas}?find=1#wheat">三维找一找 →</a></div>
  <section class="books">
- ${[[links.atlas,'作物图鉴','观察 45 种作物'],
-   [links.houses,'农业设施','拆解 11 种设施'],
+ ${[[links.atlas,'作物图鉴','观察 50 种作物'],
+   [links.houses,'农业设施','拆解 14 种设施'],
    ['#health','病虫害','认病斑，辨益虫']]
    .map(([url,title,desc])=>`<a href="${url}"><div><h3>${title}</h3><p>${desc}</p><span aria-hidden="true">↗</span></div></a>`).join('')}
  </section>`,'农业小课堂');

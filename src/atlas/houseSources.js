@@ -35,12 +35,18 @@ const map={
  'geodesic-dome':{crownVent:'roof air',outerShell:'dome pc',spaceFrame:'dome',aeroponics:'mist',thermalPool:'tank',baseRing:'layout'}
 };
 export function citations(id,key){
- if(!map[id])return [key==='lettuce'?principles.lettuce:key==='soil'?['三维结构示意 · 种植畦',null]:houses[id][4]];
+ if(!map[id])return [key==='tomato'?principles.tomato:key==='lettuce'?principles.lettuce:key==='soil'?['三维结构示意 · 种植畦',null]:houses[id][4]];
  return map[id][key].split(' ').map(k=>principles[k]);
 }
 // Students compare what is visible on the model with what requires records
 // from an actual greenhouse. No sensor reading is inferred from the geometry.
 export const evidenceTasks={
+ 'raised-bed':{key:'boards',visible:'畦土靠什么围住',measure:'下雨后土里还剩多少水',first:false,
+   fact:'高畦可以用木板围成，土面高出周围地面。',check:'从外形看不出含水量，要查看土壤水分记录。'},
+ 'tomato-cage':{key:'rings',visible:'横圈围在植株的什么位置',measure:'这株番茄结的果实一共多重',first:true,
+   fact:'笼形支架能支撑生长中的植株。',check:'要称出果实的重量，只看果实大小还不够。'},
+ 'wick-pot':{key:'wick',visible:'吸水绳的两端分别在哪里',measure:'一天有多少水沿绳子上升',first:false,
+   fact:'自吸水花盆可以靠毛细作用把水从储水盆送到基质中。',check:'要查看一段时间内的水量变化，还得考虑水面蒸发。'},
  'low-tunnel':{key:'hoops',visible:'哪一排弯杆撑起了棚膜',measure:'今天中午棚内有多热',first:true,
    fact:'拱杆可以把覆盖物撑在作物上方。',check:'用温度计在棚内测量，不能从薄膜颜色判断温度。'},
  'shade-net':{key:'net',visible:'网下哪几面是敞开的',measure:'网下比网外少了多少光',first:false,

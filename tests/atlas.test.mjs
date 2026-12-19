@@ -114,7 +114,7 @@ test('each observation points to a real stop, an identified organ and the matchi
   const {plantTasks,crops,schedules,groups,criterion}=gallery;
   assert.deepEqual(Object.keys(plantTasks).sort(),Object.keys(crops).sort());
   const rows=taskRows().slice(1);
-  assert.equal(rows.length,135);
+  assert.equal(rows.length,150);
   for(const id of groups.flat()){
     const tasks=plantTasks[id];
     assert.equal(new Set(tasks.map(r=>r[1])).size,3);
@@ -245,7 +245,7 @@ test('all 224 atlas stops carry a field check with the correct source family',as
 
 test('observation-only plants have selectable, distinct stages and credited photos',async()=>{
  const extra=gallery.groups.flat().filter(id=>!crops[id]);
- assert.equal(extra.length,5);
+ assert.equal(extra.length,10);
  for(const id of extra){
   const {source}=gallery.crops[id];
   assert(source.author&&source.license&&source.link&&source.doc);

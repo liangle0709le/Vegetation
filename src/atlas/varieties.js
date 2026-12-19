@@ -5,6 +5,9 @@ const scope='品种或材料名有出处。照片和模型用于辨认形态，�
 // The locator describes the actual evidence read. A plant species page
 // alone is insufficient unless it also lists the particular example.
 const specifics={
+ sweetpotato:['佛罗里达大学推广资料在品种一节列出 Beauregard。','大学推广资料'],
+ okra:['佛罗里达大学推广资料列出 Clemson Spineless。','大学推广资料'],
+ flax:['普渡大学亚麻资料列出蓝花品种 NorMan。','大学推广资料'],
  onion:['论文题名列出 Walla Walla Sweet Onion。','HortScience 论文题名'],
  buckwheat:['普渡大学荞麦资料的品种部分列出 Mancan。','大学推广资料'],
  wheat:['冬性与形态见《小麦新品种“中麦175”通过审定》摘要，品种名另见北京 2024—2025 年度冬小麦试验方案高产稳产组。','摘要及试验方案存档','https://openalex.org/W859752629','中麦175'],
