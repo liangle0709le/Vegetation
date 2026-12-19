@@ -4,7 +4,7 @@ import {houses} from './houses.js';
 const Y=new T.Vector3(0,1,0),v=(...a)=>new T.Vector3(...a);
 // Combine the legacy model's repeated shapes by teaching component and glazing.
 // Keep one indexed surface per opacity class for picking and software display.
-export function buildHouse(id,{shapes,parts,plants}){
+export function buildHouse(id,{shapes,parts,plants,rows}){
  const layers=new Map(),point=v(),matrix=new T.Matrix4();
  const make=(key,color,alpha,vertices,faces,transform,colors)=>{
    const stamp=key+'_'+alpha;
@@ -47,6 +47,38 @@ export function buildHouse(id,{shapes,parts,plants}){
    const {crop,xyz,idx,rgb}=plants[index];
    const transform=matrix.compose(v(x,y,z),new T.Quaternion().setFromAxisAngle(Y,rotation),v(size,size,size));
    make(crop,0xffffff,1,xyz,idx,transform,rgb);
+ }
+ if(rows){
+   for(const z of rows){
+     solid('soil',box,0x926044,0,.14,z,10,.28,1.31);
+     if(id==='drip')rod('lines',0x283737,v(-5.18,.37,z+.45),v(4.88,.37,z+.45),.069);
+     for(let i=-4;i<=4;i++){
+       plant(0,i,.42,z,i*2.4,.1);
+       if(id==='drip')solid('emitter',cylinder,0xf68128,i,.41,z+.45,.156,.2,.156);
+     }
+   }
+   if(id==='drip')rod('main',0x237ba3,v(-5.18,.37,-2.76),v(-5.18,.37,2.48),.153);
+   if(id==='shade-net'){
+     for(const z of [-2.6,2.6]){
+       for(const x of [-5,0,5]){
+         rod('posts',0x36655e,v(x,0,z),v(x,3.35,z),.107);
+         if(z<0)rod('rails',0xa88252,v(x,3.35,z),v(x,3.35,-z),.084);
+       }
+       rod('rails',0xa88252,v(-5,3.35,z),v(5,3.35,z),.1);
+     }
+     for(let i=-25;i<=25;i++)solid('net',box,0x265648,i*.2,3.45,0,.08,.034,5.29);
+     for(let i=-13;i<=13;i++)solid('net',box,0x397861,0,3.48,i*.2,10,.034,.069);
+   }
+   if(id==='low-tunnel'){
+     const arc=(x,i)=>v(x,1.83*Math.sin(i*Math.PI/24),1.83*Math.cos(i*Math.PI/24));
+     for(let i=0;i<24;i++){
+       for(let x=-5;x<=5;x+=2)rod('hoops',0x416e77,arc(x,i),arc(x,i+1),.06);
+       const angle=(i+.5)*Math.PI/24;
+       solid('film',box,0x85c8eb,0,1.896*Math.sin(angle),1.896*Math.cos(angle),10.34,.249,.009,
+         new T.Quaternion().setFromAxisAngle(v(1,0,0),-angle),.25);
+     }
+     for(const z of [-1.89,1.89])solid('edge',box,0xa36c38,0,.098,z,10.4,.196,.22);
+   }
  }
  if(id==='solar'){
    for(const z of [-1.92,-.72,1.26,2.45]){

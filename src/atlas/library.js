@@ -1,8 +1,7 @@
+import {stageSource,groups,crops} from './gallery.js';
 import {taskRows,hasPair,pollenSource} from './plantHunt.js';
 import {example,catalogueRows,photoRows,imageRecord} from './varieties.js';
 import {csvFile} from '../download.js';
-import { stageSource } from './stages.js';
-import {groups,crops} from './catalog.js';
 
 const el=s=>document.querySelector(s);
 const topics=[...document.querySelectorAll('nav button')];
@@ -59,7 +58,7 @@ function examplesPanel(id){
  if(v.also)card.append('　',link(v.also,'交叉核对 ↗'));
  const download=document.createElement('button');
  download.type='button';download.id='varietyExport';
- download.textContent='下载 40 种作物依据';
+ download.textContent=`下载 ${groups.flat().length} 种作物依据`;
  download.onclick=()=>csvFile('作物品种依据.csv',catalogueRows());
  const tasks=document.createElement('button');
  tasks.type='button';tasks.id='taskExport';

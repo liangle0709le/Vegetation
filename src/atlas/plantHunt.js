@@ -1,7 +1,4 @@
-import {plantTasks} from './plantTasks.js';
-import {crops,groups} from './catalog.js';
-import {schedules} from './stages.js';
-import {criterion} from './criteria.js';
+import {plantTasks,crops,groups,schedules,criterion} from './gallery.js';
 import {categories} from './stageRows.js';
 
 const wheat={awn:'麦芒',flag:'旗叶',sheath:'叶鞘'};

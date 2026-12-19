@@ -1,13 +1,10 @@
+import {plantTasks,criterion,schedules,crops} from './gallery.js';
 import {loadPlant} from './matureWheat.js';
 import {modelDialog} from './modelDialog.js';
 import {plantHunt,hasPair} from './plantHunt.js';
-import {plantTasks} from './plantTasks.js';
 let activity;
 import {showFieldCheck} from './fieldChecks.js';
 import {seedlingStage} from './seedlingRefs.js';
-import {criterion} from './criteria.js';
-import {schedules} from './stages.js';
-import {crops} from './catalog.js';
 import {mountQuiz} from './quizAtlas.js';
 import {directory} from './library.js';
 const byId = id => document.getElementById(id);

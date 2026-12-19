@@ -7,7 +7,7 @@ function home(){
  <span class="tagline"><svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><circle cx="16" cy="16" r="8" fill="#ffb831"/><path d="M16 1v3m0 24v3M1 16h3m24 0h3M5 5l3 3m16 16 3 3M5 27l3-3M24 8l3-3" stroke="#de7712" stroke-width="2.4" stroke-linecap="round"/></svg>认识农业 · 三维小课堂</span>
  <h1>从一株菜，<br>读懂<em>一块田<svg viewBox="0 0 220 18" aria-hidden="true"><path d="M4 14Q83 -2 215 9" fill="none" stroke="#ffb931" stroke-linecap="round" stroke-width="8"/></svg></em></h1>
  <p>点一点麦田、温室和菜地，开始观察。</p>
- <div class="launch"><a href="${links.atlas}" class="primary">看作物图鉴 <span aria-hidden="true">→</span></a><a href="${links.houses}">逛温室</a></div>
+ <div class="launch"><a href="${links.atlas}" class="primary">看作物图鉴 <span aria-hidden="true">→</span></a><a href="${links.houses}">看农业设施</a></div>
  </div>
  <div class="island" role="group" aria-label="探索小农场">
  <a href="${links.atlas}#wheat" aria-label="从麦田进入冬小麦图鉴">麦田</a>
@@ -16,8 +16,8 @@ function home(){
  </div></section>
  <div class="row findRow"><h2 class="layer">认识农业</h2><a href="${links.atlas}?find=1#wheat">三维找一找 →</a></div>
  <section class="books">
- ${[[links.atlas,'作物图鉴','观察生育期'],
-   [links.houses,'农业设施','拆解温室'],
+ ${[[links.atlas,'作物图鉴','观察 45 种作物'],
+   [links.houses,'农业设施','拆解 11 种设施'],
    ['#health','病虫害','认病斑，辨益虫']]
    .map(([url,title,desc])=>`<a href="${url}"><div><h3>${title}</h3><p>${desc}</p><span aria-hidden="true">↗</span></div></a>`).join('')}
  </section>`,'农业小课堂');

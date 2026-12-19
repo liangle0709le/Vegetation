@@ -35,11 +35,18 @@ const map={
  'geodesic-dome':{crownVent:'roof air',outerShell:'dome pc',spaceFrame:'dome',aeroponics:'mist',thermalPool:'tank',baseRing:'layout'}
 };
 export function citations(id,key){
+ if(!map[id])return [key==='lettuce'?principles.lettuce:key==='soil'?['三维结构示意 · 种植畦',null]:houses[id][4]];
  return map[id][key].split(' ').map(k=>principles[k]);
 }
 // Students compare what is visible on the model with what requires records
 // from an actual greenhouse. No sensor reading is inferred from the geometry.
 export const evidenceTasks={
+ 'low-tunnel':{key:'hoops',visible:'哪一排弯杆撑起了棚膜',measure:'今天中午棚内有多热',first:true,
+   fact:'拱杆可以把覆盖物撑在作物上方。',check:'用温度计在棚内测量，不能从薄膜颜色判断温度。'},
+ 'shade-net':{key:'net',visible:'网下哪几面是敞开的',measure:'网下比网外少了多少光',first:false,
+   fact:'遮阳网可以挡住部分阳光。',check:'需要在同一时刻测量网下和网外的光照。'},
+ drip:{key:'emitter',visible:'出水口在菜叶上方还是根旁',measure:'每个滴头流出的水量是否相同',first:true,
+   fact:'滴灌把水送到作物根部附近。',check:'分别收集相同时间内各滴头流出的水，再比较水量。'},
  solar:{key:'walls',visible:'后墙在棚的哪一边',measure:'昨晚棚内最低温是多少',first:true,
    fact:'日光温室的北墙可以储存热量，也能释放热量。',check:'要查一整夜的棚内温度记录。只看墙的厚薄，不能确定棚内最低温。'},
  glass:{key:'roofVents',visible:'天窗在屋顶的什么位置',measure:'开窗前后室温相差多少',first:false,
@@ -58,7 +65,7 @@ export const evidenceTasks={
    fact:'测地线穹顶的曲面由许多三角形单元拼成。',check:'要在同一时刻比较不同位置的光照读数。骨架对称，不能证明各处都一样亮。'}
 };
 export function houseRows(){
- return [['温室','部件','说明','原理出处或示意范围','链接','适用范围','模型观察题','实测题','文献要点','怎样核实'],...Object.entries(houses).flatMap(([id,[name,,,,,parts]])=>
+ return [['设施','部件','说明','原理出处或示意范围','链接','适用范围','模型观察题','实测题','文献要点','怎样核实'],...Object.entries(houses).flatMap(([id,[name,,,,,parts]])=>
    Object.entries(parts).map(([key,[title,text]])=>{
      const refs=citations(id,key),q=evidenceTasks[id];
      const task=q.key===key?[q.visible,q.measure,q.fact,q.check]:['','','',''];

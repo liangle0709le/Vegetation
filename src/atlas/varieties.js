@@ -1,11 +1,12 @@
-import {crops,groups} from './catalog.js';
-import {stageSource,schedules} from './stages.js';
+import {crops,groups,stageSource,schedules} from './gallery.js';
 
 const subjects=['大田作物','花卉','果树','蔬菜'];
 const scope='品种或材料名有出处。照片和模型用于辨认形态，未据此确认品种或校准参数。';
 // The locator describes the actual evidence read. A plant species page
 // alone is insufficient unless it also lists the particular example.
 const specifics={
+ onion:['论文题名列出 Walla Walla Sweet Onion。','HortScience 论文题名'],
+ buckwheat:['普渡大学荞麦资料的品种部分列出 Mancan。','大学推广资料'],
  wheat:['冬性与形态见《小麦新品种“中麦175”通过审定》摘要，品种名另见北京 2024—2025 年度冬小麦试验方案高产稳产组。','摘要及试验方案存档','https://openalex.org/W859752629','中麦175'],
  rice:['常规粳稻材料 Nanjing 9108。另篇分蘖研究的题名也列出该名称。','OpenAlex 摘要及论文题名','https://doi.org/10.3724/sp.j.1006.2020.02001','Nanjing 9108'],
  cotton:['望江县政府 2024 年 10 月 20 日测产报道末段列为当地主栽品种之一。','已保存的政府网页正文',null,'中棉所97'],

@@ -298,7 +298,7 @@ async function open(id){
  for(const m of meshes){scene.remove(m);m.geometry.dispose();m.material.dispose()}
  meshes=[];if(!gl)renderer=undefined;
  canvas.hidden=true;delete canvas.dataset.ready;
- el('#loading').textContent='正在载入温室…';el('#loading').hidden=false;
+ el('#loading').textContent='正在载入设施…';el('#loading').hidden=false;
  try{
    const data=await getModel(id);
    if(current!==ticket)return;
@@ -321,7 +321,7 @@ async function open(id){
    if(query.get('find')!=='1'&&Object.hasOwn(parts,focus))select(focus);
  }catch(e){if(current===ticket){el('#loading').textContent='模型载入失败，请重新打开页面。';console.error(e)}}
 }
-el('#houseCsv').onclick=()=>csvFile('温室部件.csv',houseRows());
+el('#houseCsv').onclick=()=>csvFile('设施部件.csv',houseRows());
 el('#startFind').onclick=()=>{
  const url=new URL(location.href);
  url.searchParams.set('find','1');history.replaceState(null,'',url);

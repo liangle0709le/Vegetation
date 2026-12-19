@@ -1,4 +1,6 @@
 import { schedules } from './stages.js';
+import {additions} from './galleryData.js';
+import {drawGallery} from './galleryModels.js';
 import * as T from 'three';
 
 // Teaching specimens, in local drawing units. Each tissue has separate indexed
@@ -28,7 +30,8 @@ const base={
   叶鞘:'叶的下部，包住茎秆，帮助支撑和保护嫩茎。'
 };
 export function specimen(id,phase,field=false,inspection=null,variant=''){
- const mode=schedules[id].stages[phase??schedules[id].initial].key;
+ const plan=additions[id]?.plan??schedules[id];
+ const mode=plan.stages[phase??plan.initial].key;
  const young=mode==='young',dry=mode==='dry',opening=mode==='opening';
  const bud=mode==='bud',flower=mode==='flower',leavesOnly=mode==='leaf';
  const chunks=new Map(),texts={...base};
@@ -1164,7 +1167,8 @@ export function specimen(id,phase,field=false,inspection=null,variant=''){
      }
    }
  }
- if(variant?.startsWith('plumbud-')||variant?.startsWith('plumset-')){
+ if(additions[id])drawGallery(id,mode,{V,add,around,tube,leaf,grid,oval,texts,rand});
+ else if(variant?.startsWith('plumbud-')||variant?.startsWith('plumset-')){
    plumBranch(Number(variant.split('-')[1]),variant.startsWith('plumbud-'));
  }else if(variant?.startsWith('cutting-')){
    cutting(Number(variant.split('-')[1]));
@@ -1200,7 +1204,7 @@ export function specimen(id,phase,field=false,inspection=null,variant=''){
  for(const m of meshes) bounds.union(m.geometry.boundingBox);
  const ext=bounds.getSize(V());
  const zoomOut=mode==='sprout'?1.34:1;
- const overview={at:bounds.getCenter(V()).toArray(),span:Math.max(ext.y*1.18,ext.z*.8)*zoomOut,width:ext.x*1.17*zoomOut,direction:profile?[.06,(id==='cotton'||id==='rapeseed')?1.32:.72,1]:id==='lettuce'?[.07,.8,1]:[.05,.08,1]};
+ const overview={at:bounds.getCenter(V()).toArray(),span:Math.max(ext.y*1.18,ext.z*.8)*zoomOut,width:ext.x*1.17*zoomOut,direction:id==='watermelon'?[.1,.86,1]:additions[id]?[.06,.24,1]:profile?[.06,(id==='cotton'||id==='rapeseed')?1.32:.72,1]:id==='lettuce'?[.07,.8,1]:[.05,.08,1]};
  return {meshes,parts,overview};
 }
 

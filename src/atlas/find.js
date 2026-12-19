@@ -1,6 +1,18 @@
 // Opt-in prompts reuse the model's part descriptions. Moving the pointer only explores.
 // Answers are recorded on a deliberate tap, click or keyboard activation.
 const lessons={
+  'low-tunnel':[
+    ['hoops','什么把棚膜撑成弧形？','看一排弯杆。'],
+    ['film','什么盖在菜苗上方挡风？','找透光的那一层。'],
+    ['edge','哪里压住了膜边？','沿地面找两根长条。']],
+  'shade-net':[
+    ['net','哪一层挡住部分阳光？','从上往下看网孔。'],
+    ['rails','什么横着托住网？','找网下的横杆。'],
+    ['posts','什么把横梁撑到高处？','从地面往上找。']],
+  drip:[
+    ['main','从哪根管子分出几行细管？','找较粗的蓝色管子。'],
+    ['lines','水沿什么到达每一行菜？','沿着菜行找黑色细管。'],
+    ['emitter','水从哪里滴到根旁？','找菜旁的橙色小点。']],
   'plastic-arch':[
     ['frame','哪一组弯杆把棚膜撑了起来？','顺着拱形屋面找支撑杆。'],
     ['ventilation','卷起哪里，可以让空气从大棚两侧进出？','看看大棚两侧靠近地面的长条开口。'],

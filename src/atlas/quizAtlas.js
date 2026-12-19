@@ -1,7 +1,6 @@
+import {plantTasks,schedules} from './gallery.js';
 import {cards} from './quizCards.js';
 import {markup,startQuiz} from './quizUI.js';
-import {plantTasks} from './plantTasks.js';
-import {schedules} from './stages.js';
 
 // Use a question whose target is available at this exact model stage.
 export const steps={rice:0,wheat:2,maize:0,rapeseed:0,cotton:2,soybean:2,eggplant:2,tomato:2,strawberry:2,cucumber:0};

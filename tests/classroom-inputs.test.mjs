@@ -38,7 +38,7 @@ import {execFileSync} from 'node:child_process';
 
 test('published web and offline assets omit legacy tables, unused images and stale models',async()=>{
  const list=await webAssets(process.cwd());
- assert.equal(photos.length,39);
+ assert.equal(photos.length,44);
  assert.equal(list.filter(p=>p.startsWith('atlas/crowds/')&&p.endsWith('.glb')).length,224);
  assert(!list.some(p=>/wheat-detail|stone_well|\.csv$/.test(p)));
  checkPublishedFiles(['assets/viewer-abc.js','assets/style.css',...list],list);

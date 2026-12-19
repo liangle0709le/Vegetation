@@ -7,12 +7,12 @@ import { fileURLToPath } from 'node:url';
 
 const result = await build({
   stdin: {
-    contents: "export * from './plantTasks.js'; export * from './plantHunt.js'; export * from './criteria.js'; export * from './catalog.js'; export * from './plants.js'; export * from './stages.js';",
+    contents: "export * as gallery from './gallery.js'; export * from './plantTasks.js'; export * from './plantHunt.js'; export * from './criteria.js'; export * from './catalog.js'; export * from './plants.js'; export * from './stages.js';",
     resolveDir: fileURLToPath(new URL('../src/atlas/', import.meta.url)),
   },
   platform: 'node', bundle: true, format: 'esm', write: false,
 });
-const { plantTasks, taskRows, criterion, crops, groups, specimen, framePart, schedules, stageSource } = await import('data:text/javascript;base64,' +
+const { gallery, plantTasks, taskRows, criterion, crops, groups, specimen, framePart, schedules, stageSource } = await import('data:text/javascript;base64,' +
   Buffer.from(result.outputFiles[0].contents).toString('base64'));
 const ids = groups.flat().filter(id => id !== 'wheat');
 
@@ -111,9 +111,10 @@ test('each plot phase links to the supporting page and mirrors its atlas sign',(
 });
 
 test('each observation points to a real stop, an identified organ and the matching stage source',()=>{
+  const {plantTasks,crops,schedules,groups,criterion}=gallery;
   assert.deepEqual(Object.keys(plantTasks).sort(),Object.keys(crops).sort());
   const rows=taskRows().slice(1);
-  assert.equal(rows.length,120);
+  assert.equal(rows.length,135);
   for(const id of groups.flat()){
     const tasks=plantTasks[id];
     assert.equal(new Set(tasks.map(r=>r[1])).size,3);
@@ -240,4 +241,28 @@ test('all 224 atlas stops carry a field check with the correct source family',as
  assert.match(criterion('potato',2).check.text,/结薯前/);
  assert.match(criterion('sunflower',4).check.text,/中间一圈/);
  assert.match(criterion('rose',4).check.text,/一组花/);
+});
+
+test('observation-only plants have selectable, distinct stages and credited photos',async()=>{
+ const extra=gallery.groups.flat().filter(id=>!crops[id]);
+ assert.equal(extra.length,5);
+ for(const id of extra){
+  const {source}=gallery.crops[id];
+  assert(source.author&&source.license&&source.link&&source.doc);
+  await access('public/atlas/photos/'+id+'.webp');
+  const {stages,initial}=gallery.schedules[id];
+  assert.equal(initial,stages.length-1);
+  const signatures=new Set();
+  for(const [i,stage] of stages.entries()){
+   const {parts,meshes}=specimen(id,i);
+   assert.equal(stage.label,gallery.criterion(id,i).label);
+   for(const [key,part] of gallery.plantTasks[id])if(key===stage.key)assert(parts[part]?.info);
+   for(const m of meshes){
+    assert(m.geometry.attributes.position.array.every(Number.isFinite));
+    assert(framePart(meshes,m.name).span>0);
+   }
+   signatures.add(meshes.map(m=>[m.name,m.geometry.boundingBox.max.y]).join('|'));
+  }
+  assert.equal(signatures.size,stages.length,id);
+ }
 });
