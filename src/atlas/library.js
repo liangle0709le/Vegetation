@@ -72,7 +72,7 @@ function examplesPanel(id){
 }
 function present(id){
  const data=crops[id];
- document.title=data.name+' · 作物图鉴 | 二十四节气 · 数字农田';
+ document.title=data.name+' · 作物图鉴 | 数字农田';
  el('#wheat').setAttribute('aria-label',data.name+'三维模型。拖动旋转，滚轮缩放，悬停或点按查看部位。');
  observe.open=refs.open=false;
  if(id==='wheat'){
@@ -135,30 +135,6 @@ export function directory(onChange){
    present(id);
    varietyEvidence(id,note,s);
    examplesPanel(id);
-   const field=document.createElement('a');
-   field.className='cta';field.href=document.querySelector('header a.brand').getAttribute('href')+'#plots-'+id;
-   field.textContent='四田生育期 →';
-   if(hasPair(id)){
-     const guest=document.createElement('a');
-     guest.className='cta';guest.href=document.querySelector('header a.brand').getAttribute('href')+'#visits';
-     guest.textContent='访花与传粉 →';article.append(guest);
-   }
-   if(id==='maize'){
-     const a=document.createElement('a');
-     a.className='cta';a.href=document.querySelector('header a.brand').getAttribute('href')+'#density';
-     a.textContent='玉米密度试验 →';article.append(a);
-   }
-   if(id==='lettuce'){
-     const target=document.querySelector('header a.brand').getAttribute('href');
-     const a=document.createElement('a');
-     a.className='cta';a.href=target+'#roots';a.textContent='生菜栽培对照 →';article.append(a);
-   }
-   article.append(field);
-   if(['wheat','maize','sunflower','rapeseed','apple','pear','cherry','grape'].includes(id)){
-     const observed=document.createElement('a');
-     observed.className='cta';observed.href=document.querySelector('header a.brand').getAttribute('href')+'#seasons-'+id;
-     observed.textContent='四地物候 →';article.append(observed);
-   }
    const caseId={tomato:'early',cucumber:'aphid',pumpkin:'mildew'}[id];
    if(caseId){
      const scout=document.createElement('a');

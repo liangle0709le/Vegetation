@@ -814,3 +814,14 @@ main.comparison>.lead{margin:10px 0}
 .gainLine{font-size:14px;gap:4px}
 }
 }
+
+/* Three collections share the original illustrated card strip. */
+.books{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:32px}
+.books a:nth-child(3){--wash:#ffd2bf;--pos:100%}
+.books a:after{width:clamp(104px,42%,155px)}
+@media(max-width:760px){
+ .books{grid-template-columns:1fr;gap:12px}
+ .books a{min-height:120px;padding:14px 6%}
+ .books a:after{width:120px;bottom:-15%;right:8%}
+ .books p{margin-bottom:8px}
+}

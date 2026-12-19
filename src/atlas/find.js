@@ -89,9 +89,9 @@ export function findParts(id,parts,reset){
    const home=document.querySelector('a.brand').getAttribute('href');
 
    if(!['solar','glass'].includes(id)){
-     visit.href=home+'#climate';visit.textContent='去查温差 →';return;
+     visit.href=home+'#health';visit.textContent='观察病虫害 →';return;
    }
-   visit.href=id==='solar'?'?find=1#glass'+(location.hash.endsWith('-embed')?'-embed':''):home+'#roots';
-   visit.textContent=id==='solar'?'接着找 · 玻璃温室 →':'去比较生菜的根 →';
+   visit.href=id==='solar'?'?find=1#glass'+(location.hash.endsWith('-embed')?'-embed':''):home+'#health';
+   visit.textContent=id==='solar'?'接着找 · 玻璃温室 →':'观察病虫害 →';
  };
 }

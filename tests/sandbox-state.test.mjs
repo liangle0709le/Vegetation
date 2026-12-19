@@ -73,8 +73,9 @@ test('four field plans reject malformed inputs and flag confounded comparisons',
 });
 
 test('all published web entry points exclude legacy runtime data dependencies',async()=>{
- const html=(await readdir('.')).filter(file=>['index.html','classic.html','atlas.html','facilities.html','terms.html'].includes(file));
- assert.equal(html.length,5);
+ const config=await readFile('vite.config.ts','utf8');
+ const html=[...config.match(/rollupOptions:\s*\{\s*input:\s*\[([^\]]+)\]/)[1].matchAll(/'([^']+)'/g)].map(m=>m[1]);
+ assert.deepEqual(html.sort(),['atlas.html','facilities.html','index.html']);
  const entries=[];
  for(const name of html){
   const src=(await readFile(name,'utf8')).match(/<script[^>]+src=["']\.?\/?(src\/[^"'?]+)["']/);
@@ -82,7 +83,11 @@ test('all published web entry points exclude legacy runtime data dependencies',a
  }
  const graph=await build({entryPoints:entries,loader:{'.webp':'dataurl'},bundle:true,packages:'external',metafile:true,write:false,outdir:'dist/tests',logLevel:'silent'});
  const inputs=Object.keys(graph.metafile.inputs);
- assert(inputs.includes('src/scene/sandbox.ts'));assert(inputs.includes('src/school/plotJournal.js'));
+ assert(inputs.includes('src/school/health.js'));
+ assert(inputs.includes('src/school/observation.js'));
+ for(const file of ['scene/sandbox.ts','school/plotJournal.js','school/lab.js','school/directory.js','school/notebook.js','atlas/terms.js']){
+  assert(!inputs.includes('src/'+file),file);
+ }
  assert.deepEqual(inputs.filter(file=>file.startsWith('src/engine/')),['src/engine/cultivars.ts']);
  assert.deepEqual(inputs.filter(file=>file.startsWith('src/components/teaching/')||file.startsWith('src/components/lab/')),[]);
 });

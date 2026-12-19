@@ -1,5 +1,5 @@
 import {by,mount,formText,link,picks,bindChoices,quiz,csvFile} from './common.js';
-import {draft,makeDraft,notebook,showNote,addEvidence,put} from './notebook.js';
+import {draft,makeDraft,notebook,showNote,addEvidence,put} from './observation.js';
 import {legView} from './legView.js';
 import {ladyModel} from '../atlas/ladyModel.js';
 import {stages,names,sources,ladyRows,lesson} from './ladyData.js';
@@ -9,7 +9,7 @@ export function ladybird(){
  const d=draft('ladybird')||makeDraft('ladybird',{stage:0,done:[]});
  const c=d.config;
  mount('home',`<div class="row wrap lead"><div><a href="#health">← 作物病虫害</a>
- <h1>七星瓢虫小时候什么样？</h1></div><a href="#green">绿色防控 →</a></div>
+ <h1>七星瓢虫小时候什么样？</h1></div></div>
  ${formText('我的猜想','guess',d.guess,'小瓢虫一出生，背上就有七个斑点吗？',1)}
  <section class="paper scout legStudy lady">
  <div>
@@ -38,7 +38,7 @@ export function ladybird(){
  <div id="ladyDiet" hidden>
    <p>另一种昆虫 <i>Episyrphus balteatus</i> 是食蚜蝇。研究者分别记录过${link('https://doi.org/10.1371/journal.pone.0072997','幼虫捕食蚜虫')}和${link('https://doi.org/10.1371/journal.pone.0310572','成虫访花')}。</p>
    <div class="check" id="dietCheck"></div>
-   <a href="#visits">访花次数能说明什么？ →</a>
+   
  </div>
  <p id="ladyStory" hidden>${lesson} ${link(sources.family[3],'康奈尔大学 · 瓢虫')}</p>
  <div class="actions"><a href="#health-aphid">回到黄瓜叶背 →</a><a href="#legs-aphid">和蚜虫比足数 →</a></div></section>

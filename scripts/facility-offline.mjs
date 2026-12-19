@@ -13,5 +13,5 @@ for(const css of ['atlas','houses']){
  html=html.replace('<link rel="stylesheet" href="./src/atlas/'+css+'.css">',()=>'<style>'+content+'</style>');
 }
 const inline='<script type="application/json" id="packed">'+JSON.stringify(packed)+'</script><script>'+js.outputFiles[0].text.replaceAll('</script','<\\/script')+'</script>';
-html=html.replace('./index.html','School.html').replace('./terms.html','Terms.html').replace('./atlas.html','Atlas.html').replace('<script type="module" src="./src/atlas/facilities.js"></script>',()=>inline);
+html=html.replaceAll('./index.html','School.html').replaceAll('./atlas.html','Atlas.html').replace('<script type="module" src="./src/atlas/facilities.js"></script>',()=>inline);
 await writeFile(file,html);

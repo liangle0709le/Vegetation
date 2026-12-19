@@ -1,11 +1,7 @@
-import {fields,sites,patrolRecord} from './patrol.js';
-import {healthRows} from './healthRows.js';
-import {switcher,by,link,links,mount,picks,bindChoices,quiz,formText,csvFile} from './common.js';
-import {draft,makeDraft,showNote,notebook,addEvidence,put} from './notebook.js';
-import {healthViewer,healthSpecimen} from './healthModel.js';
-import {createBeds,fieldGrid} from './farm.js';
-import {schedules} from '../atlas/stages.js';
-import {cases,references,decisions,evidencePairs} from './healthData.js';
+import {by,link,links,mount,picks,bindChoices,quiz,formText} from './common.js';
+import {draft,makeDraft,showNote,notebook,addEvidence,put} from './observation.js';
+import {healthViewer} from './healthModel.js';
+import {cases,references,evidencePairs} from './healthData.js';
 import {labels as cropNames} from '../atlas/directory.js';
 import './health.css';
 
@@ -22,7 +18,7 @@ export function health(initial){
  const selected=cases.findIndex(s=>s.id===initial);
  if(selected!==-1)c.item=selected;
  mount('home',`<div class="row wrap lead"><div><span class="eyebrow">认识农业 · 三维观察</span><h1>作物病虫害</h1></div>
- <div class="actions"><a href="#health-compare">黄瓜叶对比 →</a><button id="toCut">看叶片剖面</button><a href="#legs">数一数足 →</a><a href="#ladybird">七星瓢虫 →</a><a href="#green">绿色防控 →</a></div></div>
+ <div class="actions"><a href="#health-compare">黄瓜叶对比 →</a><button id="toCut">看叶片剖面</button><a href="#legs">数一数足 →</a><a href="#ladybird">七星瓢虫 →</a></div></div>
  <div class="row wrap"><div class="chips" id="samples"></div><small id="progress"></small></div>
  <section class="paper scout">
  <div class="lens">
@@ -153,7 +149,7 @@ export function health(initial){
    by('countFeet').href='#legs-'+item.id;
    by('atlas').href=links.atlas+'?stage='+(fruit?'full':'leaf')+'#'+item.crop;
    by('previous').disabled=c.item===0;
-   by('forward').textContent=c.item===cases.length-1?'绿色防控 →':'下一例 →';
+   by('forward').textContent=c.item===cases.length-1?'从头看 →':'下一例 →';
    by('faces').innerHTML=`<button data-face="all">全貌</button><button data-face="front">${fruit?'果侧':'叶面'}</button><button data-face="back">${fruit?'果底':'叶背'}</button><button id="control">正常对照</button><button id="spot" aria-pressed="false">找不同</button>`;
    by('faces').querySelectorAll('[data-face]').forEach(b=>b.onclick=()=>face(b.dataset.face));
    function showSample(){
@@ -237,8 +233,7 @@ export function health(initial){
  by('magnification').oninput=e=>{view.magnify(+e.target.value);by('power').textContent=(+e.target.value).toFixed(1)+'×'};
  by('previous').onclick=()=>{c.item--;draw()};
  by('forward').onclick=()=>{
-   if(c.item===cases.length-1){location.hash='green';return}
-   c.item++;draw();
+   c.item=(c.item+1)%cases.length;draw();
    if(innerWidth<780)by('samples').scrollIntoView({block:'start'});
  };
  const cut=by('leafCut');
@@ -339,121 +334,3 @@ function compareLeaves(d){
  return ()=>view.dispose();
 }
 
-export function green(){
- const d=draft('green')||makeDraft('green',{face:'all',found:[],checked:[],responses:{}});
- const c=d.config;
- const save=()=>put('green',d);
- mount('roots',`${switcher('green')}
- <div class="lead"><a href="#health" class="eyebrow">病虫害观察 ↗</a><h1>看到小虫就要赶走吗？</h1></div>
- <div class="guide">先看清发生了什么，记录位置和变化，再判断是否需要干预。天敌能帮助我们控制一些害虫。</div>
- <section class="paper fieldLayout patrol">
-  <div id="farm">${fieldGrid}<div class="actions"><button id="allFarm">四田全景</button><small>点田块放大，左右拖动旋转</small></div><span id="farmError"></span></div>
-  <div><span class="eyebrow">四田巡查 · 番茄</span><h2>哪里出现了变化？</h2>
-  <p>A 田作对照。四田的作物、生育期和视角相同。依次查看三个部位，找出与 A 田不同的地方。</p>
-  <div id="patrolCount" role="status"></div>
-  <div id="patrolFaces" class="chips">${picks(sites.map(s=>s.name),0,'site')}</div>
-  <p class="guide" id="patrolTask" role="status"></p>
-  <div id="patrolChoices" class="chips"></div><p class="reading" id="patrolResult" role="status" hidden></p>
-
-  <div id="patrolProof" hidden>
-   <h3>哪一句是直接看到的？</h3>
-   <div id="claims"></div><p class="guide" id="claimWhy" role="status"></p>
-   <div class="actions"><button id="logSign" class="primary" hidden>记下证据 ＋</button><button id="nextFace" hidden>下一处 →</button></div>
-   <small id="patrolSaved" role="status"></small>
-  </div>
-  <small>模型演示只改变可见特征。仅凭一幅图，无法判断成因、发病率或产量。</small>
-  </div></section>
- <details id="journal" class="paper"><summary>写巡查记录</summary>
- ${formText('我的猜想','guess',d.guess,'叶片和果底都有褐斑，原因会一样吗？',1)}
- ${notebook()}</details>
- <section class="paper"><h2>同一种现象，换个角度看</h2>
- <div class="pairs">${[[1,3,'都是白色'],[2,4,'都在叶背'],[0,5,'都是褐斑'],[1,6,'斑纹有何不同？']].map(([i,j,title])=>`<article><h3>${title}</h3>${[i,j].map(n=>`<a href="#health-${cases[n].id}">${crop(cases[n])} · ${cases[n].name} ↗<small>${cases[n].cue}</small></a>`).join('')}</article>`).join('')}</div></section>
- <div class="actions"><a class="primary" href="#ladybird">看看七星瓢虫的幼虫 →</a></div>
- <h2>你会怎么做？</h2>
- ${decisions.map((_,i)=>`<section class="paper"><div id="check${i}"></div>${decisions[i].ref==='citrus'?'<div class="actions"><a href="'+links.atlas+'#citrus">看柑橘植株 ↗</a>'+link(references.citrus[0],'取食关系出处')+'</div>':''}</section>`).join('')}
- <details class="paper"><summary>资料与出处</summary>${refs(Object.keys(references))}<button id="exportHealth">下载观察依据</button></details>
- <div class="actions"><a href="#health">再看三维样本</a><a href="#notes">观察本 →</a></div>`,'绿色防控');
- const view=createBeds(by('farm'),key=>healthSpecimen(cases.find(c=>c.id===(key==='control'?'early':key)),key==='control',true));
- const index=schedules.tomato.stages.findIndex(s=>s.key==='full');
- function progress(n){
-   const finished=sites.filter(s=>s.id&&c.found.includes(s.id)).length;
-   const checks=sites.filter(s=>s.id&&c.checked.includes(s.id)).length;
-   by('patrolCount').textContent=(finished===3?'三处都找到了':'已找到 '+finished+' / 3')+' · 已辨认线索 '+checks+' / 3';
-   by('patrolFaces').querySelectorAll('button').forEach((b,i)=>{
-     b.textContent=(c.found.includes(sites[i].id)?'✓ ':'')+sites[i].name;
-     b.setAttribute('aria-pressed',String(i===n));
-   });
- }
- function focus(n){
-   const site=sites[n];
-   c.face=site.face;
-   view.update(fields.map((caseId,i)=>({id:'tomato',index,label:i===0?'正常对照':'番茄',caseId,face:site.face})));
-   by('patrolTask').textContent=site.question;
-   by('patrolResult').hidden=by('patrolProof').hidden=true;
-   by('patrolSaved').textContent='';
-   progress(n);
-   const found=c.found.includes(site.id),answer=fields.indexOf(site.id)-1;
-   by('patrolChoices').innerHTML=n?picks(['B 田','C 田','D 田'],found?answer:-1,'patrol'):'';
-   function explain(){
-     const item=cases.find(s=>s.id===site.id);
-     by('patrolResult').hidden=by('patrolProof').hidden=false;
-     by('patrolResult').innerHTML=`${'BCD'[answer]} 田 · ${site.name}　<a href="#health-${site.id}">放大观察 →</a>`;
-     const checked=c.checked.includes(site.id);
-     by('claims').innerHTML=picks(site.claims,checked?site.answer:-1,'claim');
-     const next=sites.findIndex(s=>s.id&&!c.checked.includes(s.id)&&s.id!==site.id);
-     by('nextFace').textContent=next<0?'写记录 →':'下一处 →';
-     by('nextFace').onclick=()=>{
-       if(next<0){
-         by('journal').open=true;
-         by('guess').focus();
-       }else{
-         by('patrolFaces').querySelector('[data-site="'+next+'"]').click();
-         by('farm').scrollIntoView({block:'start'});
-       }
-     };
-     function reveal(ok){
-       by('logSign').hidden=by('nextFace').hidden=!ok;
-       by('claimWhy').textContent=ok?site.limit+' 这与'+item.name+'的表现相符。':'';
-     }
-     reveal(checked);
-     bindChoices(by('claims'),'claim',i=>{
-       const ok=i===site.answer;
-       by('claims').querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
-       reveal(ok);
-       if(!ok)by('claimWhy').textContent='再想想，哪句话只描述眼前的形状、颜色或位置？';
-       else if(!c.checked.includes(site.id)){c.checked.push(site.id);progress(n);save()}
-     });
-     by('logSign').onclick=()=>{
-       if(by('logSign').hidden||by('patrolProof').hidden)return;
-       addEvidence(d,patrolRecord(site));
-       by('patrolSaved').textContent=by('saved').textContent;
-       by('journal').open=true;
-     };
-   }
-   if(found)explain();
-   bindChoices(by('patrolChoices'),'patrol',i=>{
-     by('patrolSaved').textContent='';
-     by('patrolChoices').querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
-     if(i!==answer){
-       by('patrolResult').hidden=false;
-       by('patrolProof').hidden=true;
-       by('patrolResult').textContent='换一块田，对照 A 田找找差别。';
-       return;
-     }
-     if(!c.found.includes(site.id)){c.found.push(site.id);save()}
-     progress(n);explain();
-   });
- }
- bindChoices(by('patrolFaces'),'site',n=>{by('allFarm').click();focus(n);save()});
- focus(Math.max(0,sites.findIndex(s=>s.face===c.face)));
- showNote(d);
- decisions.forEach(({q,options,answer,why,ref},i)=>{
-   const root=by('check'+i);
-   quiz(root,q,options,answer,'判断有依据。'+why,'再想一想。'+why,{
-     initial:c.responses[ref],
-     onAnswer:choice=>{c.responses[ref]=choice;save()}
-   });
- });
- by('exportHealth').onclick=()=>csvFile('病虫害观察依据.csv',healthRows());
- return ()=>view.dispose();
-}

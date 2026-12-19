@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "models:crowds": "node scripts/crowd-models.mjs",
-    "build": "tsc -b && vite build && node scripts/lesson-tables.mjs dist",
+    "build": "tsc -b && vite build",
     "classroom": "node scripts/school-pack.mjs classroom --compact",
     "preview": "vite preview"
   },

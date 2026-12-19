@@ -2,7 +2,7 @@ import {patch} from './leafPatch.js';
 import {healthViewer} from './healthModel.js';
 import {references} from './healthData.js';
 import {by,link,quiz} from './common.js';
-import {addEvidence,put} from './notebook.js';
+import {addEvidence,put} from './observation.js';
 
 export function exercise(root,d){
  root.innerHTML=`<p>这是两小块甘蓝类蔬菜的叶片示意。切到剖面，沿着上边缘从左往右看。</p>

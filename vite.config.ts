@@ -1,8 +1,8 @@
 import {checkClassroom} from './scripts/classroom-inputs.mjs';
 import { defineConfig } from 'vite';
 import {packWheat} from './scripts/wheat-pack.mjs';
-import { gzipSync } from 'node:zlib';
-import {copyAssets,webAssets,checkPublishedFiles} from './scripts/published-assets.mjs';
+
+import {copyAssets,atlasImages,checkPublishedFiles} from './scripts/published-assets.mjs';
 import {readFile, readdir, writeFile} from 'node:fs/promises';
 import { resolve,relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -21,18 +21,15 @@ export default defineConfig({
       // The legacy tours are build inputs for scripts/facility-models.mjs.
       // Never publish those pages or the superseded plant and tree sets.
       const source = fileURLToPath(new URL('./public/', import.meta.url));
-      const assets=await webAssets(resolve(source,'..'));
+      const houses=(await readdir(resolve(source,'facilities'))).filter(file=>file.endsWith('.json.gz'));
+      const assets=['favicon.svg',...atlasImages,...houses.map(file=>'facilities/'+file)];
       await copyAssets(source,dir,assets);
       await writeFile(resolve(dir, 'atlas/wheat.glb.gz'),await packWheat());
-      // Static school servers may not negotiate gzip for binary assets.
-      // Leave the sandbox GLB and the original manifest unchanged.
-      const marker=await readFile(resolve(source,'atlas/crowds/wheat-full.glb'));
-      await writeFile(resolve(dir,'atlas/wheat-field.glb.gz'),gzipSync(marker,{level:9}));
       const files = (await readdir(dir,{recursive:true,withFileTypes:true})).filter(e=>!e.isDirectory())
         .map(e=>relative(dir,resolve(e.parentPath,e.name)).replaceAll('\\','/'));
       checkPublishedFiles(files,assets);
       const pages = files.filter(f => f.endsWith('.html')).sort();
-      const expected = ['atlas.html', 'classic.html', 'facilities.html', 'index.html', 'terms.html'];
+      const expected = ['atlas.html', 'facilities.html', 'index.html'];
       if (pages.join() !== expected.join() || files.some(f => /^(teardowns|models\/(trees|crops))\//.test(f))) {
         throw Error('Unexpected legacy files in published site');
       }
@@ -41,7 +38,7 @@ export default defineConfig({
   build: {
     copyPublicDir: false,
     target: 'es2020',
-    rollupOptions: { input: ['index.html', 'classic.html', 'atlas.html', 'facilities.html', 'terms.html'] },
+    rollupOptions: { input: ['index.html', 'atlas.html', 'facilities.html'] },
     chunkSizeWarningLimit: 800,
   },
 });

@@ -75,8 +75,8 @@ export function plantHunt(change,reset){
    if(done&&last){
      const next=crop==='wheat';
      visit.href=next?document.querySelector('header a[href*="acilities"]').getAttribute('href')+'?find=1#solar':
-       document.querySelector('header a.brand').getAttribute('href')+'#plots-'+crop;
-     visit.textContent=next?'接着找 · 日光温室 →':'看四田 →';
+       document.querySelector('header a.brand').getAttribute('href')+'#health';
+     visit.textContent=next?'接着找 · 日光温室 →':'观察病虫害 →';
    }
  }
  function reveal(){

@@ -13,8 +13,7 @@ const data=async path=>(await readFile(path)).toString('base64');
 const compact=process.argv.includes('--compact');
 let markup=(await readFile('atlas.html','utf8'))
   .replace('<link rel="stylesheet" href="./src/atlas/atlas.css">','<style>'+await readFile('src/atlas/atlas.css','utf8')+'</style>')
-  .replace('./index.html','School.html').replace('./terms.html','Terms.html').replace('./facilities.html','Facilities.html')
-  .replace('./index.html#wheat','School.html#wheat');
+  .replaceAll('./index.html','School.html').replace('./facilities.html','Facilities.html');
 let inline='';
 if(compact){
  markup=markup.replace('<html ','<html data-shared-wheat ');

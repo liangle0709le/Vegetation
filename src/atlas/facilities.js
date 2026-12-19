@@ -322,7 +322,6 @@ async function open(id){
  }catch(e){if(current===ticket){el('#loading').textContent='模型载入失败，请重新打开页面。';console.error(e)}}
 }
 el('#houseCsv').onclick=()=>csvFile('温室部件.csv',houseRows());
-el('#toClimate').href=el('a.brand').getAttribute('href')+'#climate';
 el('#startFind').onclick=()=>{
  const url=new URL(location.href);
  url.searchParams.set('find','1');history.replaceState(null,'',url);

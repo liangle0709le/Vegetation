@@ -1,5 +1,5 @@
 import {by,mount,link,quiz,picks,bindChoices,formText} from './common.js';
-import {draft,makeDraft,notebook,showNote,addEvidence} from './notebook.js';
+import {draft,makeDraft,notebook,showNote,addEvidence} from './observation.js';
 import {references} from './healthData.js';
 import {legsSource,miteSource,groupInfo,whiteflyDevelopment} from '../atlas/animalGroups.js';
 import {legView} from './legView.js';

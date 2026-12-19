@@ -26,32 +26,23 @@ const css=`
 function context(page){
  if(page==='atlas')return new URLSearchParams(location.search).has('find')?'hunt':'atlas';
  if(page)return page;
- const name=location.hash.slice(1)||(new URLSearchParams(location.search).get('lesson')==='wheat'?'wheat':'home');
- if(name.startsWith('lab-'))return 'lab';
- if(name.startsWith('trial')&&document.getElementById('observed'))return 'record';
- if(name.startsWith('trial-soil'))return 'trial-soil';
+ const name=location.hash.slice(1);
  if(Object.hasOwn(byKey,name))return name;
- const key=['plot-lab','plots','legs','seasons','year','health','trial','green'].find(k=>name.startsWith(k+'-'));
- return key||'home';
+ return ['legs','health'].find(k=>name.startsWith(k+'-'))||'home';
 }
-const sets=[
- ['trial','record','trial-light','trial-water','trial-temperature','trial-soil','trial-method','trial-house','trial-food','report'],
- ['atlas','hunt','quiz']
-];
+const sets=[['atlas','hunt','quiz']];
 export function openGuide(page){
  if(document.getElementById('farmHelp'))return;
  const start=context(page);
  const offline=document.documentElement.hasAttribute('data-offline');
  const entry=key=>{
    const file=name=>offline?name[0].toUpperCase()+name.slice(1)+'.html':name+'.html';
-   if(['atlas','facilities','terms','classic'].includes(key))return file(key);
+   if(['atlas','facilities'].includes(key))return file(key);
    if(key==='hunt')return file('atlas')+'?find=1#wheat';
    if(key==='quiz')return file('atlas')+'#wheat';
-   if(key==='report')return '#notes';
-   if(key==='record'||key.startsWith('trial-')&&!['trial-water','trial-temperature'].includes(key))return '#trial';
    return '#'+key;
  };
- const related=sets.find(set=>set.includes(start))||([ 'field','plot-lab','sprouts','root-lab','site-lab','density-lab','sow-lab','health','health-compare','green','legs','ladybird','notes' ].includes(start)?[start,'report']:[start]);
+ const related=sets.find(set=>set.includes(start))||[start];
  const dialog=document.createElement('dialog');
  dialog.id='farmHelp';
  dialog.setAttribute('aria-labelledby','helpTitle');

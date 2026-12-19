@@ -55,8 +55,6 @@ function mount(){
   const load=()=>ready??=import('./plantRenderer.js').then(m=>renderer=m.createRenderer(activity));
   const slider=byId('phase');
   const lastPhase=new Map();
-  const from=new URLSearchParams(location.search).get('from');
-  if(/^[012]-(?:[01]?\d|2[0-3])(?:-[0-3])?$/.test(from))byId('termsPage').hash=from;
   let crop,phase,steps,stops;
   function change(i){
     if(phase===i)return;
